@@ -8,6 +8,7 @@ import Fastify from "fastify";
 import fastifyStatic from "@fastify/static";
 import { server as wisp, logging } from "@mercuryworkshop/wisp-js/server";
 import { loadConfig } from "./config.js";
+import { loadAiConfig, registerAi } from "./ai.js";
 import { RateLimiter, SocketTracker, tokenMatches, originAllowed, SECURITY_HEADERS } from "./security.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -144,6 +145,8 @@ export async function createEquinoxServer(overrides = {}) {
 		relays: cfg.relays,
 		load: sockets.count < cfg.maxSocketsTotal * 0.8 ? "normal" : "high",
 	}));
+
+	registerAi(fastify, { cfg, ai: overrides.ai || loadAiConfig(), clientIp });
 
 	// Search suggestions from a fixed upstream (no user-controlled destination, so no SSRF surface).
 	const suggestCache = new Map();
