@@ -42,12 +42,12 @@ const dark = (p: Partial<Palette> = {}): Palette => ({
 export const DEFAULT_PALETTE = dark();
 
 export const PRESET_THEMES: ThemeDef[] = [
-	{ id: "original", name: "Equinox Original", builtIn: true, values: { palette: dark(), light: false, accentA: "#c9ccd4", accentB: "#ffffff", scene: "horizon", font: "geist" } },
+	{ id: "original", name: "Equinox Original", builtIn: true, values: { palette: dark(), light: false, accentA: "#c9ccd4", accentB: "#ffffff", scene: "eventhorizon", font: "geist" } },
 	{
 		id: "obsidian",
 		name: "Obsidian",
 		builtIn: true,
-		values: { palette: dark({ void: "#000000", umbra: "#070708", umbra2: "#0c0c0e", penumbra: "#141417", line: "#1f1f23" }), light: false, accentA: "#8f949e", accentB: "#d9dbe0", scene: "eclipse", font: "geist" },
+		values: { palette: dark({ void: "#000000", umbra: "#070708", umbra2: "#0c0c0e", penumbra: "#141417", line: "#1f1f23" }), light: false, accentA: "#8f949e", accentB: "#d9dbe0", scene: "eventhorizon", font: "geist" },
 	},
 	{
 		id: "midnight",
@@ -79,7 +79,7 @@ export const PRESET_THEMES: ThemeDef[] = [
 		id: "eclipse",
 		name: "Eclipse",
 		builtIn: true,
-		values: { palette: dark({ void: "#060505", umbra: "#0e0c0b", umbra2: "#141110", penumbra: "#1d1917", line: "#2b2522", mute: "#80766f", silver: "#d2c8bf", corona: "#fbf4ec" }), light: false, accentA: "#f2c48d", accentB: "#fff1dc", scene: "eclipse", font: "geist" },
+		values: { palette: dark({ void: "#060505", umbra: "#0e0c0b", umbra2: "#141110", penumbra: "#1d1917", line: "#2b2522", mute: "#80766f", silver: "#d2c8bf", corona: "#fbf4ec" }), light: false, accentA: "#f2c48d", accentB: "#fff1dc", scene: "eventhorizon", font: "geist" },
 	},
 	{
 		id: "celestial",
@@ -111,7 +111,7 @@ export const PRESET_THEMES: ThemeDef[] = [
 
 const HEX = /^#[0-9a-f]{6}$/i;
 const ENUMS: Record<string, readonly string[]> = {
-	scene: ["horizon", "orbit", "eclipse", "celestial", "singularity", "minimal", "custom", "image"],
+	scene: ["eventhorizon", "singularity", "void", "accretion", "celestial", "horizon", "orbit", "minimal", "custom", "image"],
 	font: ["geist", "mono", "system", "serif"],
 	tabStyle: ["pill", "line", "minimal"],
 	toolbarStyle: ["solid", "glass"],
@@ -121,7 +121,7 @@ const ENUMS: Record<string, readonly string[]> = {
 	introStyle: ["cinematic", "short"],
 };
 const CURSOR_MODES = ["particles", "comet", "ribbon", "glow", "orbit", "stardust", "minimal", "off"];
-const SCENE_BASES = ["horizon", "orbit", "eclipse", "celestial", "singularity", "minimal"];
+const SCENE_BASES = ["horizon", "orbit", "celestial"];
 
 const num = (v: unknown, min: number, max: number) => (typeof v === "number" && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : undefined);
 const hex = (v: unknown) => (typeof v === "string" && HEX.test(v) ? v.toLowerCase() : undefined);

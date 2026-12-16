@@ -29,7 +29,7 @@ export type Tab = {
 };
 export type Workspace = { id: string; name: string; icon: string; color: string; isolated: boolean; lastActiveId?: string };
 export type Snapshot = { id: string; name: string; createdAt: number; tabs: { url: string; title: string }[] };
-export type SceneId = "eventhorizon" | "singularity" | "void" | "accretion" | "horizon" | "orbit" | "eclipse" | "celestial" | "minimal" | "custom" | "image";
+export type SceneId = "eventhorizon" | "singularity" | "void" | "accretion" | "celestial" | "horizon" | "orbit" | "minimal" | "custom" | "image";
 export type SceneBase = Exclude<SceneId, "custom" | "image">;
 export type TabGroup = { id: string; name: string; color: string; collapsed: boolean };
 export type ClosedTab = { url: string; title: string; favicon?: string; closedAt: number };
@@ -190,7 +190,7 @@ const defaultWorkspace = (): Workspace => ({ id: MAIN_WS, name: "Personal", icon
 const defaultShortcuts = (): Shortcut[] =>
 	DEFAULT_QUICK.map((id) => SITES.find((s) => s.id === id)!).map((s) => ({ id: s.id, title: s.name, url: s.url, icon: s.icon, pinned: true, favorite: false }));
 
-export type Panel = null | "settings" | "history" | "bookmarks" | "directory" | "help" | "downloads" | "tabsearch" | "themes" | "privacy" | "whatsnew" | "workspaces" | "server";
+export type Panel = null | "settings" | "history" | "bookmarks" | "directory" | "help" | "downloads" | "tabsearch" | "themes" | "privacy" | "whatsnew" | "workspaces" | "server" | "studio";
 
 type State = {
 	tabs: Tab[];
@@ -578,6 +578,9 @@ export const useStore = create<State & Actions>()(
 				settings.trail = { ...DEFAULT_SETTINGS.trail, ...(p.settings?.trail || {}) };
 				settings.graphics = { ...DEFAULT_SETTINGS.graphics, ...(p.settings?.graphics || {}) };
 				settings.sceneCustom = { ...DEFAULT_SETTINGS.sceneCustom, ...(p.settings?.sceneCustom || {}) };
+				// 2.x scenes that 3.0 replaced: Eclipse became Event Horizon; a custom scene on a removed base falls back to Horizon.
+				if ((settings.scene as string) === "eclipse") settings.scene = "eventhorizon";
+				if (!["horizon", "orbit", "celestial"].includes(settings.sceneCustom.base)) settings.sceneCustom.base = "horizon";
 				settings.blackhole = { ...(isHoleEnv(settings.scene) ? ENVIRONMENTS[settings.scene].s : DEFAULT_SETTINGS.blackhole), ...(p.settings?.blackhole || {}) };
 				settings.palette = { ...DEFAULT_PALETTE, ...(p.settings?.palette || {}) };
 				// 1.x stored a theme name and a background kind; map them onto 2.0's scene and palette.

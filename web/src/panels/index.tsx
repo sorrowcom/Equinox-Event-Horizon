@@ -8,6 +8,7 @@ const ThemeStudio = lazy(() => import("./ThemeStudio"));
 const PrivacyCenter = lazy(() => import("./PrivacyCenter"));
 const WhatsNew = lazy(() => import("./WhatsNew"));
 const ServerDashboard = lazy(() => import("./ServerDashboard"));
+const SingularityStudio = lazy(() => import("./SingularityStudio"));
 
 export default function Panels({ panel, onClose }: { panel: Panel; onClose: () => void }) {
 	return (
@@ -22,6 +23,7 @@ export default function Panels({ panel, onClose }: { panel: Panel; onClose: () =
 			<PrivacyCenter open={panel === "privacy"} onClose={onClose} />
 			<WhatsNew open={panel === "whatsnew"} onClose={onClose} />
 			<ServerDashboard open={panel === "server"} onClose={onClose} />
+			<SingularityStudio open={panel === "studio"} onClose={onClose} />
 		</>
 	);
 }

@@ -184,7 +184,7 @@ export default function ThemeStudio({ open, onClose }: { open: boolean; onClose:
 					</div>
 					<h3 className="mb-2 mt-6 text-[12.5px] font-medium text-silver">Scene and type</h3>
 					<div className="flex flex-col gap-2.5">
-						<Select label="Scene" value={st.scene} onChange={(v) => edit({ scene: v })} options={[{ value: "horizon", label: "Horizon" }, { value: "eclipse", label: "Eclipse" }, { value: "orbit", label: "Orbit" }, { value: "celestial", label: "Celestial" }, { value: "singularity", label: "Singularity" }, { value: "minimal", label: "Minimal" }, { value: "custom", label: "Custom" }]} />
+						<Select label="Scene" value={st.scene} onChange={(v) => edit({ scene: v })} options={[{ value: "eventhorizon", label: "Event Horizon" }, { value: "singularity", label: "Singularity" }, { value: "void", label: "Void" }, { value: "accretion", label: "Accretion" }, { value: "celestial", label: "Celestial" }, { value: "horizon", label: "Horizon" }, { value: "orbit", label: "Orbit" }, { value: "minimal", label: "Minimal" }, { value: "custom", label: "Custom" }]} />
 						<Segmented label="Font" value={st.font} onChange={(v) => edit({ font: v })} options={[{ value: "geist", label: "Geist" }, { value: "system", label: "System" }, { value: "mono", label: "Mono" }, { value: "serif", label: "Serif" }]} />
 						<Segmented label="Tabs" value={st.tabStyle} onChange={(v) => edit({ tabStyle: v })} options={[{ value: "pill", label: "Pill" }, { value: "line", label: "Underline" }, { value: "minimal", label: "Minimal" }]} />
 						<Segmented label="Toolbar" value={st.toolbarStyle} onChange={(v) => edit({ toolbarStyle: v })} options={[{ value: "solid", label: "Solid" }, { value: "glass", label: "Glass" }]} />
