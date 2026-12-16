@@ -588,7 +588,7 @@ export const useStore = create<State & Actions>()(
 				settings.palette = { ...DEFAULT_PALETTE, ...(p.settings?.palette || {}) };
 				// 1.x stored a theme name and a background kind; map them onto 2.0's scene and palette.
 				const legacy = p.settings as Record<string, unknown> | undefined;
-				if (legacy && !("scene" in legacy)) {
+				if (legacy && !("scene" in legacy) && "background" in legacy) {
 					settings.scene = legacy.background === "image" ? "image" : legacy.background === "plain" ? "minimal" : legacy.background === "starfield" ? "celestial" : "horizon";
 					settings.trail = { ...DEFAULT_SETTINGS.trail };
 					settings.accentA = DEFAULT_SETTINGS.accentA;
