@@ -1,8 +1,9 @@
-// Server dashboard: live stats from /api/admin/stats. Needs the admin token, which is kept in this
-// component's memory only (never saved), so closing the panel or reloading forgets it.
+// Connection Center: relay health measured in this browser (always shown), then the server's own
+// stats from /api/admin/stats. The admin token is kept in this component's memory only (never saved).
 import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { Server, KeyRound, RefreshCw } from "lucide-react";
+import { RelaysSection } from "./Relays";
 import { Sheet } from "../components/ui/primitives";
 import { rise, stagger } from "../lib/motion";
 
@@ -80,8 +81,10 @@ export default function ServerDashboard({ open, onClose }: { open: boolean; onCl
 	}, [open, token]);
 	const h = stats?.history || [];
 	return (
-		<Sheet open={open} onClose={onClose} title="Server dashboard" icon={Server} width={760}>
+		<Sheet open={open} onClose={onClose} title="Connection Center" icon={Server} width={760}>
 			<div className="p-5">
+				<RelaysSection />
+				<h3 className="mb-1 mt-6 text-[13px] font-medium text-corona">This server</h3>
 				{!stats ? (
 					<form
 						onSubmit={(e) => {
@@ -89,7 +92,7 @@ export default function ServerDashboard({ open, onClose }: { open: boolean; onCl
 							setToken(draft.trim());
 							setDraft("");
 						}}
-						className="mx-auto max-w-[420px] py-8 text-center"
+						className="mx-auto max-w-[420px] py-5 text-center"
 					>
 						<KeyRound size={22} strokeWidth={1.5} className="mx-auto text-silver" />
 						<h3 className="mt-3 text-[15px] font-medium text-corona">Enter the admin token</h3>

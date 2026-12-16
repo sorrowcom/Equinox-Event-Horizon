@@ -3,7 +3,8 @@
 import { memo, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { RotateCw, ShieldAlert, ExternalLink, Moon } from "lucide-react";
-import { createFrame, frameError, probeRelay, readFrameMeta, sessionFor, type ScramFrame } from "../proxy/engine";
+import { createFrame, frameError, readFrameMeta, sessionFor, type ScramFrame } from "../proxy/engine";
+import { ensureRelay } from "../lib/relays";
 import { explainFailure, type Failure } from "../lib/diagnostics";
 import { useStore, type Tab } from "../state/store";
 import { HOME, SEARCH_ENGINES, blockedSearch, hostOf, unproxy, type SearchEngineId } from "../lib/url";
@@ -49,10 +50,10 @@ function ProxyTab({ tab, active, box }: { tab: Tab; active: boolean; box?: CSSPr
 				const raw = frameError(el);
 				if (raw) {
 					S().updateTab(id, { loading: false, title: hostOf(t.url) || t.url });
-					// One automatic retry when the relay is healthy covers a dropped or restarting connection.
+					// One automatic retry covers a dropped or restarting connection; if the relay is down, failover may move to a backup first.
 					if (!retried.current) {
 						retried.current = true;
-						probeRelay(4000).then((ok) => {
+						ensureRelay().then((ok) => {
 							if (ok) {
 								S().updateTab(id, { loading: true });
 								frameRef.current?.reload();

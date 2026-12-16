@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import WS from "ws";
 import { createEquinoxServer } from "../../server/index.js";
 import { RateLimiter, originAllowed, tokenMatches } from "../../server/security.js";
+import { parseOrigins, parseRelays } from "../../server/config.js";
 
 const TOKEN = "test-admin-token-0123456789abcdef";
 let app;
@@ -151,6 +152,38 @@ test("origin check matches host or configured public URL only", () => {
 	assert.ok(!originAllowed(req(undefined), ""));
 	assert.ok(originAllowed(req("https://proxy.example.org", "internal:8080"), "https://proxy.example.org"));
 	assert.ok(tokenMatches("abc", "abc") && !tokenMatches("abc", "abd") && !tokenMatches("", ""));
+});
+
+test("allowed origins are exact, and a wildcard never opens the relay to every site", () => {
+	assert.deepEqual(parseOrigins("https://a.example, *, https://b.example:8443/path, ftp://x.example, http://evil.example, http://localhost:5173, nonsense"), ["https://a.example", "https://b.example:8443", "http://localhost:5173"]);
+	const req = (origin) => ({ headers: { origin, host: "equinox.test" } });
+	const allowed = parseOrigins("https://a.example");
+	assert.ok(originAllowed(req("https://a.example"), "", allowed));
+	assert.ok(!originAllowed(req("https://a.example.evil.com"), "", allowed));
+	assert.ok(!originAllowed(req("http://a.example"), "", allowed));
+	assert.ok(!originAllowed(req("https://evil.example"), "", parseOrigins("*")));
+});
+
+test("relay list keeps wss:// (and localhost ws://) URLs only, at most 8", () => {
+	assert.deepEqual(parseRelays("wss://r1.example/wisp/, ws://r2.example/wisp/, ws://127.0.0.1:9000/wisp/, https://r3.example, junk"), ["wss://r1.example/wisp/", "ws://127.0.0.1:9000/wisp/"]);
+	assert.equal(parseRelays(Array.from({ length: 12 }, (_, i) => `wss://r${i}.example/wisp/`).join(",")).length, 8);
+});
+
+test("a listed origin can open the relay; other sites still can't, and /api/status advertises backup relays", async () => {
+	const other = await createEquinoxServer({ host: "127.0.0.1", port: 0, allowedOrigins: ["https://partner.example"], relays: ["wss://backup.example/wisp/"], logLevel: "silent" });
+	const { port: p } = await other.start();
+	const upgrade = (origin) =>
+		new Promise((resolve) => {
+			const ws = new WS(`ws://127.0.0.1:${p}/wisp/`, { origin });
+			ws.on("open", () => (ws.close(), resolve("open")));
+			ws.on("unexpected-response", (_q, res) => resolve(res.statusCode));
+			ws.on("error", () => resolve("error"));
+		});
+	assert.equal(await upgrade("https://partner.example"), "open");
+	assert.equal(await upgrade("https://evil.example"), 403);
+	const st = await (await fetch(`http://127.0.0.1:${p}/api/status`)).json();
+	assert.deepEqual(st.relays, ["wss://backup.example/wisp/"]);
+	await other.stop(100);
 });
 
 test("behind a trusted proxy, spoofed X-Forwarded-For entries cannot dodge the rate limit", async () => {

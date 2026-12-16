@@ -17,6 +17,7 @@ import { CommandPalette } from "./components/CommandPalette";
 import { CursorTrail } from "./components/CursorTrail";
 import { handleKey, cycleTab } from "./browser/actions";
 import { startStatusPolling, useStatus } from "./lib/status";
+import { startRelayMonitor } from "./lib/relays";
 import { endPrivateSession, startEngine } from "./proxy/engine";
 import type { Tab } from "./state/store";
 import { prefersReducedMotion } from "./lib/perf";
@@ -135,6 +136,7 @@ function useTabSuspension() {
 function useReconnectNotices() {
 	useEffect(() => {
 		startStatusPolling();
+		startRelayMonitor();
 		let wasOnline: boolean | null = null;
 		return useStatus.subscribe((s) => {
 			if (!s.checked) return;

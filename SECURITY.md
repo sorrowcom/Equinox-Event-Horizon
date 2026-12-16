@@ -18,7 +18,8 @@ tool for abusing third parties. Each protection below has an automated test in
 | DNS rebinding | Same as above: the checked IP is the one connected to, so a second lookup can't change it. |
 | Using the relay for SMTP, SSH or other protocols | The destination port must be in `EQUINOX_ALLOWED_PORTS` (default 80 and 443). |
 | UDP tunnelling | UDP streams are disabled. |
-| Other websites driving the relay from a visitor's browser | WebSocket upgrades need an `Origin` equal to the request's own host or `EQUINOX_PUBLIC_URL`. |
+| Other websites driving the relay from a visitor's browser | WebSocket upgrades need an `Origin` equal to the request's own host, `EQUINOX_PUBLIC_URL`, or an exact origin in `EQUINOX_ALLOWED_ORIGINS` (for failover between servers you run). Wildcards and non-HTTPS origins other than localhost are dropped, so the list can't open the relay to every site. Tested in `tests/unit/server.test.js`. |
+| A backup relay seeing your traffic | Backups are only ones the operator lists in `EQUINOX_RELAYS` or the user adds in the Connection Center. Equinox never discovers relays on its own. A backup relay sees the sites visited through it, like the main one. |
 | Resource exhaustion | Per-IP and total socket caps, a per-socket stream cap, a per-IP HTTP rate limit, idle timeouts, and header and request timeouts. |
 | Spoofed client IPs behind a reverse proxy | With `EQUINOX_TRUST_PROXY=true`, only the last `X-Forwarded-For` entry (added by your proxy) is used. |
 | Admin API exposure | `/api/admin/stats` is disabled unless a token of 24+ characters is set. It takes Bearer auth only (no cookies), with constant-time comparison. |

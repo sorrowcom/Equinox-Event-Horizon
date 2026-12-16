@@ -93,6 +93,8 @@ most:
 | --- | --- | --- |
 | `EQUINOX_TRUST_PROXY` | `false` | Turn on only when **exactly one** proxy is in front. Equinox uses the last `X-Forwarded-For` entry. |
 | `EQUINOX_PUBLIC_URL` | empty | WebSocket upgrades must come from this origin or the request's own host. |
+| `EQUINOX_ALLOWED_ORIGINS` | empty | Other Equinox sites (exact origins, comma-separated) whose visitors may use this relay as a backup. `*` is ignored. |
+| `EQUINOX_RELAYS` | empty | Backup relays (`wss://.../wisp/`, up to 8) offered to visitors. Each must list this site in its own `EQUINOX_ALLOWED_ORIGINS`. |
 | `EQUINOX_ADMIN_TOKEN` | empty | Enables `/api/admin/stats` (Bearer auth). Needs at least 24 characters. |
 | `EQUINOX_MAX_SOCKETS_PER_IP` | `12` | Simultaneous relay connections per client IP. |
 | `EQUINOX_HTTP_RATE_PER_MIN` | `2400` | Per IP. Raise it if many users share one NAT. |

@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { create } from "zustand";
 
-type Status = { online: boolean; checked: boolean; latency: number | null; version?: string; bootId?: string; restarted: boolean; load?: string };
+type Status = { online: boolean; checked: boolean; latency: number | null; version?: string; bootId?: string; restarted: boolean; load?: string; relays?: string[] };
 export const useStatus = create<Status>(() => ({ online: false, checked: false, latency: null, restarted: false }));
 
 let timer = 0;
@@ -21,6 +21,7 @@ export async function checkServer(): Promise<boolean> {
 			version: d.version,
 			bootId: d.bootId,
 			load: d.load,
+			relays: Array.isArray(d.relays) ? d.relays.filter((r: unknown) => typeof r === "string").slice(0, 8) : [],
 			restarted: !!prev.bootId && prev.bootId !== d.bootId,
 		});
 		return r.ok;

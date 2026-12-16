@@ -7,6 +7,29 @@ const int = (v, d) => {
 };
 const bool = (v, d) => (v == null || v === "" ? d : /^(1|true|yes|on)$/i.test(v));
 const list = (v) => (v ? v.split(",").map((s) => s.trim()).filter(Boolean) : []);
+const isLocal = (h) => h === "localhost" || h === "127.0.0.1" || h === "[::1]";
+/** Exact origins (scheme://host[:port]) only; "*" and anything unparsable are dropped, so this can never open the relay to every site. */
+export function parseOrigins(v) {
+	return list(v).flatMap((s) => {
+		try {
+			const u = new URL(s);
+			return (u.protocol === "https:" || (u.protocol === "http:" && isLocal(u.hostname))) && u.origin !== "null" ? [u.origin] : [];
+		} catch {
+			return [];
+		}
+	});
+}
+/** Other relays this operator vouches for: wss:// URLs (ws:// only on localhost), at most 8. */
+export function parseRelays(v) {
+	return list(v).flatMap((s) => {
+		try {
+			const u = new URL(s);
+			return u.protocol === "wss:" || (u.protocol === "ws:" && isLocal(u.hostname)) ? [u.href] : [];
+		} catch {
+			return [];
+		}
+	}).slice(0, 8);
+}
 
 export function loadConfig(env = process.env) {
 	const production = env.NODE_ENV === "production";
@@ -17,6 +40,10 @@ export function loadConfig(env = process.env) {
 		host: env.HOST || "0.0.0.0",
 		port: int(env.PORT, 8080),
 		publicUrl: env.EQUINOX_PUBLIC_URL || "",
+		// Other Equinox sites whose pages may use this relay (for multi-server failover). Exact origins only.
+		allowedOrigins: parseOrigins(env.EQUINOX_ALLOWED_ORIGINS),
+		// Backup relays advertised to clients in /api/status.
+		relays: parseRelays(env.EQUINOX_RELAYS),
 		// Behind a TLS-terminating reverse proxy, trust X-Forwarded-* from it.
 		trustProxy: bool(env.EQUINOX_TRUST_PROXY, false),
 		// Redirect plain-HTTP requests to HTTPS (only meaningful with trustProxy behind TLS).

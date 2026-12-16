@@ -73,7 +73,7 @@ export function tokenMatches(expected, provided) {
 
 // Origin check for WebSocket upgrades: a browser page on another site must not be able to
 // use this server as its relay (cross-site WebSocket hijacking / bandwidth theft).
-export function originAllowed(req, publicUrl) {
+export function originAllowed(req, publicUrl, allowedOrigins = []) {
 	const origin = req.headers.origin;
 	if (!origin) return false;
 	let o;
@@ -87,6 +87,7 @@ export function originAllowed(req, publicUrl) {
 			if (new URL(publicUrl).host === o.host) return true;
 		} catch {}
 	}
+	if (allowedOrigins.includes(o.origin)) return true;
 	return o.host === req.headers.host;
 }
 

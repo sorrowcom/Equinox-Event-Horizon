@@ -92,29 +92,33 @@ async function registerSw(): Promise<ServiceWorker> {
 	return reg.active!;
 }
 
-/** Opens a WebSocket to the relay and waits for its first message. Resolves true if the relay answered. */
-export function probeRelay(timeoutMs = 5000): Promise<boolean> {
+/** Opens a WebSocket to a relay and times its first Wisp message. Resolves the milliseconds taken, or null if it didn't answer. */
+export function measureRelay(url: string, timeoutMs = 5000): Promise<number | null> {
 	return new Promise((resolve) => {
 		let ws: WebSocket;
+		const t0 = performance.now();
 		try {
-			ws = new WebSocket(wispUrl());
+			ws = new WebSocket(url);
 		} catch {
-			return resolve(false);
+			return resolve(null);
 		}
 		ws.binaryType = "arraybuffer";
-		const done = (ok: boolean) => {
+		const done = (ms: number | null) => {
 			clearTimeout(t);
 			try {
 				ws.close();
 			} catch {}
-			resolve(ok);
+			resolve(ms);
 		};
-		const t = setTimeout(() => done(false), timeoutMs);
-		ws.onmessage = () => done(true);
-		ws.onerror = () => done(false);
-		ws.onclose = () => done(false);
+		const t = setTimeout(() => done(null), timeoutMs);
+		ws.onmessage = () => done(Math.round(performance.now() - t0));
+		ws.onerror = () => done(null);
+		ws.onclose = () => done(null);
 	});
 }
+
+/** Resolves true if the active relay answered. */
+export const probeRelay = (timeoutMs = 5000) => measureRelay(wispUrl(), timeoutMs).then((ms) => ms !== null);
 
 /** If the frame is showing Scramjet's internal error page, returns its message. */
 export function frameError(element: HTMLIFrameElement): string | null {
@@ -127,13 +131,24 @@ export function frameError(element: HTMLIFrameElement): string | null {
 	}
 }
 
-export function wispUrl() {
+export function ownWispUrl() {
 	return `${location.protocol === "https:" ? "wss:" : "ws:"}//${location.host}${PATHS.wisp}`;
+}
+let activeWisp = "";
+/** The relay pages are proxied through now: this server's own unless failover moved it. */
+export const wispUrl = () => activeWisp || ownWispUrl();
+
+const newTransport = () => new (window as any).LibcurlTransport.LibcurlClient({ wisp: wispUrl() });
+
+/** Moves every controller (and so every open frame) to another relay without reloading the tabs. */
+export function setRelay(url: string) {
+	activeWisp = url === ownWispUrl() ? "" : url;
+	for (const c of [controller, ...sessions.values()]) c?.setTransport?.(newTransport());
 }
 
 function makeController(sw: ServiceWorker, extra: Record<string, unknown> = {}) {
 	const w = window as any;
-	const transport = new w.LibcurlTransport.LibcurlClient({ wisp: wispUrl() });
+	const transport = newTransport();
 	return new w.$scramjetController.Controller({ serviceworker: sw, transport, ...extra });
 }
 

@@ -88,7 +88,7 @@ export async function createEquinoxServer(overrides = {}) {
 				};
 				if (draining) return reject(503, "Service Unavailable");
 				if (path !== "/wisp/") return reject(404, "Not Found");
-				if (!originAllowed(req, cfg.publicUrl)) return reject(403, "Forbidden");
+				if (!originAllowed(req, cfg.publicUrl, cfg.allowedOrigins)) return reject(403, "Forbidden");
 				if (!sockets.canOpen(ip)) return reject(429, "Too Many Requests");
 				sockets.add(ip, socket);
 				socket.setTimeout(cfg.idleSocketTimeoutMs, () => socket.destroy());
@@ -141,6 +141,7 @@ export async function createEquinoxServer(overrides = {}) {
 		transport: "libcurl",
 		wisp: "/wisp/",
 		allowedPorts: cfg.allowedPorts,
+		relays: cfg.relays,
 		load: sockets.count < cfg.maxSocketsTotal * 0.8 ? "normal" : "high",
 	}));
 

@@ -107,7 +107,7 @@ export function mainMenu(e: { currentTarget: EventTarget | null; clientX?: numbe
 		{ label: "Singularity Studio", icon: Orbit, onSelect: () => s.setUI({ panel: "studio" }) },
 		{ label: "Theme Studio", icon: Palette, onSelect: () => s.setUI({ panel: "themes" }) },
 		{ label: "Privacy and security", icon: Shield, onSelect: () => s.setUI({ panel: "privacy" }) },
-		{ label: "Server dashboard", icon: Server, onSelect: () => s.setUI({ panel: "server" }) },
+		{ label: "Connection Center", icon: Server, onSelect: () => s.setUI({ panel: "server" }) },
 		{ label: "What's new", icon: Sparkles, onSelect: () => s.setUI({ panel: "whatsnew" }) },
 		{ label: "Help", icon: CircleHelp, onSelect: () => s.setUI({ panel: "help" }) },
 		{ label: "Settings", icon: Settings, hint: "Alt+,", onSelect: () => s.setUI({ panel: "settings" }) },

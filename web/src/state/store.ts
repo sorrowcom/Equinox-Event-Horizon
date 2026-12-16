@@ -62,6 +62,8 @@ export type Settings = {
 	startupUrl: string;
 	autoBackup: boolean;
 	searchEngine: SearchEngineId;
+	/** Backup relays the user added (wss:// URLs). Each relay must also list this site in EQUINOX_ALLOWED_ORIGINS. */
+	relays: string[];
 	searchSuggestions: boolean;
 	startup: "home" | "restore" | "url";
 	intro: "always" | "first" | "never";
@@ -146,6 +148,7 @@ export const DEFAULT_SETTINGS: Settings = {
 	startupUrl: "",
 	autoBackup: true,
 	searchEngine: "bing",
+	relays: [],
 	searchSuggestions: true,
 	startup: "restore",
 	intro: "always",
