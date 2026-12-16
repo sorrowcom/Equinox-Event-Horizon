@@ -1,6 +1,7 @@
 // The new-tab page: a live scene, the wordmark, search, quick access, connection status and Customize.
 // Entrance choreography (after the intro): wordmark (its own GSAP timeline) → search → shortcuts →
 // collections → corner controls, each on the shared expo curve so they read as one movement.
+import { HOLE_STEPS, isHoleEnv } from "../scenes/environments";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { EyeOff, SlidersHorizontal } from "lucide-react";
@@ -18,6 +19,9 @@ import { toast } from "../components/ui/toast";
 const SceneCanvas = lazy(() => import("../scenes/Scenes"));
 
 /** Resolves the active scene and its look from settings (preset scenes follow the theme accents). */
+/** The hole sits behind the wordmark, a little above the middle of the screen. */
+const holeFocus: [number, number] = [0.5, 0.36];
+
 export function sceneParams(st: Settings) {
 	if (st.scene === "custom") return { base: st.sceneCustom.base, colorA: st.sceneCustom.colorA, colorB: st.sceneCustom.colorB, particles: st.sceneCustom.particles * st.graphics.particles, speed: st.sceneCustom.speed, glow: st.sceneCustom.glow, stars: st.sceneCustom.stars };
 	const base = (st.scene === "image" ? "minimal" : st.scene) as SceneBase;
@@ -105,6 +109,7 @@ export function SceneHost({ visible }: { visible: boolean }) {
 								paused={!visible || hidden}
 								staticFrame={reduce}
 								onFps={onFps}
+								blackhole={isHoleEnv(p.base) ? { ...st.blackhole, steps: HOLE_STEPS[st.graphics.globeQuality], focus: holeFocus, particles: st.blackhole.particles * Math.min(1, st.graphics.particles / 0.6) } : undefined}
 							/>
 						</Suspense>
 					)}

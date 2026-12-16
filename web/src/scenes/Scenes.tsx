@@ -8,6 +8,7 @@ import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import type { GlobeQuality, SceneBase } from "../state/store";
 import { Earth } from "./Earth";
+import { BlackHole, type BlackHoleParams } from "./BlackHole";
 
 export type SceneParams = {
 	scene: SceneBase;
@@ -22,6 +23,7 @@ export type SceneParams = {
 	paused: boolean;
 	staticFrame: boolean; // reduced motion: draw once, never animate
 	onFps?: (fps: number) => void;
+	blackhole?: BlackHoleParams;
 };
 
 const QUALITY_SCALE: Record<GlobeQuality, number> = { low: 0.35, medium: 0.65, high: 1, ultra: 1.4 };
@@ -79,7 +81,7 @@ function CameraRig({ z = 8, fov = 40, amount = 0.35, look = [0, 0, 0] as [number
 }
 
 /** Lowers the render scale when frames run long, raises it when there's headroom; reports fps upward. */
-function AdaptiveDpr({ max, onFps }: { max: number; onFps?: (fps: number) => void }) {
+function AdaptiveDpr({ max, min = 0.6, onFps }: { max: number; min?: number; onFps?: (fps: number) => void }) {
 	const { setDpr, gl } = useThree();
 	const acc = useRef({ frames: 0, t: 0, dpr: Math.min(max, devicePixelRatio || 1), reported: false });
 	useFrame((_, dt) => {
@@ -91,7 +93,7 @@ function AdaptiveDpr({ max, onFps }: { max: number; onFps?: (fps: number) => voi
 		a.frames = 0;
 		a.t = 0;
 		const cap = Math.min(max, devicePixelRatio || 1);
-		if (fps < 48 && a.dpr > 0.6) a.dpr = Math.max(0.6, a.dpr - 0.25);
+		if (fps < 48 && a.dpr > min) a.dpr = Math.max(min, a.dpr - 0.15);
 		else if (fps > 58 && a.dpr < cap) a.dpr = Math.min(cap, a.dpr + 0.25);
 		else return void onFps?.(fps);
 		setDpr(a.dpr);
@@ -443,117 +445,6 @@ function Celestial({ colors, speed, particles }: { colors: { a: THREE.Color; b: 
 
 /* ---------------- Singularity ---------------- */
 
-const quadVert = /* glsl */ `
-varying vec2 vUv;
-void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
-const holeFrag = /* glsl */ `
-uniform float uTime; uniform vec2 uRes; uniform vec2 uMouse; uniform vec3 uA; uniform vec3 uB; uniform float uGlow; uniform float uStars;
-varying vec2 vUv;
-${NOISE}
-float starField(vec2 q, float density){
-  vec2 g = floor(q); vec2 f = fract(q) - 0.5;
-  float r = hash2(g);
-  vec2 o = vec2(hash2(g + 1.7), hash2(g + 9.2)) - 0.5;
-  float d = length(f - o*0.7);
-  float on = step(1.0 - density, r);
-  return on * smoothstep(0.06 + r*0.05, 0.0, d) * (0.6 + 0.4*sin(uTime*1.5 + r*40.0));
-}
-void main(){
-  vec2 asp = vec2(uRes.x / uRes.y, 1.0);
-  vec2 c = vec2(0.5, 0.63) + (uMouse - 0.5) * vec2(0.03, -0.03);
-  vec2 p = (vUv - c) * asp;
-  float r = length(p);
-  float rs = 0.105;
-  vec2 dir = p / max(r, 1e-4);
-  // Gravitational lensing: light passing close to the hole is bent inward.
-  float bend = rs * rs * 2.4 / max(r - rs * 0.5, 0.015);
-  vec2 q = p - dir * bend;
-  vec3 col = vec3(0.0);
-  col += vec3(starField(q * 70.0, 0.09 * uStars + 0.02) + starField(q * 140.0 + 3.1, 0.06 * uStars + 0.01) * 0.6);
-  float neb = fbm2(q * 2.2 + vec2(uTime * 0.01, 0.0));
-  col += mix(uA, uB, neb) * pow(neb, 3.2) * 0.22;
-  // Accretion disk, tilted toward the viewer.
-  vec2 dp = vec2(p.x, p.y / 0.24);
-  float dr = length(dp);
-  float ang = atan(dp.y, dp.x);
-  float inner = rs * 1.55, outer = rs * 4.6;
-  float band = smoothstep(inner, inner * 1.15, dr) * smoothstep(outer, outer * 0.55, dr);
-  float swirl = fbm2(vec2(ang * 2.0 + uTime * 0.5 / max(dr * 9.0, 0.2), dr * 22.0 - uTime * 0.35));
-  float doppler = 0.45 + 0.55 * (0.5 + 0.5 * cos(ang + 0.5));
-  vec3 diskCol = mix(uA, uB, smoothstep(outer, inner, dr));
-  float front = step(p.y, 0.0) + step(rs * 1.02, r) * step(0.0, p.y);
-  col += diskCol * band * (0.25 + swirl * 1.4) * doppler * 1.9 * uGlow * clamp(front, 0.0, 1.0);
-  // The far side of the disk, lensed up and over the hole.
-  float arc = exp(-abs(r - rs * 1.85) * 70.0) * smoothstep(-rs * 0.6, rs * 0.9, p.y);
-  col += diskCol * arc * 0.85 * uGlow * doppler;
-  // Photon ring.
-  col += mix(uB, vec3(1.0), 0.4) * exp(-abs(r - rs * 1.32) * 140.0) * 1.1 * uGlow;
-  col *= smoothstep(rs * 0.97, rs * 1.05, r);
-  col *= smoothstep(1.5, 0.25, length((vUv - 0.5) * asp));
-  gl_FragColor = vec4(col, 1.0);
-}`;
-const spiralVert = /* glsl */ `
-attribute vec3 aP; // angle0, radius0, speed
-uniform float uTime; uniform vec2 uRes; uniform float uPx;
-varying float vA;
-void main(){
-  float life = fract(aP.y - uTime * 0.03 * aP.z);
-  float r = mix(0.12, 0.85, life);
-  float ang = aP.x + uTime * 0.35 * aP.z / (r * 3.0);
-  vec2 p = vec2(cos(ang) * r, sin(ang) * r * 0.24);
-  vec2 c = vec2(0.0, 0.26);
-  vec2 asp = vec2(uRes.y / uRes.x, 1.0);
-  gl_Position = vec4((p * 2.0) * asp + c, 0.0, 1.0);
-  gl_PointSize = (1.0 + 1.6 * (1.0 - life)) * uPx;
-  vA = smoothstep(0.0, 0.15, life) * smoothstep(1.0, 0.6, life) * 0.8;
-}`;
-const spiralFrag = /* glsl */ `
-uniform vec3 uB; varying float vA;
-void main(){ float d = length(gl_PointCoord - 0.5); float a = smoothstep(0.5, 0.0, d) * vA; gl_FragColor = vec4(uB * a, a); }`;
-
-function Singularity({ colors, glow, speed, particles, stars }: { colors: { a: THREE.Color; b: THREE.Color }; glow: number; speed: number; particles: number; stars: number }) {
-	const pointer = usePointer();
-	const { size, gl } = useThree();
-	const mat = useMemo(
-		() => new THREE.ShaderMaterial({ vertexShader: quadVert, fragmentShader: holeFrag, depthWrite: false, depthTest: false, uniforms: { uTime: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) }, uMouse: { value: new THREE.Vector2(0.5, 0.5) }, uA: { value: colors.a }, uB: { value: colors.b }, uGlow: { value: glow }, uStars: { value: stars } } }),
-		[colors, glow, stars],
-	);
-	const { geo, pmat } = useMemo(() => {
-		const n = Math.round(300 + 1700 * particles);
-		const a = new Float32Array(n * 3);
-		for (let i = 0; i < n; i++) {
-			a[i * 3] = Math.random() * Math.PI * 2;
-			a[i * 3 + 1] = Math.random();
-			a[i * 3 + 2] = 0.6 + Math.random() * 0.8;
-		}
-		const g = new THREE.BufferGeometry();
-		g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * 3), 3));
-		g.setAttribute("aP", new THREE.BufferAttribute(a, 3));
-		const m = new THREE.ShaderMaterial({ vertexShader: spiralVert, fragmentShader: spiralFrag, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, uniforms: { uTime: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) }, uPx: { value: 1 }, uB: { value: colors.b } } });
-		return { geo: g, pmat: m };
-	}, [particles, colors]);
-	useFrame((st) => {
-		const t = st.clock.elapsedTime * speed;
-		mat.uniforms.uTime.value = t;
-		mat.uniforms.uRes.value.set(size.width, size.height);
-		const m = mat.uniforms.uMouse.value as THREE.Vector2;
-		m.x += ((pointer.current.x + 1) / 2 - m.x) * 0.04;
-		m.y += ((pointer.current.y + 1) / 2 - m.y) * 0.04;
-		pmat.uniforms.uTime.value = t;
-		pmat.uniforms.uRes.value.set(size.width, size.height);
-		pmat.uniforms.uPx.value = gl.getPixelRatio();
-	});
-	useEffect(() => () => (mat.dispose(), geo.dispose(), pmat.dispose()), [mat, geo, pmat]);
-	return (
-		<>
-			<mesh material={mat} frustumCulled={false} renderOrder={-1}>
-				<planeGeometry args={[2, 2]} />
-			</mesh>
-			<points geometry={geo} material={pmat} frustumCulled={false} />
-		</>
-	);
-}
-
 /* ---------------- Host ---------------- */
 
 function SceneContents(p: SceneParams) {
@@ -568,14 +459,14 @@ function SceneContents(p: SceneParams) {
 				<Earth quality={p.quality} particles={p.particles} accentA={p.colorA} accentB={p.colorB} />
 			</>
 		);
+	if (p.blackhole) return <BlackHole p={p.blackhole} staticFrame={p.staticFrame} />;
 	return (
 		<>
-			<CameraRig amount={p.scene === "singularity" ? 0 : 0.3} />
-			{p.scene !== "singularity" && <Stars count={starCount} colorA={colors.a} colorB={colors.b} speed={p.speed} />}
+			<CameraRig amount={0.3} />
+			{<Stars count={starCount} colorA={colors.a} colorB={colors.b} speed={p.speed} />}
 			{p.scene === "horizon" && <Horizon colors={colors} glow={p.glow} speed={p.speed} />}
 			{p.scene === "eclipse" && <Eclipse colors={colors} glow={p.glow} speed={p.speed} particles={p.particles * q} />}
 			{p.scene === "celestial" && <Celestial colors={colors} speed={p.speed} particles={p.particles * q} />}
-			{p.scene === "singularity" && <Singularity colors={colors} glow={p.glow} speed={p.speed} particles={p.particles * q} stars={p.stars} />}
 		</>
 	);
 }
@@ -594,7 +485,7 @@ export default function SceneCanvas(p: SceneParams) {
 	return (
 		<Canvas
 			className="!absolute inset-0"
-			dpr={Math.min(p.dpr, devicePixelRatio || 1)}
+			dpr={Math.min(p.blackhole ? Math.min(p.dpr, 1) : p.dpr, devicePixelRatio || 1)}
 			frameloop={p.staticFrame ? "demand" : p.paused ? "never" : "always"}
 			camera={{ position: [0, 0, 8], fov: 40, near: 0.1, far: 200 }}
 			gl={{ antialias: p.quality !== "low", alpha: true, powerPreference: "high-performance" }}
@@ -602,7 +493,7 @@ export default function SceneCanvas(p: SceneParams) {
 			data-scene={p.scene}
 		>
 			<SceneContents {...p} />
-			{p.staticFrame ? <OneFrame /> : <AdaptiveDpr max={p.dpr} onFps={p.onFps} />}
+			{p.staticFrame ? <OneFrame /> : <AdaptiveDpr max={p.blackhole ? Math.min(p.dpr, 1) : p.dpr} min={p.blackhole ? 0.45 : 0.6} onFps={p.onFps} />}
 		</Canvas>
 	);
 }

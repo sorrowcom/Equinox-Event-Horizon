@@ -1,4 +1,5 @@
 // Application state. Persisted to localStorage (key "equinox:v1"); private tabs are never persisted.
+import { ENVIRONMENTS, isHoleEnv, type BlackHoleSettings } from "../scenes/environments";
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import { HOME, type SearchEngineId } from "../lib/url";
@@ -28,7 +29,7 @@ export type Tab = {
 };
 export type Workspace = { id: string; name: string; icon: string; color: string; isolated: boolean; lastActiveId?: string };
 export type Snapshot = { id: string; name: string; createdAt: number; tabs: { url: string; title: string }[] };
-export type SceneId = "horizon" | "orbit" | "eclipse" | "celestial" | "singularity" | "minimal" | "custom" | "image";
+export type SceneId = "eventhorizon" | "singularity" | "void" | "accretion" | "horizon" | "orbit" | "eclipse" | "celestial" | "minimal" | "custom" | "image";
 export type SceneBase = Exclude<SceneId, "custom" | "image">;
 export type TabGroup = { id: string; name: string; color: string; collapsed: boolean };
 export type ClosedTab = { url: string; title: string; favicon?: string; closedAt: number };
@@ -47,6 +48,8 @@ export type Settings = {
 	accentA: string;
 	accentB: string;
 	scene: SceneId;
+	/** Singularity Studio: the black hole as the user has tuned it. Picking an environment loads its preset here. */
+	blackhole: BlackHoleSettings;
 	sceneCustom: { base: SceneBase; colorA: string; colorB: string; particles: number; speed: number; glow: number; stars: number };
 	backgroundImage: string;
 	font: "geist" | "mono" | "system" | "serif";
@@ -129,7 +132,8 @@ export const DEFAULT_SETTINGS: Settings = {
 	light: false,
 	accentA: "#c9ccd4",
 	accentB: "#ffffff",
-	scene: "horizon",
+	scene: "eventhorizon",
+	blackhole: { ...ENVIRONMENTS.eventhorizon.s },
 	sceneCustom: { base: "horizon", colorA: "#c9ccd4", colorB: "#ffffff", particles: 0.6, speed: 1, glow: 1, stars: 0.7 },
 	backgroundImage: "",
 	font: "geist",
@@ -574,6 +578,7 @@ export const useStore = create<State & Actions>()(
 				settings.trail = { ...DEFAULT_SETTINGS.trail, ...(p.settings?.trail || {}) };
 				settings.graphics = { ...DEFAULT_SETTINGS.graphics, ...(p.settings?.graphics || {}) };
 				settings.sceneCustom = { ...DEFAULT_SETTINGS.sceneCustom, ...(p.settings?.sceneCustom || {}) };
+				settings.blackhole = { ...(isHoleEnv(settings.scene) ? ENVIRONMENTS[settings.scene].s : DEFAULT_SETTINGS.blackhole), ...(p.settings?.blackhole || {}) };
 				settings.palette = { ...DEFAULT_PALETTE, ...(p.settings?.palette || {}) };
 				// 1.x stored a theme name and a background kind; map them onto 2.0's scene and palette.
 				const legacy = p.settings as Record<string, unknown> | undefined;
