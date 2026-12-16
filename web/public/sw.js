@@ -56,7 +56,7 @@ async function shell(event) {
 // name, while the bytes are counted on the way through so Equinox can show progress and cancel.
 const downloads = new BroadcastChannel("equinox:downloads");
 const active = new Map();
-const VIEWABLE = /^(text\/|image\/|video\/|audio\/|font\/)|^application\/(xhtml\+xml|xml|json|javascript|ecmascript|pdf|manifest\+json|ld\+json|rss\+xml|atom\+xml|wasm)$/;
+const VIEWABLE = /^(text\/|image\/|video\/|audio\/|font\/)|^application\/(ogg|xhtml\+xml|xml|json|javascript|ecmascript|pdf|manifest\+json|ld\+json|rss\+xml|atom\+xml|wasm)$/;
 
 function realUrl(path) {
 	const i = path.search(/https?%3A/i);
