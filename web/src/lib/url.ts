@@ -49,6 +49,27 @@ export function resolveInput(raw: string, engine: SearchEngineId): string {
 	return searchUrl(input, engine);
 }
 
+/**
+ * Search engines answer automated-looking traffic (a shared proxy IP, for example) with a bot check
+ * instead of results. Recognises those pages so Equinox can offer the same search elsewhere.
+ */
+export function blockedSearch(url: string, title: string): SearchEngineId | null {
+	let u: URL;
+	try {
+		u = new URL(url);
+	} catch {
+		return null;
+	}
+	const h = u.hostname.replace(/^www\./, "");
+	const cfCheck = /^just a moment/i.test(title) || /verifying you're not a bot|confirm you.re not a robot/i.test(title);
+	if (/(^|\.)google\./.test(h) && u.pathname.startsWith("/sorry")) return "google";
+	if (h.endsWith("startpage.com") && (u.pathname.includes("/error-pages/") || /access denied/i.test(title))) return "startpage";
+	if (h.endsWith("duckduckgo.com") && u.pathname.includes("/home-error")) return "duckduckgo";
+	if (h === "search.brave.com" && (/captcha/i.test(title) || cfCheck)) return "brave";
+	if (h.endsWith("bing.com") && cfCheck) return "bing";
+	return null;
+}
+
 export function searchUrl(q: string, engine: SearchEngineId) {
 	return SEARCH_ENGINES[engine].url.replace("%s", encodeURIComponent(q));
 }

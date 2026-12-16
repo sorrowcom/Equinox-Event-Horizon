@@ -1,6 +1,6 @@
 // Browser commands, shared by keyboard shortcuts, menus and the command palette.
 import { activeTab, useStore } from "../state/store";
-import { HOME, internalPage, resolveInput } from "../lib/url";
+import { HOME, internalPage, resolveInput, searchUrl, type SearchEngineId } from "../lib/url";
 import { applyZoom, getFrame, mainVideo, setMuted, stopLoading } from "./frames";
 import { hostOf } from "../lib/url";
 import { toast } from "../components/ui/toast";
@@ -10,17 +10,30 @@ const S = () => useStore.getState();
 export function openUrl(input: string, opts: { newTab?: boolean; private?: boolean } = {}) {
 	const s = S();
 	const url = resolveInput(input, s.settings.searchEngine);
-	if (url !== input.trim() && !/^https?:\/\//i.test(input.trim()) && !internalPage(input)) s.addSearch(input.trim());
+	const searched = url !== input.trim() && !/^https?:\/\//i.test(input.trim()) && !internalPage(input) && url === searchUrl(input.trim(), s.settings.searchEngine);
+	if (searched) s.addSearch(input.trim());
+	const query = searched ? { q: input.trim(), engine: s.settings.searchEngine } : undefined;
 	const page = internalPage(url);
 	if (page && page !== "home") {
 		s.setUI({ panel: page as never });
 		return;
 	}
 	if (opts.newTab || opts.private) {
-		s.newTab(url, { private: opts.private });
+		const id = s.newTab(url, { private: opts.private });
+		if (query) s.updateTab(id, { query });
 		return;
 	}
 	s.navigate(s.activeId, url);
+	if (query) s.updateTab(s.activeId, { query });
+}
+
+/** Runs the tab's last search again with another engine. */
+export function searchWith(tabId: string, engine: SearchEngineId) {
+	const t = S().tabs.find((x) => x.id === tabId);
+	if (!t?.query) return;
+	const q = t.query.q;
+	S().navigate(tabId, searchUrl(q, engine));
+	S().updateTab(tabId, { query: { q, engine } });
 }
 
 export function goBack() {

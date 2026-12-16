@@ -6,10 +6,10 @@ import { RotateCw, ShieldAlert, ExternalLink, Moon } from "lucide-react";
 import { createFrame, frameError, probeRelay, readFrameMeta, sessionFor, type ScramFrame } from "../proxy/engine";
 import { explainFailure, type Failure } from "../lib/diagnostics";
 import { useStore, type Tab } from "../state/store";
-import { HOME, hostOf, unproxy } from "../lib/url";
+import { HOME, SEARCH_ENGINES, blockedSearch, hostOf, unproxy, type SearchEngineId } from "../lib/url";
 import { applyZoom, registerFrame, setMuted, unregisterFrame } from "./frames";
 import type { CSSProperties } from "react";
-import { handleKey, openExternally } from "./actions";
+import { handleKey, openExternally, searchWith } from "./actions";
 import { compatOf, siteForUrl } from "../lib/sites";
 import { useDownloads } from "../lib/downloads";
 import { DownloadCard } from "../panels/Downloads";
@@ -22,6 +22,7 @@ function ProxyTab({ tab, active, box }: { tab: Tab; active: boolean; box?: CSSPr
 	const navSeen = useRef(-1);
 	const [slow, setSlow] = useState(false);
 	const [failure, setFailure] = useState<Failure | null>(null);
+	const [blocked, setBlocked] = useState<SearchEngineId | null>(null);
 	const retried = useRef(false);
 	const update = useStore((s) => s.updateTab);
 
@@ -72,6 +73,11 @@ function ProxyTab({ tab, active, box }: { tab: Tab; active: boolean; box?: CSSPr
 					if (prefix) favicon = prefix + encodeURIComponent(real);
 				} catch {}
 				const title = meta.title || hostOf(t.url) || t.url;
+				let here = t.url;
+				try {
+					here = unproxy(el.contentWindow!.location.href);
+				} catch {}
+				setBlocked(t.query ? blockedSearch(here, title) : null);
 				S().updateTab(id, { loading: false, title, favicon, error: undefined });
 				if (!t.private) S().addHistory({ url: t.url, title, favicon });
 				if (t.muted) setMuted(id, true);
@@ -107,6 +113,7 @@ function ProxyTab({ tab, active, box }: { tab: Tab; active: boolean; box?: CSSPr
 		navSeen.current = tab.navSeq;
 		retried.current = false;
 		setFailure(null);
+		setBlocked(null);
 		if (tab.url !== HOME) f.go(tab.url);
 	}, [tab.navSeq, tab.url]);
 
@@ -131,6 +138,9 @@ function ProxyTab({ tab, active, box }: { tab: Tab; active: boolean; box?: CSSPr
 					onShowAll={() => useStore.getState().setUI({ panel: "downloads" })}
 				/>
 			)}
+			<AnimatePresence>
+				{blocked && tab.query && <SearchBlocked key="sb" engine={blocked} onPick={(e) => searchWith(tab.id, e)} />}
+			</AnimatePresence>
 			<AnimatePresence>
 				{tab.error && <ErrorView key="err" title="Equinox couldn't start the proxy" detail={tab.error} onRetry={() => location.reload()} />}
 				{!tab.error && failure && (
@@ -237,3 +247,27 @@ export const TabView = memo(function TabView({ tab, active, box }: { tab: Tab; a
 	if (tab.suspended) return active ? <SuspendedView tab={tab} box={box} /> : null;
 	return <ProxyTab tab={tab} active={active} box={box} />;
 });
+
+const FALLBACK: SearchEngineId[] = ["bing", "duckduckgo", "brave", "startpage", "google"];
+
+/** Offered when a search engine answered with a bot check instead of results. */
+function SearchBlocked({ engine, onPick }: { engine: SearchEngineId; onPick: (e: SearchEngineId) => void }) {
+	return (
+		<motion.div
+			role="alert"
+			initial={{ y: -16, opacity: 0 }}
+			animate={{ y: 0, opacity: 1 }}
+			exit={{ y: -16, opacity: 0 }}
+			className="absolute inset-x-0 top-0 z-10 flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line bg-umbra/95 px-4 py-2.5 text-[12.5px] text-silver backdrop-blur"
+		>
+			<span className="mr-auto">
+				{SEARCH_ENGINES[engine].name} showed a bot check instead of results. It often does this for traffic from shared servers. Run the same search with:
+			</span>
+			{FALLBACK.filter((e) => e !== engine).map((e) => (
+				<button key={e} onClick={() => onPick(e)} className="h-7 rounded-[8px] px-2.5 text-corona hairline hover:bg-umbra-2">
+					{SEARCH_ENGINES[e].name}
+				</button>
+			))}
+		</motion.div>
+	);
+}

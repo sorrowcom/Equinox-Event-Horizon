@@ -22,6 +22,8 @@ export type Tab = {
 	error?: string;
 	/** Incremented to ask the view to navigate to `url` (e.g. typed in the address bar). */
 	navSeq: number;
+	/** The search that started this tab's current page, so a blocked search can be offered elsewhere. */
+	query?: { q: string; engine: SearchEngineId };
 	workspaceId: string;
 };
 export type Workspace = { id: string; name: string; icon: string; color: string; isolated: boolean; lastActiveId?: string };
@@ -139,7 +141,7 @@ export const DEFAULT_SETTINGS: Settings = {
 	compactMode: false,
 	startupUrl: "",
 	autoBackup: true,
-	searchEngine: "startpage",
+	searchEngine: "bing",
 	searchSuggestions: true,
 	startup: "restore",
 	intro: "always",
@@ -351,7 +353,7 @@ export const useStore = create<State & Actions>()(
 			},
 			navigate(id, url) {
 				set((s) => ({
-					tabs: s.tabs.map((t) => (t.id === id ? { ...t, url, loading: url !== "equinox://home", error: undefined, navSeq: t.navSeq + 1, suspended: false, title: t.url === url ? t.title : url } : t)),
+					tabs: s.tabs.map((t) => (t.id === id ? { ...t, url, loading: url !== "equinox://home", error: undefined, query: undefined, navSeq: t.navSeq + 1, suspended: false, title: t.url === url ? t.title : url } : t)),
 					panel: null,
 				}));
 			},
