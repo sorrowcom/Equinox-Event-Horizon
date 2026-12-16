@@ -1,33 +1,35 @@
-// The Equinox mark: a polished ring (the eclipse) cut by a diagonal blade of light (the equinox
-// line, where day and night are equal). Geometry is exported so the intro can draw the same paths.
+// The Equinox mark (3.0, Event Horizon): a black hole seen just above its disk. A platinum photon
+// ring, brightest top and bottom where lensing gathers light, and the warm near side of the
+// accretion disk crossing in front of it. Geometry is exported so the intro draws the same paths.
 import { useId } from "react";
 
 export const MARK = {
-	ring: { cx: 32, cy: 32, r: 21 },
-	/** The blade: a long thin lens from lower left to upper right, crossing the ring. */
-	blade: "M5.5 47.5 C 22 37.5, 38 27, 58.5 14.5 C 40 29.5, 24 40.5, 5.5 47.5 Z",
-	/** The dark cut either side of the blade, which is what makes it read at small sizes. */
-	cut: "M4 49.5 C 22 38, 39 26.5, 60 12.5",
+	ring: { cx: 32, cy: 32, r: 17.5 },
+	/** The disk's near side: a crescent between two ellipses tilted -9 degrees. */
+	blade: "M3.6 38.4 A28.8 8.6 -9 0 0 60.4 29.4 A28.8 3.2 -9 0 1 3.6 38.4 Z",
+	/** The dark gap above the disk where it passes in front of the ring; it's what reads at small sizes. */
+	cut: "M2.6 39.3 A30 8.4 -9 0 0 61.4 30",
 };
 
 export function Logo({ size = 24, className = "", glow = false }: { size?: number; className?: string; glow?: boolean }) {
 	const id = useId().replace(/:/g, "");
 	// Small sizes need a heavier ring and cut or the mark turns into a grey dot.
 	const small = size < 22;
-	const ringW = small ? 7.5 : 6;
+	const ringW = small ? 6 : 5;
 	return (
 		<svg width={size} height={size} viewBox="0 0 64 64" fill="none" className={className} aria-hidden="true">
 			<defs>
-				<linearGradient id={`m${id}`} x1="12" y1="10" x2="52" y2="56" gradientUnits="userSpaceOnUse">
+				<linearGradient id={`m${id}`} x1="32" y1="13" x2="32" y2="51" gradientUnits="userSpaceOnUse">
 					<stop offset="0" stopColor="#ffffff" />
-					<stop offset="0.38" stopColor="color-mix(in oklab, var(--color-corona) 80%, var(--accent-a))" />
-					<stop offset="0.62" stopColor="color-mix(in oklab, var(--color-silver) 70%, var(--color-void))" />
-					<stop offset="1" stopColor="color-mix(in oklab, var(--color-corona) 85%, var(--accent-b))" />
+					<stop offset="0.5" stopColor="color-mix(in oklab, var(--color-silver) 55%, var(--color-void))" />
+					<stop offset="1" stopColor="color-mix(in oklab, var(--color-corona) 92%, var(--accent-b))" />
 				</linearGradient>
-				<linearGradient id={`b${id}`} x1="6" y1="48" x2="58" y2="14" gradientUnits="userSpaceOnUse">
-					<stop offset="0" stopColor="var(--color-silver)" stopOpacity="0.4" />
-					<stop offset="0.5" stopColor="#ffffff" />
-					<stop offset="1" stopColor="var(--color-silver)" stopOpacity="0.5" />
+				<linearGradient id={`d${id}`} x1="3" y1="38" x2="61" y2="28" gradientUnits="userSpaceOnUse">
+					<stop offset="0" stopColor="#e59a5c" stopOpacity="0.35" />
+					<stop offset="0.3" stopColor="#ffd9ad" />
+					<stop offset="0.5" stopColor="#fff8ef" />
+					<stop offset="0.7" stopColor="#ffd9ad" />
+					<stop offset="1" stopColor="#e59a5c" stopOpacity="0.35" />
 				</linearGradient>
 				{glow && (
 					<filter id={`g${id}`} x="-50%" y="-50%" width="200%" height="200%">
@@ -35,12 +37,12 @@ export function Logo({ size = 24, className = "", glow = false }: { size?: numbe
 					</filter>
 				)}
 			</defs>
-			{glow && <circle {...MARK.ring} stroke="var(--accent-b)" strokeOpacity="0.45" strokeWidth={ringW + 4} filter={`url(#g${id})`} />}
+			{glow && <circle {...MARK.ring} stroke="#ffd9ad" strokeOpacity="0.3" strokeWidth={ringW + 4} filter={`url(#g${id})`} />}
+			{/* The shadow, so the mark still reads as a hole on light themes. */}
+			<circle cx={32} cy={32} r={MARK.ring.r - ringW / 2} fill="var(--color-void)" />
 			<circle {...MARK.ring} stroke={`url(#m${id})`} strokeWidth={ringW} />
-			{/* Inner bevel: a thin dark line on the ring's inside edge gives it depth. */}
-			{!small && <circle cx={32} cy={32} r={MARK.ring.r - ringW / 2 + 0.4} stroke="var(--color-void)" strokeOpacity="0.55" strokeWidth="0.8" />}
 			<path d={MARK.cut} stroke="var(--color-void)" strokeWidth={small ? 6 : 5} strokeLinecap="round" />
-			<path d={MARK.blade} fill={`url(#b${id})`} />
+			<path d={MARK.blade} fill={`url(#d${id})`} />
 		</svg>
 	);
 }

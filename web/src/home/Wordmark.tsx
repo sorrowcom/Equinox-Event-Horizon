@@ -82,7 +82,7 @@ export function Wordmark({ play = true, className = "", size = 76 }: { play?: bo
 	return (
 		<div ref={root} className={`relative flex select-none items-center justify-center ${className}`} style={{ fontSize: size }} role="img" aria-label="Equinox">
 			<span data-mark className="mr-[0.2em] inline-block">
-				<Logo size={Math.round(size * 0.9)} glow />
+				<Logo size={Math.round(size * 1.08)} glow />
 			</span>
 			<span data-word className="wordmark-float relative inline-flex leading-none" style={{ letterSpacing: "-0.045em" }} aria-hidden="true">
 				{WORD.split("").map((c, i) => (

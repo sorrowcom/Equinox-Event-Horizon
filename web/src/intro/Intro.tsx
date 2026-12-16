@@ -134,16 +134,17 @@ export function Intro({ short, hole, onReveal, onDone }: { short: boolean; hole:
 								<stop offset="0.5" stopColor="var(--accent-a)" />
 								<stop offset="1" stopColor="#ffffff" />
 							</linearGradient>
+							<linearGradient id="intro-disk" x1="3" y1="38" x2="61" y2="28" gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="#e59a5c" stopOpacity="0.35" /><stop offset="0.3" stopColor="#ffd9ad" /><stop offset="0.5" stopColor="#fff8ef" /><stop offset="0.7" stopColor="#ffd9ad" /><stop offset="1" stopColor="#e59a5c" stopOpacity="0.35" /></linearGradient>
 							<radialGradient id="intro-point">
 								<stop offset="0" stopColor="#fff" />
 								<stop offset="0.3" stopColor="var(--accent-b)" stopOpacity="0.85" />
 								<stop offset="1" stopColor="var(--accent-b)" stopOpacity="0" />
 							</radialGradient>
 						</defs>
-						<circle data-ring cx={MARK.ring.cx} cy={MARK.ring.cy} r={MARK.ring.r} fill="none" stroke="url(#intro-metal)" strokeWidth="4.5" transform="rotate(-140 32 32)" style={{ filter: "drop-shadow(0 0 6px rgba(255,255,255,0.45))" }} />
+						<circle data-ring cx={MARK.ring.cx} cy={MARK.ring.cy} r={MARK.ring.r} fill="none" stroke="url(#intro-metal)" strokeWidth="5" transform="rotate(-90 32 32)" style={{ filter: "drop-shadow(0 0 6px rgba(255,236,210,0.45))" }} />
 						<g data-blade>
 							<path d={MARK.cut} fill="none" stroke="var(--color-void)" strokeWidth="5" strokeLinecap="round" />
-							<path d={MARK.blade} fill="url(#intro-metal)" />
+							<path d={MARK.blade} fill="url(#intro-disk)" />
 						</g>
 						<circle data-point cx="32" cy="32" r="14" fill="url(#intro-point)" opacity="0" style={{ transformOrigin: "32px 32px" }} />
 						{Array.from({ length: SPARKS }, (_, i) => (

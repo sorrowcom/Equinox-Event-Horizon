@@ -4,7 +4,7 @@ import { mkdirSync, readFileSync } from "node:fs";
 
 const svg = readFileSync("web/public/favicon.svg", "utf8");
 // Maskable icons need the mark inside the central 80% safe zone.
-const maskable = svg.replace('<rect width="64" height="64" rx="14" fill="#060608"/>', '<rect width="64" height="64" fill="#060608"/>').replace("<circle", '<g transform="translate(6.4 6.4) scale(0.8)"><circle').replace("</svg>", "</g></svg>");
+const maskable = svg.replace('<rect width="64" height="64" rx="14" fill="#000"/>', '<rect width="64" height="64" fill="#000"/>').replace("<circle", '<g transform="translate(6.4 6.4) scale(0.8)"><circle').replace("</svg>", "</g></svg>");
 const targets = [
 	["web/public/icons/icon-192.png", 192, svg],
 	["web/public/icons/icon-512.png", 512, svg],
