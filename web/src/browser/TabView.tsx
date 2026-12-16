@@ -11,6 +11,8 @@ import { applyZoom, registerFrame, setMuted, unregisterFrame } from "./frames";
 import type { CSSProperties } from "react";
 import { handleKey, openExternally } from "./actions";
 import { compatOf, siteForUrl } from "../lib/sites";
+import { useDownloads } from "../lib/downloads";
+import { DownloadCard } from "../panels/Downloads";
 
 const SLOW_MS = 20_000;
 
@@ -116,10 +118,19 @@ function ProxyTab({ tab, active, box }: { tab: Tab; active: boolean; box?: CSSPr
 
 	const site = siteForUrl(tab.url);
 	const compat = site ? compatOf(site.id) : null;
+	const dl = useDownloads((s) => (s.byTab[tab.id] ? s.list.find((d) => d.id === s.byTab[tab.id]) : undefined));
+	const showDl = dl && dl.url === tab.url;
 
 	return (
 		<div className={`absolute ${box ? "" : "inset-0"} ${active ? "" : "pointer-events-none invisible"}`} style={box} aria-hidden={!active}>
 			<iframe ref={ref} className="eqx-frame" title={tab.title} allow="autoplay; fullscreen; clipboard-write; encrypted-media; picture-in-picture" allowFullScreen />
+			{showDl && (
+				<DownloadCard
+					d={dl}
+					onClose={() => useStore.getState().closeTab(tab.id)}
+					onShowAll={() => useStore.getState().setUI({ panel: "downloads" })}
+				/>
+			)}
 			<AnimatePresence>
 				{tab.error && <ErrorView key="err" title="Equinox couldn't start the proxy" detail={tab.error} onRetry={() => location.reload()} />}
 				{!tab.error && failure && (

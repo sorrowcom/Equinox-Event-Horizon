@@ -9,6 +9,7 @@ import { Reader } from "./browser/Reader";
 import { getFrame } from "./browser/frames";
 import { Omnibox } from "./browser/Omnibox";
 import { installSpotlight, spring } from "./lib/motion";
+import { installDownloads } from "./lib/downloads";
 import { Home } from "./home/Home";
 import { Toaster, toast } from "./components/ui/toast";
 import { MenuHost } from "./components/ui/primitives";
@@ -30,6 +31,7 @@ const PALETTE_VARS = { void: "--color-void", umbra: "--color-umbra", umbra2: "--
 function useApplySettings() {
 	const st = useStore((s) => s.settings);
 	useEffect(() => installSpotlight(), []);
+	useEffect(() => installDownloads(), []);
 	useEffect(() => {
 		const html = document.documentElement;
 		for (const [k, v] of Object.entries(PALETTE_VARS)) html.style.setProperty(v, st.palette[k as keyof typeof PALETTE_VARS]);

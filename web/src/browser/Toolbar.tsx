@@ -1,5 +1,6 @@
 // Browser chrome: the tab bar (always), the address row (only on websites), bookmarks bar and find bar.
 // The address row slides away on the home page, as in the 2.0 design: home is just tabs and search.
+import { DownloadsButton } from "../panels/Downloads";
 import { AnimatePresence, motion } from "motion/react";
 import {
 	ArrowLeft,
@@ -133,6 +134,7 @@ export function TabBar() {
 			<WorkspaceSwitcher />
 			{!vertical ? <TabStrip /> : <div className="flex-1" />}
 			<div className="ml-2 flex shrink-0 items-center gap-0.5">
+				<DownloadsButton onClick={() => setUI({ panel: "downloads" })} />
 				<IconButton icon={Bookmark} label="Bookmarks" hint="Alt+B" onClick={() => setUI({ panel: "bookmarks" })} magnetic />
 				<IconButton icon={History} label="History" hint="Alt+Y" onClick={() => setUI({ panel: "history" })} magnetic />
 				<IconButton icon={fullscreen ? Minimize2 : Maximize2} label={fullscreen ? "Exit fullscreen" : "Fullscreen"} hint="Alt+Enter" onClick={toggleFullscreen} magnetic className="hidden sm:grid" />

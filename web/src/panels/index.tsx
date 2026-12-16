@@ -1,6 +1,7 @@
 import { lazy } from "react";
 import type { Panel } from "../state/store";
-import { BookmarksPanel, DirectoryPanel, DownloadsPanel, HelpPanel, HistoryPanel } from "./Panels";
+import { BookmarksPanel, DirectoryPanel, HelpPanel, HistoryPanel } from "./Panels";
+import { DownloadsPanel } from "./Downloads";
 import { WorkspacesPanel } from "../browser/Workspaces";
 
 const ThemeStudio = lazy(() => import("./ThemeStudio"));

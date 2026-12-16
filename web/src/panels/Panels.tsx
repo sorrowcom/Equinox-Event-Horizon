@@ -1,7 +1,7 @@
 // History, bookmarks, website directory, downloads and help.
 import { useMemo, useState } from "react";
 import { motion } from "motion/react";
-import { History, Bookmark, LayoutGrid, CircleHelp, Download, Search, Trash2, Upload, FileDown, Plus, EyeOff, Pin, ShieldCheck, TriangleAlert, Ban, CircleDashed, X } from "lucide-react";
+import { History, Bookmark, LayoutGrid, CircleHelp, Search, Trash2, Upload, FileDown, Plus, EyeOff, Pin, ShieldCheck, TriangleAlert, Ban, CircleDashed, X } from "lucide-react";
 import { useStore, type Bookmark as BM } from "../state/store";
 import { Sheet, openMenu } from "../components/ui/primitives";
 import { SiteIcon } from "../components/ui/SiteIcon";
@@ -225,17 +225,6 @@ export function DirectoryPanel({ open, onClose }: { open: boolean; onClose: () =
 			<p className="px-6 pb-6 text-[11.5px] leading-relaxed text-mute">
 				Compatibility comes from Equinox's automated test run, which loads each site through the proxy and checks that real content renders. It doesn't cover signing in, video DRM or every feature of a site. Sites marked “Not tested” haven't been checked.
 			</p>
-		</Sheet>
-	);
-}
-
-export function DownloadsPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
-	return (
-		<Sheet open={open} onClose={onClose} title="Downloads" icon={Download} width={560}>
-			<div className="p-6 text-[13px] leading-relaxed text-silver">
-				<p>Files you download from proxied sites are handed to your browser's own download manager, so they appear in your browser's downloads list (Ctrl+J in most browsers), not here.</p>
-				<p className="mt-3 text-mute">Some sites start downloads with scripts in ways the proxy can't intercept; if a download doesn't start, use “Open site directly” from the menu.</p>
-			</div>
 		</Sheet>
 	);
 }

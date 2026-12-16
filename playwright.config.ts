@@ -1,9 +1,16 @@
 import { defineConfig, devices } from "@playwright/test";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+// Chromium cancels downloads whose save path passes Windows' 260-character limit, and artifacts
+// (including downloads) live under outputDir. Deep checkouts on Windows use a short temp folder.
+const outputDir = process.env.EQUINOX_TEST_OUTPUT || (process.platform === "win32" && process.cwd().length > 120 ? join(tmpdir(), "eqx-pw") : "test-results");
 
 const PORT = Number(process.env.EQUINOX_TEST_PORT || 8099);
 
 export default defineConfig({
 	testDir: "tests/e2e",
+	outputDir,
 	timeout: 60_000,
 	retries: process.env.CI ? 1 : 0,
 	reporter: [["list"]],
