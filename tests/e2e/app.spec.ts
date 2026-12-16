@@ -30,7 +30,7 @@ test("tabs: open, switch, close and reopen", async ({ page }) => {
 	await expect(page.getByRole("tablist", { name: "Tabs" }).getByRole("tab")).toHaveCount(2);
 	await page.keyboard.press("Alt+w");
 	await expect(page.getByRole("tablist", { name: "Tabs" }).getByRole("tab")).toHaveCount(1);
-	await page.getByRole("button", { name: "New tab" }).first().click();
+	await page.getByRole("button", { name: "New tab", exact: true }).click();
 	await expect(page.getByRole("tablist", { name: "Tabs" }).getByRole("tab")).toHaveCount(2);
 });
 

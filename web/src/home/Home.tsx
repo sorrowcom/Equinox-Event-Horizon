@@ -80,7 +80,18 @@ export function SceneHost({ visible }: { visible: boolean }) {
 			toast(`Graphics lowered to ${next} because frames were slow. Change it in Settings, Performance.`);
 		}
 	};
-	const key = st.scene === "image" ? "image" : useGl ? `${p.base}` : "minimal";
+	// Compiling the scene's shader can block the main thread (badly on software GPUs), so start it once
+	// the page is idle: the first click or shortcut after load must never be dropped.
+	const [idle, setIdle] = useState(false);
+	useEffect(() => {
+		if (typeof requestIdleCallback === "function") {
+			const id = requestIdleCallback(() => setIdle(true), { timeout: 700 });
+			return () => cancelIdleCallback(id);
+		}
+		const t = setTimeout(() => setIdle(true), 200);
+		return () => clearTimeout(t);
+	}, []);
+	const key = st.scene === "image" ? "image" : useGl && idle ? `${p.base}` : useGl ? "waiting" : "minimal";
 	return (
 		<div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
 			<AnimatePresence initial={false}>
@@ -95,7 +106,7 @@ export function SceneHost({ visible }: { visible: boolean }) {
 						<div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url("${st.backgroundImage.replace(/["\\\n]/g, "")}")` }}>
 							<div className="absolute inset-0 bg-void/45" />
 						</div>
-					) : key === "minimal" ? (
+					) : key === "waiting" ? null : key === "minimal" ? (
 						<MinimalScene />
 					) : (
 						<Suspense fallback={null}>
@@ -174,10 +185,13 @@ export function Home({ visible, isPrivate, introDone }: { visible: boolean; isPr
 	const corner = useMemo(() => ({ hidden: { opacity: 0, y: 8 }, show: { opacity: 1, y: 0, transition: { duration: 0.8, ease: ease.out, delay: 0.9 } } }), []);
 	return (
 		<div className={`absolute inset-0 overflow-hidden bg-void ${visible ? "" : "invisible"}`}>
-			<SceneHost visible={visible && introDone} />
+			{/* The scene runs under the intro: the black hole intro is the scene itself, approached. */}
+			<SceneHost visible={visible} />
 			<div className="relative h-full overflow-y-auto">
 				<motion.div variants={stagger(0.1, 0.3)} initial="hidden" animate={show} className="mx-auto flex min-h-full max-w-[820px] flex-col items-center justify-center px-5 pb-[14vh] pt-[86px]">
-					<Wordmark play={play} size={size} />
+					<motion.div variants={{ hidden: { opacity: 0 }, show: { opacity: 1, transition: { duration: 0.01 } } }} data-home-wordmark>
+						<Wordmark play={play} size={size} />
+					</motion.div>
 					{isPrivate && (
 						<motion.p variants={rise} className="mt-4 flex max-w-[560px] items-start gap-2 text-center text-[12.5px] leading-relaxed text-private">
 							<EyeOff size={13} className="mt-0.5 shrink-0" /> Private tab. History isn't saved and cookies are discarded when you close it. Websites, the server's host and your network can still see your activity.

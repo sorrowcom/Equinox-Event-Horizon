@@ -20,7 +20,8 @@ import { startStatusPolling, useStatus } from "./lib/status";
 import { startRelayMonitor } from "./lib/relays";
 import { endPrivateSession, startEngine } from "./proxy/engine";
 import type { Tab } from "./state/store";
-import { prefersReducedMotion } from "./lib/perf";
+import { prefersReducedMotion, webglSupported } from "./lib/perf";
+import { isHoleEnv } from "./scenes/environments";
 import { Onboarding } from "./components/Onboarding";
 
 const Intro = lazy(() => import("./intro/Intro").then((m) => ({ default: m.Intro })));
@@ -284,7 +285,8 @@ export default function App() {
 							<motion.header
 								ref={chromeRef}
 								initial={{ height: 0, opacity: 0 }}
-								animate={{ height: "auto", opacity: 1 }}
+								// Hidden while the intro plays over the live scene, then fades in with the home page.
+								animate={{ height: "auto", opacity: introDone ? 1 : 0 }}
 								exit={{ height: 0, opacity: 0 }}
 								transition={{ type: "spring", stiffness: 400, damping: 40 }}
 								onPointerLeave={() => setPeek(false)}
@@ -336,6 +338,7 @@ export default function App() {
 					<Intro
 						// The first visit gets the full sequence; later ones follow the setting.
 						short={!!st.introSeen && st.introStyle === "short"}
+						hole={isHoleEnv(st.scene) && webglSupported() && st.graphics.preset !== "ultra-performance"}
 						onReveal={() => setIntroDone(true)}
 						onDone={() => {
 							setShowIntro(false);

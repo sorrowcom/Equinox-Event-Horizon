@@ -1,14 +1,16 @@
-// Opening sequence: a point of light, particles converging, the eclipse ring, the mark drawing in,
-// the wordmark, a light sweep, then the ring grows into the planet's horizon and the home page
-// arrives underneath. The app is mounted and working the whole time; this never delays readiness.
+﻿// Opening sequence. With a black hole scene: darkness gives way to stars, the camera falls toward
+// the hole as its disk forms, the mark draws out of the photon ring, the letters rise and
+// "Event Horizon" settles beneath them. Other scenes: a point of light, converging sparks, the ring,
+// the wordmark, then the ring grows into the planet's horizon. Either way the home page arrives underneath. The app is mounted and working the whole time; this never delays readiness.
 // Any key or click fast-forwards it (the motion stays continuous rather than cutting away).
 import { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { MARK } from "../components/ui/Logo";
+import { introClock } from "../scenes/introClock";
 
 const SPARKS = 44;
 
-export function Intro({ short, onReveal, onDone }: { short: boolean; onReveal: () => void; onDone: () => void }) {
+export function Intro({ short, hole, onReveal, onDone }: { short: boolean; hole: boolean; onReveal: () => void; onDone: () => void }) {
 	const root = useRef<HTMLDivElement>(null);
 	const flags = useRef({ revealed: false, done: false });
 	const reveal = () => {
@@ -19,6 +21,7 @@ export function Intro({ short, onReveal, onDone }: { short: boolean; onReveal: (
 	const finish = () => {
 		if (flags.current.done) return;
 		flags.current.done = true;
+		introClock.p = 1;
 		reveal();
 		onDone();
 	};
@@ -48,6 +51,27 @@ export function Intro({ short, onReveal, onDone }: { short: boolean; onReveal: (
 			gsap.set(ring, { strokeDasharray: ringLen, strokeDashoffset: ringLen });
 			gsap.set(blade, { opacity: 0, scale: 0.6, transformOrigin: "32px 32px" });
 			gsap.set(letters, { yPercent: 110, opacity: 0, "--shine": "-60%" });
+			if (hole) {
+				const d = short ? 0.45 : 1;
+				// Line the intro's mark up with the home wordmark it hands over to.
+				const home = document.querySelector("[data-home-wordmark]")?.getBoundingClientRect();
+				if (home?.height) gsap.set(q("[data-stage]"), { top: home.top + home.height / 2 });
+				const sub = q("[data-sub]");
+				introClock.p = 0;
+				gsap.set(halo, { opacity: 0 });
+				tl.to(q("[data-veil]"), { opacity: 0, duration: 1.4 * d, ease: "power2.out" }, 0.15 * d)
+					.to(introClock, { p: 1, duration: 3.6 * d, ease: "power2.inOut" }, 0.1 * d)
+					.to(ring, { strokeDashoffset: 0, duration: 1.2 * d, ease: "expo.inOut" }, 1.9 * d)
+					.to(blade, { opacity: 1, scale: 1, duration: 0.7, ease: "back.out(1.6)" }, ">-0.45")
+					.to(letters, { yPercent: 0, opacity: 1, duration: 0.8, stagger: 0.07 }, "<0.05")
+					.to(letters, { "--shine": "160%", duration: 0.8, stagger: 0.06, ease: "power2.inOut" }, "<0.5")
+					.fromTo(sub, { opacity: 0, letterSpacing: "1.1em", filter: "blur(4px)" }, { opacity: 1, letterSpacing: "0.5em", filter: "blur(0px)", duration: 1.1, ease: "power3.out" }, "<0.25")
+					.addLabel("reveal", `+=${short ? 0.2 : 0.55}`)
+					.call(reveal, [], "reveal")
+					// The intro's mark and letters hand over to the home page's own, which enter in the same place.
+					.to([q("[data-word]"), sub, mark], { opacity: 0, y: -10, filter: "blur(6px)", duration: 0.55, stagger: 0.04, ease: "power2.in" }, "reveal");
+				return;
+			}
 			if (!short) {
 				const pt = q("[data-point]");
 				tl.fromTo(pt, { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.6, ease: "power2.out" })
@@ -90,6 +114,8 @@ export function Intro({ short, onReveal, onDone }: { short: boolean; onReveal: (
 			clearTimeout(guard);
 			removeEventListener("keydown", skip);
 			ctx.revert();
+			// Reverting puts the camera back at the start of the approach; the scene must stay where it ended.
+			introClock.p = 1;
 		};
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
@@ -97,7 +123,8 @@ export function Intro({ short, onReveal, onDone }: { short: boolean; onReveal: (
 	return (
 		<div ref={root} className="fixed inset-0 z-[200] cursor-pointer overflow-hidden" role="presentation">
 			<div data-veil className="absolute inset-0 bg-void" />
-			<div className="absolute inset-0 grid place-items-center">
+			{/* With a black hole the mark sits where the hole is focused (36% down), like the home wordmark. */}
+			<div data-stage className={`absolute inset-x-0 grid place-items-center ${hole ? "top-[36%] -translate-y-1/2" : "inset-y-0"}`}>
 				<div className="relative flex items-center gap-[0.32em] text-[clamp(44px,11.5vw,76px)]">
 					<div data-halo className="pointer-events-none absolute left-[0.5em] top-1/2 size-[3.2em] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-0" style={{ background: "radial-gradient(closest-side, color-mix(in oklab, var(--accent-b) 22%, transparent), transparent)" }} />
 					<svg data-mark viewBox="0 0 64 64" className="relative size-[1.12em] overflow-visible" aria-hidden="true">
@@ -130,6 +157,11 @@ export function Intro({ short, onReveal, onDone }: { short: boolean; onReveal: (
 							</span>
 						))}
 					</div>
+					{hole && (
+						<p data-sub className="absolute left-1/2 top-full mt-[0.5em] -translate-x-1/2 whitespace-nowrap pl-[0.5em] text-[clamp(11px,2.8vw,14px)] font-medium uppercase text-corona opacity-0 [text-shadow:0_0_12px_rgba(0,0,0,0.9)]">
+							Event Horizon
+						</p>
+					)}
 				</div>
 			</div>
 			<button onClick={finish} className="absolute bottom-6 right-6 rounded-[8px] px-2.5 py-1.5 text-[12px] text-mute transition-colors hover:text-corona">
