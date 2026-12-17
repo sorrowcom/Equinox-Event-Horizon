@@ -7,7 +7,15 @@ import type { WallpaperSettings } from "../state/store";
 
 const FADE = 1.4;
 
-export function VideoWallpaper({ wp, fx, paused, still }: { wp: Wallpaper; fx: WallpaperSettings; paused: boolean; still: boolean }) {
+/** The first encoding this browser says it can play. "maybe" can still fail to decode (HEVC in MP4), which onFail covers. */
+function pickSource(wp: Wallpaper) {
+	if (!wp.sources?.length) return wp.url;
+	const probe = document.createElement("video");
+	return (wp.sources.find((s) => probe.canPlayType(s.type)) ?? wp.sources[wp.sources.length - 1]).url;
+}
+
+export function VideoWallpaper({ wp, fx, paused, still, onFail }: { wp: Wallpaper; fx: WallpaperSettings; paused: boolean; still: boolean; onFail: () => void }) {
+	const src = useState(() => pickSource(wp))[0];
 	const a = useRef<HTMLVideoElement>(null);
 	const b = useRef<HTMLVideoElement>(null);
 	const [front, setFront] = useState(0);
@@ -52,7 +60,9 @@ export function VideoWallpaper({ wp, fx, paused, still }: { wp: Wallpaper; fx: W
 		<video
 			ref={i === 0 ? a : b}
 			// Holding a still frame needs only one copy, and only enough of the file to show a frame.
-			src={still && i === 1 ? undefined : wp.url}
+			src={still && i === 1 ? undefined : src}
+			poster={i === 0 ? wp.poster : undefined}
+			onError={i === 0 ? onFail : undefined}
 			muted
 			playsInline
 			preload={still ? "metadata" : "auto"}

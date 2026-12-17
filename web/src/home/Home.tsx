@@ -210,10 +210,15 @@ function Backdrop({ visible }: { visible: boolean }) {
 	useEffect(() => {
 		if (!loaded) void load();
 	}, [loaded, load]);
-	const reduce = document.documentElement.dataset.reducedMotion === "true";
-	const wp = fx.id === "scene" ? undefined : list.find((w) => w.id === fx.id);
+	const [failed, setFailed] = useState("");
+	const saveData = !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+	const still = document.documentElement.dataset.reducedMotion === "true" || fx.still || saveData;
+	// The default wallpaper is only on machines that have the file; older installs may still have Gargantua.
+	const wp = fx.id === "scene" ? undefined : (list.find((w) => w.id === fx.id) ?? (fx.id === "shirasaya" ? list.find((w) => w.id === "gargantua") : undefined));
 	if (fx.id !== "scene" && !loaded) return <div className="absolute inset-0 bg-void" />;
-	if (!wp) return <SceneHost visible={visible} />;
+	if (!wp || (failed === wp.id && !wp.poster)) return <SceneHost visible={visible} />;
+	// A still is cheaper than any video: use it when motion is off or the video can't play here.
+	const asStill = wp.kind === "video" && wp.poster && (still || failed === wp.id);
 	return (
 		<div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
 			<AnimatePresence initial={false}>
@@ -227,7 +232,7 @@ function Backdrop({ visible }: { visible: boolean }) {
 					}}
 					exit={{ opacity: 0, transition: { duration: 0.9 } }}
 				>
-					{wp.kind === "video" ? <VideoWallpaper wp={wp} fx={fx} paused={!visible || hidden} still={reduce || fx.still} /> : <ImageWallpaper wp={wp} fx={fx} />}
+					{asStill ? <ImageWallpaper wp={{ ...wp, url: wp.poster! }} fx={fx} /> : wp.kind === "video" ? <VideoWallpaper wp={wp} fx={fx} paused={!visible || hidden} still={still} onFail={() => setFailed(wp.id)} /> : <ImageWallpaper wp={wp} fx={fx} />}
 				</motion.div>
 			</AnimatePresence>
 			{/* Legibility: darken the top for the toolbar and the bottom for the dock, leave the middle alone. */}

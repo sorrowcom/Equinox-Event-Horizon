@@ -215,12 +215,27 @@ test("wallpapers: lists media in the folder, streams with range requests, and se
 	writeFileSync(join(dir, "gargantua.mp4"), Buffer.alloc(4096, 7));
 	writeFileSync(join(dir, "my_night-sky.jpg"), Buffer.alloc(16, 1));
 	writeFileSync(join(dir, "notes.txt"), "secret");
+	// One wallpaper in three files: two encodings and its still.
+	writeFileSync(join(dir, "shirasaya.mp4"), Buffer.alloc(64, 1));
+	writeFileSync(join(dir, "shirasaya.webm"), Buffer.alloc(64, 2));
+	writeFileSync(join(dir, "shirasaya.jpg"), Buffer.alloc(16, 3));
 	const w = await createEquinoxServer({ host: "127.0.0.1", port: 0, wallpaperDir: dir, logLevel: "silent" });
 	const { port: p } = await w.start();
 	const at = `http://127.0.0.1:${p}`;
 	assert.deepEqual(await (await fetch(`${at}/api/wallpapers`)).json(), [
-		{ id: "gargantua", name: "Gargantua", url: "/wallpapers/gargantua.mp4", kind: "video" },
+		{ id: "gargantua", name: "Gargantua", url: "/wallpapers/gargantua.mp4", kind: "video", sources: [{ url: "/wallpapers/gargantua.mp4", type: "video/mp4" }] },
 		{ id: "my_night-sky", name: "My Night Sky", url: "/wallpapers/my_night-sky.jpg", kind: "image" },
+		{
+			id: "shirasaya",
+			name: "Shirasaya",
+			url: "/wallpapers/shirasaya.mp4",
+			kind: "video",
+			sources: [
+				{ url: "/wallpapers/shirasaya.webm", type: "video/webm" },
+				{ url: "/wallpapers/shirasaya.mp4", type: "video/mp4" },
+			],
+			poster: "/wallpapers/shirasaya.jpg",
+		},
 	]);
 	const part = await fetch(`${at}/wallpapers/gargantua.mp4`, { headers: { Range: "bytes=0-99" } });
 	assert.equal(part.status, 206);

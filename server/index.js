@@ -130,15 +130,31 @@ export async function createEquinoxServer(overrides = {}) {
 	// browsers can stream and loop large videos.
 	const wallDir = cfg.wallpaperDir || join(here, "..", "wallpapers");
 	const WALL = /\.(mp4|webm|m4v|mov|jpe?g|png|webp|gif|avif)$/i;
-	const WALL_NAMES = { gargantua: "Gargantua", "blue-singularity": "Blue Singularity" };
+	const WALL_NAMES = { gargantua: "Gargantua", "blue-singularity": "Blue Singularity", shirasaya: "Shirasaya" };
+	const VIDEO = /\.(mp4|webm|m4v|mov)$/i;
+	// Files that share a name are one wallpaper: its video encodings (WebM first, the smaller one, then
+	// MP4, which plays everywhere) and a still image, used as the poster and the fallback.
+	const VIDEO_ORDER = { webm: 0, mp4: 1, m4v: 2, mov: 3 };
 	fastify.get("/api/wallpapers", async () => {
 		let files = [];
 		try {
-			files = readdirSync(wallDir).filter((f) => WALL.test(f)).sort().slice(0, 60);
+			files = readdirSync(wallDir).filter((f) => WALL.test(f)).sort().slice(0, 120);
 		} catch {}
-		return files.map((f) => {
+		const byId = new Map();
+		for (const f of files) {
 			const id = f.replace(/\.[^.]+$/, "");
-			return { id, name: WALL_NAMES[id] || id.replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()), url: `/wallpapers/${encodeURIComponent(f)}`, kind: /\.(mp4|webm|m4v|mov)$/i.test(f) ? "video" : "image" };
+			const ext = f.slice(id.length + 1).toLowerCase();
+			const url = `/wallpapers/${encodeURIComponent(f)}`;
+			const w = byId.get(id) || { videos: [], image: "" };
+			if (VIDEO.test(f)) w.videos.push({ url, type: ext === "webm" ? "video/webm" : ext === "mov" ? "video/quicktime" : "video/mp4", ext });
+			else if (!w.image) w.image = url;
+			byId.set(id, w);
+		}
+		return [...byId].slice(0, 60).map(([id, w]) => {
+			const name = WALL_NAMES[id] || id.replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+			if (!w.videos.length) return { id, name, url: w.image, kind: "image" };
+			const sources = w.videos.sort((a, b) => VIDEO_ORDER[a.ext] - VIDEO_ORDER[b.ext]).map(({ url, type }) => ({ url, type }));
+			return { id, name, url: sources[sources.length - 1].url, kind: "video", sources, ...(w.image ? { poster: w.image } : {}) };
 		});
 	});
 	if (existsSync(wallDir)) serve(wallDir, "/wallpapers/", { allowedPath: (p) => WALL.test(p), cacheControl: false });

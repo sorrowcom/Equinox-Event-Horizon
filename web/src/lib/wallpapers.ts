@@ -2,7 +2,17 @@
 // browser's IndexedDB so large videos never go through localStorage or the server.
 import { create } from "zustand";
 
-export type Wallpaper = { id: string; name: string; url: string; kind: "video" | "image"; custom?: boolean };
+export type Wallpaper = {
+	id: string;
+	name: string;
+	url: string;
+	kind: "video" | "image";
+	custom?: boolean;
+	/** Video encodings, best first; the browser plays the first it supports. */
+	sources?: { url: string; type: string }[];
+	/** A still of the video: shown while it loads, when motion is off, and if the video can't play. */
+	poster?: string;
+};
 
 const DB = "equinox-wallpapers";
 const STORE = "files";

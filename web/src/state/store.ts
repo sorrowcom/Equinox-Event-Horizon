@@ -146,7 +146,7 @@ export const DEFAULT_SETTINGS: Settings = {
 	blackhole: { ...ENVIRONMENTS.eventhorizon.s },
 	sceneCustom: { base: "horizon", colorA: "#c9ccd4", colorB: "#ffffff", particles: 0.6, speed: 1, glow: 1, stars: 0.7 },
 	backgroundImage: "",
-	wallpaper: { id: "gargantua", blur: 0, brightness: 1, posX: 70, fit: "cover", speed: 1, still: false },
+	wallpaper: { id: "shirasaya", blur: 0, brightness: 1, posX: 70, fit: "cover", speed: 1, still: false },
 	font: "geist",
 	tabStyle: "pill",
 	toolbarStyle: "solid",
@@ -568,8 +568,13 @@ export const useStore = create<State & Actions>()(
 		}),
 		{
 			name: "equinox:v1",
-			version: 2,
-			migrate: (persisted) => persisted as never,
+			version: 3,
+			migrate: (persisted, version) => {
+				const p = persisted as Partial<State> | undefined;
+				// 3.2: the Shirasaya video replaced Gargantua as the default wallpaper.
+				if (version < 3 && p?.settings?.wallpaper?.id === "gargantua") p.settings.wallpaper.id = "shirasaya";
+				return p as never;
+			},
 			storage: createJSONStorage(() => localStorage),
 			partialize: (s) => ({
 				tabs: s.settings.startup === "restore" ? s.tabs.filter((t) => !t.private).map((t) => ({ ...t, loading: false, error: undefined, suspended: t.id !== s.activeId })) : [],
