@@ -8,8 +8,9 @@ import { EyeOff, SlidersHorizontal } from "lucide-react";
 import { useStore, GRAPHICS_PRESETS, PRESET_ORDER, type Settings, type SceneBase } from "../state/store";
 import { Wordmark } from "./Wordmark";
 import { Omnibox } from "../browser/Omnibox";
-import { QuickAccess } from "./QuickAccess";
-import { Collections } from "./Collections";
+import { Dock } from "./Dock";
+import { VideoWallpaper, ImageWallpaper } from "./VideoWallpaper";
+import { useWallpapers } from "../lib/wallpapers";
 import { ease, rise, spring, stagger } from "../lib/motion";
 import { useServerStatus } from "../lib/status";
 import { softwareGL, webglSupported } from "../lib/perf";
@@ -20,15 +21,40 @@ const SceneCanvas = lazy(() => import("../scenes/Scenes"));
 
 /** Resolves the active scene and its look from settings (preset scenes follow the theme accents). */
 /** Celestial: the black hole renderer with no hole, just its procedural sky drifting past. */
-const CELESTIAL = { ...ENVIRONMENTS.void.s, lensing: 0, disk: 0, bloom: 0, particles: 0, tilt: 12, starTint: "#8e9bc4" };
+const CELESTIAL = {
+	...ENVIRONMENTS.void.s,
+	lensing: 0,
+	disk: 0,
+	bloom: 0,
+	particles: 0,
+	tilt: 12,
+	starTint: "#8e9bc4",
+};
 
 /** The hole sits behind the wordmark, a little above the middle of the screen. */
 const holeFocus: [number, number] = [0.5, 0.36];
 
 export function sceneParams(st: Settings) {
-	if (st.scene === "custom") return { base: st.sceneCustom.base, colorA: st.sceneCustom.colorA, colorB: st.sceneCustom.colorB, particles: st.sceneCustom.particles * st.graphics.particles, speed: st.sceneCustom.speed, glow: st.sceneCustom.glow, stars: st.sceneCustom.stars };
+	if (st.scene === "custom")
+		return {
+			base: st.sceneCustom.base,
+			colorA: st.sceneCustom.colorA,
+			colorB: st.sceneCustom.colorB,
+			particles: st.sceneCustom.particles * st.graphics.particles,
+			speed: st.sceneCustom.speed,
+			glow: st.sceneCustom.glow,
+			stars: st.sceneCustom.stars,
+		};
 	const base = (st.scene === "image" ? "minimal" : st.scene) as SceneBase;
-	return { base, colorA: st.accentA, colorB: st.accentB, particles: st.graphics.particles, speed: 1, glow: 1, stars: 0.7 };
+	return {
+		base,
+		colorA: st.accentA,
+		colorB: st.accentB,
+		particles: st.graphics.particles,
+		speed: 1,
+		glow: 1,
+		stars: 0.7,
+	};
 }
 
 function useDocHidden() {
@@ -48,7 +74,9 @@ function MinimalScene() {
 			<div className="absolute inset-0 bg-[radial-gradient(70%_50%_at_50%_110%,color-mix(in_oklab,var(--accent-a)_16%,transparent),transparent_70%),radial-gradient(40%_30%_at_50%_35%,color-mix(in_oklab,var(--accent-b)_7%,transparent),transparent_70%)]" />
 			<motion.div
 				className="absolute left-1/2 top-[37%] size-[min(70vw,560px)] -translate-x-1/2 -translate-y-1/2 rounded-full"
-				style={{ boxShadow: "inset 0 0 0 1px color-mix(in oklab, var(--accent-b) 10%, transparent), 0 0 120px -40px color-mix(in oklab, var(--accent-a) 30%, transparent)" }}
+				style={{
+					boxShadow: "inset 0 0 0 1px color-mix(in oklab, var(--accent-b) 10%, transparent), 0 0 120px -40px color-mix(in oklab, var(--accent-a) 30%, transparent)",
+				}}
 				animate={{ scale: [1, 1.035, 1], opacity: [0.6, 1, 0.6] }}
 				transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
 			/>
@@ -99,11 +127,26 @@ export function SceneHost({ visible }: { visible: boolean }) {
 					key={key}
 					className="absolute inset-0"
 					initial={{ opacity: 0, scale: 1.06, filter: "blur(10px)" }}
-					animate={{ opacity: 1, scale: 1, filter: "blur(0px)", transition: { duration: 1.4, ease: ease.cinematic } }}
-					exit={{ opacity: 0, scale: 0.98, filter: "blur(6px)", transition: { duration: 0.7, ease: ease.inOut } }}
+					animate={{
+						opacity: 1,
+						scale: 1,
+						filter: "blur(0px)",
+						transition: { duration: 1.4, ease: ease.cinematic },
+					}}
+					exit={{
+						opacity: 0,
+						scale: 0.98,
+						filter: "blur(6px)",
+						transition: { duration: 0.7, ease: ease.inOut },
+					}}
 				>
 					{key === "image" && st.backgroundImage ? (
-						<div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url("${st.backgroundImage.replace(/["\\\n]/g, "")}")` }}>
+						<div
+							className="absolute inset-0 bg-cover bg-center"
+							style={{
+								backgroundImage: `url("${st.backgroundImage.replace(/["\\\n]/g, "")}")`,
+							}}
+						>
 							<div className="absolute inset-0 bg-void/45" />
 						</div>
 					) : key === "waiting" ? null : key === "minimal" ? (
@@ -123,7 +166,26 @@ export function SceneHost({ visible }: { visible: boolean }) {
 								paused={!visible || hidden}
 								staticFrame={reduce || (isHoleEnv(p.base) && softwareGL())}
 								onFps={onFps}
-								blackhole={isHoleEnv(p.base) ? { ...st.blackhole, steps: softwareGL() ? HOLE_STEPS.low : HOLE_STEPS[st.graphics.globeQuality], focus: holeFocus, particles: st.blackhole.particles * Math.min(1, st.graphics.particles / 0.6) } : p.base === "celestial" ? { ...CELESTIAL, diskA: p.colorB, diskB: p.colorA, speed: p.speed, stars: 2.2 + p.stars, steps: 0, focus: holeFocus } : undefined}
+								blackhole={
+									isHoleEnv(p.base)
+										? {
+												...st.blackhole,
+												steps: softwareGL() ? HOLE_STEPS.low : HOLE_STEPS[st.graphics.globeQuality],
+												focus: holeFocus,
+												particles: st.blackhole.particles * Math.min(1, st.graphics.particles / 0.6),
+											}
+										: p.base === "celestial"
+											? {
+													...CELESTIAL,
+													diskA: p.colorB,
+													diskB: p.colorA,
+													speed: p.speed,
+													stars: 2.2 + p.stars,
+													steps: 0,
+													focus: holeFocus,
+												}
+											: undefined
+								}
 							/>
 						</Suspense>
 					)}
@@ -131,6 +193,40 @@ export function SceneHost({ visible }: { visible: boolean }) {
 			</AnimatePresence>
 			{/* Keep the top quiet so the toolbar and wordmark always read. */}
 			<div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-void/80 to-transparent" />
+		</div>
+	);
+}
+
+/** The wallpaper if one is chosen and available, otherwise the generated scene. */
+function Backdrop({ visible }: { visible: boolean }) {
+	const fx = useStore((s) => s.settings.wallpaper);
+	const { list, loaded, load } = useWallpapers();
+	const hidden = useDocHidden();
+	useEffect(() => {
+		if (!loaded) void load();
+	}, [loaded, load]);
+	const reduce = document.documentElement.dataset.reducedMotion === "true";
+	const wp = fx.id === "scene" ? undefined : list.find((w) => w.id === fx.id);
+	if (fx.id !== "scene" && !loaded) return <div className="absolute inset-0 bg-void" />;
+	if (!wp) return <SceneHost visible={visible} />;
+	return (
+		<div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+			<AnimatePresence initial={false}>
+				<motion.div
+					key={wp.id}
+					className="absolute inset-0"
+					initial={{ opacity: 0 }}
+					animate={{
+						opacity: 1,
+						transition: { duration: 1.2, ease: ease.inOut },
+					}}
+					exit={{ opacity: 0, transition: { duration: 0.9 } }}
+				>
+					{wp.kind === "video" ? <VideoWallpaper wp={wp} fx={fx} paused={!visible || hidden} still={reduce || fx.still} /> : <ImageWallpaper wp={wp} fx={fx} />}
+				</motion.div>
+			</AnimatePresence>
+			{/* Legibility: darken the top for the toolbar and the bottom for the dock, leave the middle alone. */}
+			<div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(0,0,0,0.65),transparent_22%,transparent_62%,rgba(0,0,0,0.7))]" />
 		</div>
 	);
 }
@@ -143,8 +239,18 @@ function Status() {
 		return () => void off();
 	}, []);
 	const state = !server.checked ? "checking" : server.online ? (eng === "error" ? "engine" : "online") : "offline";
-	const label = { checking: "Connecting", online: "Connected", offline: "Disconnected", engine: window.isSecureContext ? "Proxy failed to start" : "Needs an HTTPS address" }[state];
-	const color = { checking: "bg-mute", online: "bg-ok", offline: "bg-danger", engine: "bg-warn" }[state];
+	const label = {
+		checking: "Connecting",
+		online: "Connected",
+		offline: "Disconnected",
+		engine: window.isSecureContext ? "Proxy failed to start" : "Needs an HTTPS address",
+	}[state];
+	const color = {
+		checking: "bg-mute",
+		online: "bg-ok",
+		offline: "bg-danger",
+		engine: "bg-warn",
+	}[state];
 	return (
 		<button
 			onClick={() => useStore.getState().setUI({ panel: "help" })}
@@ -166,7 +272,7 @@ function Status() {
 }
 
 function useWordmarkSize() {
-	const calc = () => Math.round(Math.max(40, Math.min(76, innerWidth * 0.115)));
+	const calc = () => Math.round(Math.max(30, Math.min(64, innerWidth * 0.062)));
 	const [size, setSize] = useState(calc);
 	useEffect(() => {
 		const r = () => setSize(calc());
@@ -182,29 +288,47 @@ export function Home({ visible, isPrivate, introDone }: { visible: boolean; isPr
 	const size = useWordmarkSize();
 	const play = introDone && visible;
 	const show = introDone ? "show" : "hidden";
-	const corner = useMemo(() => ({ hidden: { opacity: 0, y: 8 }, show: { opacity: 1, y: 0, transition: { duration: 0.8, ease: ease.out, delay: 0.9 } } }), []);
+	const corner = useMemo(
+		() => ({
+			hidden: { opacity: 0, y: 8 },
+			show: {
+				opacity: 1,
+				y: 0,
+				transition: { duration: 0.8, ease: ease.out, delay: 0.9 },
+			},
+		}),
+		[],
+	);
 	return (
 		<div className={`absolute inset-0 overflow-hidden bg-void ${visible ? "" : "invisible"}`}>
 			{/* The scene runs under the intro: the black hole intro is the scene itself, approached. */}
-			<SceneHost visible={visible} />
+			<Backdrop visible={visible} />
 			<div className="relative h-full overflow-y-auto">
-				<motion.div variants={stagger(0.1, 0.3)} initial="hidden" animate={show} className="mx-auto flex min-h-full max-w-[820px] flex-col items-center justify-center px-5 pb-[14vh] pt-[86px]">
-					<motion.div variants={{ hidden: { opacity: 0 }, show: { opacity: 1, transition: { duration: 0.01 } } }} data-home-wordmark>
-						<Wordmark play={play} size={size} />
-					</motion.div>
-					{isPrivate && (
-						<motion.p variants={rise} className="mt-4 flex max-w-[560px] items-start gap-2 text-center text-[12.5px] leading-relaxed text-private">
-							<EyeOff size={13} className="mt-0.5 shrink-0" /> Private tab. History isn't saved and cookies are discarded when you close it. Websites, the server's host and your network can still see your activity.
-						</motion.p>
-					)}
-					<motion.div variants={rise} className="mt-10 w-full max-w-[660px]">
-						<Omnibox value="" variant="hero" />
-					</motion.div>
+				{/* Prima Lux composition: the singularity in both wallpapers sits right of centre, so the
+				    wordmark and search hold a left column and leave it the space. Centred on narrow screens. */}
+				<motion.div variants={stagger(0.1, 0.3)} initial="hidden" animate={show} className="flex min-h-full flex-col px-5 pb-16 pt-[86px] md:px-[7vw]">
+					<div className="flex flex-1 flex-col items-center justify-center md:items-start md:pb-[4vh]">
+						<motion.div
+							variants={{
+								hidden: { opacity: 0 },
+								show: { opacity: 1, transition: { duration: 0.01 } },
+							}}
+							data-home-wordmark
+						>
+							<Wordmark play={play} size={size} className="justify-center md:justify-start" />
+						</motion.div>
+						{isPrivate && (
+							<motion.p variants={rise} className="mt-4 flex max-w-[560px] items-start gap-2 text-center text-[12.5px] leading-relaxed text-private md:text-left">
+								<EyeOff size={13} className="mt-0.5 shrink-0" /> Private tab. History isn't saved and cookies are discarded when you close it. Websites, the server's host and your network can still see your activity.
+							</motion.p>
+						)}
+						<motion.div variants={rise} className="mt-10 w-full max-w-[600px]">
+							<Omnibox value="" variant="hero" />
+						</motion.div>
+					</div>
 					{st.homeShowQuickAccess && (
-						<motion.div variants={rise} className="mt-9">
-							<Collections showRecent={st.homeShowRecent && !isPrivate}>
-								<QuickAccess />
-							</Collections>
+						<motion.div variants={rise} className="mt-8 self-center">
+							<Dock showRecent={st.homeShowRecent && !isPrivate} />
 						</motion.div>
 					)}
 				</motion.div>

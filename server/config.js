@@ -62,6 +62,8 @@ export function loadConfig(env = process.env) {
 			? list(env.EQUINOX_ALLOWED_PORTS).map(Number)
 			: [80, 443],
 		blockedHosts: list(env.EQUINOX_BLOCKED_HOSTS),
+		// Folder of wallpaper videos and images served at /wallpapers/ (default: ./wallpapers). Not committed.
+		wallpaperDir: env.EQUINOX_WALLPAPERS || "",
 		dnsServers: list(env.EQUINOX_DNS_SERVERS),
 		logLevel: env.EQUINOX_LOG_LEVEL || "warn",
 		// Random per-process id so clients can detect a server restart.

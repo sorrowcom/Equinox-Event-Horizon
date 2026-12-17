@@ -1,7 +1,8 @@
-// The Equinox wordmark: the mark beside "Equinox", set tight in Geist.
+// The Equinox wordmark (Prima Lux): the first-light mark beside EQUINOX in light, widely tracked
+// capitals of Geist, cut in brushed metal.
 //
 // Entrance (one GSAP timeline): the mark turns in, the letters rise out of a mask one by one while
-// the tracking closes from wide to tight, then a band of light passes across the letters.
+// the tracking closes from very wide to its resting width, then a band of light crosses the letters.
 // Idle: a slow float, the light band returns every few seconds, and near the cursor each letter
 // catches a highlight, leans toward the pointer and gains a little weight (Geist is variable), so
 // the word seems to respond to the light. The whole word drifts slightly against the cursor.
@@ -10,8 +11,9 @@ import gsap from "gsap";
 import { Logo } from "../components/ui/Logo";
 import { gsapEase, reducedMotion } from "../lib/motion";
 
-const WORD = "Equinox";
-const BASE_WEIGHT = 620;
+const WORD = "EQUINOX";
+const BASE_WEIGHT = 300;
+const TRACK = "0.3em";
 
 export function Wordmark({ play = true, className = "", size = 76 }: { play?: boolean; className?: string; size?: number }) {
 	const root = useRef<HTMLDivElement>(null);
@@ -25,13 +27,13 @@ export function Wordmark({ play = true, className = "", size = 76 }: { play?: bo
 		if (!play || reducedMotion()) {
 			gsap.set(letters, { yPercent: 0, opacity: 1, "--shine": "-60%" });
 			gsap.set(mark, { opacity: 1, scale: 1, rotate: 0 });
-			gsap.set(word, { letterSpacing: "-0.045em" });
+			gsap.set(word, { letterSpacing: TRACK });
 			return;
 		}
 		const ctx = gsap.context(() => {
 			const tl = gsap.timeline({ defaults: { ease: gsapEase.out } });
 			tl.fromTo(mark, { opacity: 0, scale: 0.55, rotate: -50 }, { opacity: 1, scale: 1, rotate: 0, duration: 1.2 }, 0)
-				.fromTo(word, { letterSpacing: "0.14em" }, { letterSpacing: "-0.045em", duration: 1.5 }, 0.05)
+				.fromTo(word, { letterSpacing: "0.75em" }, { letterSpacing: TRACK, duration: 1.7 }, 0.05)
 				.fromTo(letters, { yPercent: 108, opacity: 0, rotate: 6 }, { yPercent: 0, opacity: 1, rotate: 0, duration: 0.95, stagger: 0.05 }, 0.2)
 				.fromTo(letters, { "--shine": "-60%" }, { "--shine": "160%", duration: 0.7, stagger: 0.06, ease: "power2.inOut" }, 0.95);
 			// The light band returns now and then; slow enough to read as a reflection, not a loader.
@@ -63,7 +65,7 @@ export function Wordmark({ play = true, className = "", size = 76 }: { play?: bo
 				const pull = near ? Math.max(0, 1 - d / 240) : 0;
 				l.style.setProperty("--lx", near ? `${px - lr.left}px` : "-999px");
 				l.style.setProperty("--ly", near ? `${py - lr.top}px` : "-999px");
-				gsap.to(l, { x: (dx / d) * pull * 3, y: (dy / d) * pull * 2, fontWeight: BASE_WEIGHT + pull * 140, duration: 0.7, ease: "power3.out", overwrite: "auto" });
+				gsap.to(l, { x: (dx / d) * pull * 3, y: (dy / d) * pull * 2, fontWeight: BASE_WEIGHT + pull * 260, duration: 0.7, ease: "power3.out", overwrite: "auto" });
 			}
 		};
 		const move = (e: PointerEvent) => {
@@ -80,11 +82,11 @@ export function Wordmark({ play = true, className = "", size = 76 }: { play?: bo
 	}, []);
 
 	return (
-		<div ref={root} className={`relative flex select-none items-center justify-center ${className}`} style={{ fontSize: size }} role="img" aria-label="Equinox">
-			<span data-mark className="mr-[0.2em] inline-block">
-				<Logo size={Math.round(size * 1.08)} glow />
+		<div ref={root} className={`relative flex select-none items-center ${className}`} style={{ fontSize: size }} role="img" aria-label="Equinox">
+			<span data-mark className="mr-[0.42em] inline-block">
+				<Logo size={Math.round(size * 1.05)} glow />
 			</span>
-			<span data-word className="wordmark-float relative inline-flex leading-none" style={{ letterSpacing: "-0.045em" }} aria-hidden="true">
+			<span data-word className="wordmark-float relative -mr-[0.3em] inline-flex leading-none" style={{ letterSpacing: TRACK }} aria-hidden="true">
 				{WORD.split("").map((c, i) => (
 					<span key={i} className="inline-block overflow-hidden pb-[0.14em] pt-[0.04em]">
 						<span data-l className="metal inline-block" style={{ fontWeight: BASE_WEIGHT }}>

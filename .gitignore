@@ -17,3 +17,6 @@ shots/
 compat-results/
 launcher/resources/
 launcher/test/*.png
+
+# Wallpaper videos: local only, redistribution rights not verified
+wallpapers/

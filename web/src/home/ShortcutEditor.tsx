@@ -8,7 +8,7 @@ import { SiteIcon } from "../components/ui/SiteIcon";
 import { spring } from "../lib/motion";
 import { toast } from "../components/ui/toast";
 
-export function ShortcutEditor({ value, onClose }: { value: Shortcut | "new" | null; onClose: () => void }) {
+export function ShortcutEditor({ value, onClose, folder }: { value: Shortcut | "new" | null; onClose: () => void; folder?: string }) {
 	const add = useStore((s) => s.addShortcut);
 	const update = useStore((s) => s.updateShortcut);
 	const [title, setTitle] = useState("");
@@ -42,7 +42,7 @@ export function ShortcutEditor({ value, onClose }: { value: Shortcut | "new" | n
 		if (!normalized) return toast("Enter a valid web address", { kind: "error" });
 		const finalIcon = icon || autoIcon;
 		const name = title.trim() || new URL(normalized).hostname.replace(/^www\./, "");
-		if (value === "new") add({ title: name, url: normalized, icon: finalIcon });
+		if (value === "new") add({ title: name, url: normalized, icon: finalIcon, ...(folder ? { folder } : {}) });
 		else if (value) update(value.id, { title: name, url: normalized, icon: finalIcon });
 		onClose();
 	};

@@ -20,8 +20,7 @@ import { startStatusPolling, useStatus } from "./lib/status";
 import { startRelayMonitor } from "./lib/relays";
 import { endPrivateSession, startEngine } from "./proxy/engine";
 import type { Tab } from "./state/store";
-import { prefersReducedMotion, webglSupported } from "./lib/perf";
-import { isHoleEnv } from "./scenes/environments";
+import { prefersReducedMotion } from "./lib/perf";
 import { Onboarding } from "./components/Onboarding";
 
 const Intro = lazy(() => import("./intro/Intro").then((m) => ({ default: m.Intro })));
@@ -338,7 +337,6 @@ export default function App() {
 					<Intro
 						// The first visit gets the full sequence; later ones follow the setting.
 						short={!!st.introSeen && st.introStyle === "short"}
-						hole={isHoleEnv(st.scene) && webglSupported() && st.graphics.preset !== "ultra-performance"}
 						onReveal={() => setIntroDone(true)}
 						onDone={() => {
 							setShowIntro(false);

@@ -2,7 +2,7 @@
 import { createServer as createHttpServer } from "node:http";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import os from "node:os";
 import Fastify from "fastify";
 import fastifyStatic from "@fastify/static";
@@ -116,6 +116,23 @@ export async function createEquinoxServer(overrides = {}) {
 	rt("scramutils", "@mercuryworkshop/scramjet-utils", (p) => p === "/scramjet-utils.js");
 	rt("libcurl", "@mercuryworkshop/libcurl-transport", (p) => p === "/index.js");
 
+	// Wallpapers: whatever videos and images the operator puts in the folder. Range requests work, so
+	// browsers can stream and loop large videos.
+	const wallDir = cfg.wallpaperDir || join(here, "..", "wallpapers");
+	const WALL = /\.(mp4|webm|m4v|mov|jpe?g|png|webp|gif|avif)$/i;
+	const WALL_NAMES = { gargantua: "Gargantua", "blue-singularity": "Blue Singularity" };
+	fastify.get("/api/wallpapers", async () => {
+		let files = [];
+		try {
+			files = readdirSync(wallDir).filter((f) => WALL.test(f)).sort().slice(0, 60);
+		} catch {}
+		return files.map((f) => {
+			const id = f.replace(/\.[^.]+$/, "");
+			return { id, name: WALL_NAMES[id] || id.replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()), url: `/wallpapers/${encodeURIComponent(f)}`, kind: /\.(mp4|webm|m4v|mov)$/i.test(f) ? "video" : "image" };
+		});
+	});
+	if (existsSync(wallDir)) serve(wallDir, "/wallpapers/", { allowedPath: (p) => WALL.test(p), cacheControl: false });
+
 	const hasDist = existsSync(join(distDir, "index.html"));
 	if (hasDist) {
 		fastify.register(fastifyStatic, {
@@ -129,7 +146,7 @@ export async function createEquinoxServer(overrides = {}) {
 	fastify.addHook("onSend", async (req, reply) => {
 		const path = req.url.split("?")[0];
 		if (path.startsWith("/assets/")) reply.header("Cache-Control", "public, max-age=31536000, immutable");
-		else if (/^\/(scram|controller|scramutils|libcurl)\//.test(path)) reply.header("Cache-Control", "public, max-age=86400");
+		else if (/^\/(scram|controller|scramutils|libcurl|wallpapers)\//.test(path)) reply.header("Cache-Control", "public, max-age=86400");
 		else if (!reply.getHeader("Cache-Control")) reply.header("Cache-Control", "no-cache");
 	});
 

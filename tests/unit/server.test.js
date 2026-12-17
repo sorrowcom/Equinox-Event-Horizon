@@ -206,3 +206,26 @@ test("relay prefers IPv4 so hosts with unroutable IPv6 still connect, and keeps 
 	assert.equal(wisp.options.allow_private_ips, false);
 	assert.equal(wisp.options.allow_loopback_ips, false);
 });
+
+test("wallpapers: lists media in the folder, streams with range requests, and serves nothing else", async () => {
+	const { mkdtempSync, writeFileSync } = await import("node:fs");
+	const { tmpdir } = await import("node:os");
+	const { join } = await import("node:path");
+	const dir = mkdtempSync(join(tmpdir(), "eqx-wall-"));
+	writeFileSync(join(dir, "gargantua.mp4"), Buffer.alloc(4096, 7));
+	writeFileSync(join(dir, "my_night-sky.jpg"), Buffer.alloc(16, 1));
+	writeFileSync(join(dir, "notes.txt"), "secret");
+	const w = await createEquinoxServer({ host: "127.0.0.1", port: 0, wallpaperDir: dir, logLevel: "silent" });
+	const { port: p } = await w.start();
+	const at = `http://127.0.0.1:${p}`;
+	assert.deepEqual(await (await fetch(`${at}/api/wallpapers`)).json(), [
+		{ id: "gargantua", name: "Gargantua", url: "/wallpapers/gargantua.mp4", kind: "video" },
+		{ id: "my_night-sky", name: "My Night Sky", url: "/wallpapers/my_night-sky.jpg", kind: "image" },
+	]);
+	const part = await fetch(`${at}/wallpapers/gargantua.mp4`, { headers: { Range: "bytes=0-99" } });
+	assert.equal(part.status, 206);
+	assert.equal((await part.arrayBuffer()).byteLength, 100);
+	assert.equal((await fetch(`${at}/wallpapers/notes.txt`)).status, 404);
+	assert.equal((await fetch(`${at}/wallpapers/..%2Fpackage.json`)).status, 404);
+	await w.stop(100);
+});

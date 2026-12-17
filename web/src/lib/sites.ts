@@ -97,7 +97,7 @@ const results = compat as Record<string, CompatEntry>;
 /** The "Popular" collection on the home page, in display order. */
 export const POPULAR = ["youtube", "tiktok", "twitch", "discord", "spotify", "reddit", "instagram", "x", "netflix", "kick", "soundcloud", "github", "chatgpt", "roblox", "steam", "crunchyroll", "pinterest", "google", "canva", "photopea", "wikipedia", "vimeo", "applemusic", "bandcamp"];
 /** Default quick access, in display order. */
-export const DEFAULT_QUICK = ["wikipedia", "github", "hn", "mdn", "python"];
+export const DEFAULT_QUICK = ["youtube", "tiktok", "discord", "twitch", "spotify", "chess", "reddit", "github"];
 
 export function compatOf(id: string): CompatEntry {
 	return results[id] || { status: "untested" };

@@ -134,10 +134,10 @@ export function QuickAccess() {
 		{ label: "Edit", icon: Pencil, onSelect: () => setEditing(s) },
 		{ label: s.favorite ? "Remove from favorites" : "Add to favorites", icon: s.favorite ? StarOff : Star, onSelect: () => update(s.id, { favorite: !s.favorite }) },
 		{
-			label: "Move to folder…",
+			label: "Move to constellation…",
 			icon: FolderInput,
 			onSelect: () => {
-				const name = prompt("Folder name", folders[0] || "Folder");
+				const name = prompt("Constellation name", folders[0] || "Constellation");
 				if (name) update(s.id, { folder: name.slice(0, 24) });
 			},
 		},

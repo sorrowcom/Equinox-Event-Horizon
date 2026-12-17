@@ -30,6 +30,7 @@ export type Tab = {
 export type Workspace = { id: string; name: string; icon: string; color: string; isolated: boolean; lastActiveId?: string };
 export type Snapshot = { id: string; name: string; createdAt: number; tabs: { url: string; title: string }[] };
 export type SceneId = "eventhorizon" | "singularity" | "void" | "accretion" | "celestial" | "horizon" | "orbit" | "minimal" | "custom" | "image";
+export type WallpaperSettings = { id: string; blur: number; brightness: number; posX: number; fit: "cover" | "contain"; speed: number; still: boolean };
 export type SceneBase = Exclude<SceneId, "custom" | "image">;
 export type TabGroup = { id: string; name: string; color: string; collapsed: boolean };
 export type ClosedTab = { url: string; title: string; favicon?: string; closedAt: number };
@@ -52,6 +53,8 @@ export type Settings = {
 	blackhole: BlackHoleSettings;
 	sceneCustom: { base: SceneBase; colorA: string; colorB: string; particles: number; speed: number; glow: number; stars: number };
 	backgroundImage: string;
+	/** PRIMA LUX wallpaper. id: a server wallpaper ("gargantua"), "custom:<key>" (stored in this browser) or "scene" (generated scenes). */
+	wallpaper: WallpaperSettings;
 	font: "geist" | "mono" | "system" | "serif";
 	tabStyle: "pill" | "line" | "minimal";
 	toolbarStyle: "solid" | "glass";
@@ -139,6 +142,7 @@ export const DEFAULT_SETTINGS: Settings = {
 	blackhole: { ...ENVIRONMENTS.eventhorizon.s },
 	sceneCustom: { base: "horizon", colorA: "#c9ccd4", colorB: "#ffffff", particles: 0.6, speed: 1, glow: 1, stars: 0.7 },
 	backgroundImage: "",
+	wallpaper: { id: "gargantua", blur: 0, brightness: 1, posX: 70, fit: "cover", speed: 1, still: false },
 	font: "geist",
 	tabStyle: "pill",
 	toolbarStyle: "solid",
@@ -582,6 +586,7 @@ export const useStore = create<State & Actions>()(
 				settings.trail = { ...DEFAULT_SETTINGS.trail, ...(p.settings?.trail || {}) };
 				settings.graphics = { ...DEFAULT_SETTINGS.graphics, ...(p.settings?.graphics || {}) };
 				settings.sceneCustom = { ...DEFAULT_SETTINGS.sceneCustom, ...(p.settings?.sceneCustom || {}) };
+				settings.wallpaper = { ...DEFAULT_SETTINGS.wallpaper, ...(p.settings?.wallpaper || {}) };
 				// 2.x scenes that 3.0 replaced: Eclipse became Event Horizon; a custom scene on a removed base falls back to Horizon.
 				if ((settings.scene as string) === "eclipse") settings.scene = "eventhorizon";
 				if (!["horizon", "orbit", "celestial"].includes(settings.sceneCustom.base)) settings.sceneCustom.base = "horizon";

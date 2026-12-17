@@ -102,6 +102,7 @@ export const SECURITY_HEADERS = {
 		"script-src 'self' 'wasm-unsafe-eval' blob:",
 		"style-src 'self' 'unsafe-inline'",
 		"img-src 'self' data: blob:",
+		"media-src 'self' blob:",
 		"font-src 'self' data:",
 		"connect-src 'self' ws: wss: blob: data:",
 		"worker-src 'self' blob:",

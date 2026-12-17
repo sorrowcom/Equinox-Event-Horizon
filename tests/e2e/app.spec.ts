@@ -7,7 +7,7 @@ test("home renders wordmark, search and quick access", async ({ page }) => {
 	await page.goto("/");
 	await expect(page.getByRole("img", { name: "Equinox" })).toBeVisible();
 	await expect(page.getByPlaceholder("Search the web or enter a URL")).toBeVisible();
-	await expect(page.getByRole("link", { name: "Wikipedia" })).toBeVisible();
+	await expect(page.getByRole("link", { name: "GitHub" })).toBeVisible();
 	await expect(page.getByRole("button", { name: /^Connected/ })).toBeVisible();
 	await expect(page.getByRole("button", { name: "Customize" })).toBeVisible();
 });
