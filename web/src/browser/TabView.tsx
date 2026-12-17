@@ -265,7 +265,7 @@ function SearchBlocked({ engine, onPick }: { engine: SearchEngineId; onPick: (e:
 				{SEARCH_ENGINES[engine].name} showed a bot check instead of results. It often does this for traffic from shared servers. Run the same search with:
 			</span>
 			{FALLBACK.filter((e) => e !== engine).map((e) => (
-				<button key={e} onClick={() => onPick(e)} className="h-7 rounded-[8px] px-2.5 text-corona hairline hover:bg-umbra-2">
+				<button key={e} onClick={() => onPick(e)} className="h-7 rounded-[calc(8px*var(--corner,1))] px-2.5 text-corona hairline hover:bg-umbra-2">
 					{SEARCH_ENGINES[e].name}
 				</button>
 			))}

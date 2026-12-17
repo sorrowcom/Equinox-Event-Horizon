@@ -187,8 +187,8 @@ export function DirectoryPanel({ open, onClose }: { open: boolean; onClose: () =
 				<SearchField value={q} onChange={setQ} placeholder="Search websites" />
 				<div className="no-scrollbar flex gap-1 overflow-x-auto" role="tablist">
 					{[{ id: "all" as const, name: "All" }, ...CATEGORIES].map((c) => (
-						<button key={c.id} role="tab" aria-selected={cat === c.id} onClick={() => setCat(c.id)} className={`relative h-7 shrink-0 rounded-[5px] px-2.5 text-[12px] ${cat === c.id ? "text-corona" : "text-mute hover:text-silver"}`}>
-							{cat === c.id && <motion.span layoutId="dir-cat" className="absolute inset-0 rounded-[5px] bg-penumbra" />}
+						<button key={c.id} role="tab" aria-selected={cat === c.id} onClick={() => setCat(c.id)} className={`relative h-7 shrink-0 rounded-[calc(5px*var(--corner,1))] px-2.5 text-[12px] ${cat === c.id ? "text-corona" : "text-mute hover:text-silver"}`}>
+							{cat === c.id && <motion.span layoutId="dir-cat" className="absolute inset-0 rounded-[calc(5px*var(--corner,1))] bg-penumbra" />}
 							<span className="relative">{c.name}</span>
 						</button>
 					))}
@@ -201,7 +201,7 @@ export function DirectoryPanel({ open, onClose }: { open: boolean; onClose: () =
 					const sc = shortcuts.find((x) => x.url === s.url);
 					return (
 						<motion.li key={s.id} variants={rise} className="group flex items-center gap-3 rounded-[var(--radius-md)] p-2.5 hover:bg-umbra-2">
-							<span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-umbra-2 hairline">
+							<span className="grid size-9 shrink-0 place-items-center rounded-[calc(10px*var(--corner,1))] bg-umbra-2 hairline">
 								<SiteIcon icon={s.icon} size={18} />
 							</span>
 							<button onClick={(e) => (openUrl(s.url, { newTab: e.ctrlKey || e.metaKey }), onClose())} className="min-w-0 flex-1 text-left">
@@ -214,7 +214,7 @@ export function DirectoryPanel({ open, onClose }: { open: boolean; onClose: () =
 							<button
 								aria-label={sc?.pinned ? `Unpin ${s.name} from home` : `Pin ${s.name} to home`}
 								onClick={() => (sc ? updateShortcut(sc.id, { pinned: !sc.pinned }) : addShortcut({ title: s.name, url: s.url, icon: s.icon }))}
-								className={`grid size-7 place-items-center rounded-[5px] ${sc?.pinned ? "text-dawn" : "text-mute opacity-0 group-hover:opacity-100 focus:opacity-100"} hover:bg-penumbra [@media(hover:none)]:opacity-100`}
+								className={`grid size-7 place-items-center rounded-[calc(5px*var(--corner,1))] ${sc?.pinned ? "text-dawn" : "text-mute opacity-0 group-hover:opacity-100 focus:opacity-100"} hover:bg-penumbra [@media(hover:none)]:opacity-100`}
 							>
 								<Pin size={13} />
 							</button>

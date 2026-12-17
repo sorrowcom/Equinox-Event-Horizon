@@ -204,7 +204,8 @@ export const ACTIONS: Record<string, { label: string; run: () => unknown }> = {
 	nextWorkspace: { label: "Next workspace", run: () => cycleWorkspace(1) },
 	prevWorkspace: { label: "Previous workspace", run: () => cycleWorkspace(-1) },
 	compactMode: { label: "Toggle compact mode", run: () => S().setSettings({ compactMode: !S().settings.compactMode }) },
-	themes: { label: "Open Theme Studio", run: () => S().setUI({ panel: "themes" }) },
+	themes: { label: "Open the Workshop: themes", run: () => S().setUI({ panel: "themes" }) },
+	wallpapers: { label: "Open the Workshop: wallpapers", run: () => S().setUI({ panel: "wallpapers" }) },
 	privacy: { label: "Open Privacy and Security Center", run: () => S().setUI({ panel: "privacy" }) },
 };
 

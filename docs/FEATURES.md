@@ -48,7 +48,10 @@ there and was used during earlier releases, with no automated check.
 | Phone layout without horizontal overflow, touch | Test: `mobile home fits the screen…`; Seen |
 | Video wallpapers with seamless loop, pause while browsing; still frame with reduced motion | Code; unit wallpapers test. **Note:** `gargantua.mp4` is HEVC and Chromium here can't play it, so it falls back to the rendered black hole |
 | Rendered black hole and scenes, Singularity Studio | Seen |
-| Theme Studio: 9 themes, colours, font, tab and toolbar style, motion, save, import, export | Seen |
+| Workshop, themes: 15 starter themes, search, favourites, colours, font, corners, glass blur and tint, cursor effect, interface sounds, motion, live preview, save, duplicate, delete with undo | `workshop: 15 starter themes…` |
+| Workshop, sharing: theme files (old Equinox files still import) and SHR1. share codes, both validated against a fixed schema | `workshop: … share codes` |
+| Workshop, wallpapers: browse, search, hover preview, favourites, upload image or video, crop (zoom, position, fit), trim, blur, dim, speed, still frame | `workshop: Customize opens wallpapers…` |
+| Auto theme from a wallpaper (its still or a video frame) | `workshop: Customize opens wallpapers…` |
 | Cursor trail effects | Code; settings |
 | Liquid glass or solid surfaces, Lite mode | Seen (3.1 checks) |
 | Opening animation | Seen (3.1 checks) |

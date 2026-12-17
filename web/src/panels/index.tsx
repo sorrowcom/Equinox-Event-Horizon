@@ -4,7 +4,7 @@ import { BookmarksPanel, DirectoryPanel, HelpPanel, HistoryPanel } from "./Panel
 import { DownloadsPanel } from "./Downloads";
 import { WorkspacesPanel } from "../browser/Workspaces";
 
-const ThemeStudio = lazy(() => import("./ThemeStudio"));
+const Workshop = lazy(() => import("./Workshop"));
 const PrivacyCenter = lazy(() => import("./PrivacyCenter"));
 const WhatsNew = lazy(() => import("./WhatsNew"));
 const ServerDashboard = lazy(() => import("./ServerDashboard"));
@@ -20,7 +20,7 @@ export default function Panels({ panel, onClose }: { panel: Panel; onClose: () =
 			<DownloadsPanel open={panel === "downloads"} onClose={onClose} />
 			<HelpPanel open={panel === "help"} onClose={onClose} />
 			<WorkspacesPanel open={panel === "workspaces"} onClose={onClose} />
-			<ThemeStudio open={panel === "themes"} onClose={onClose} />
+			<Workshop open={panel === "themes" || panel === "wallpapers"} tab={panel === "wallpapers" ? "wallpapers" : "themes"} onClose={onClose} />
 			<PrivacyCenter open={panel === "privacy"} onClose={onClose} />
 			<WhatsNew open={panel === "whatsnew"} onClose={onClose} />
 			<ServerDashboard open={panel === "server"} onClose={onClose} />

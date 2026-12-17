@@ -56,13 +56,13 @@ export function Reader() {
 				<span className="ml-1.5 flex-1 text-[12px] text-mute">
 					{hostOf(tab.url)}, about {Math.max(1, Math.round(words / 230))} min read
 				</span>
-				<button aria-label="Smaller text" onClick={() => setSize((v) => Math.max(15, v - 1))} className="grid size-8 place-items-center rounded-[8px] text-silver hover:bg-umbra-2">
+				<button aria-label="Smaller text" onClick={() => setSize((v) => Math.max(15, v - 1))} className="grid size-8 place-items-center rounded-[calc(8px*var(--corner,1))] text-silver hover:bg-umbra-2">
 					<Minus size={14} />
 				</button>
-				<button aria-label="Larger text" onClick={() => setSize((v) => Math.min(26, v + 1))} className="grid size-8 place-items-center rounded-[8px] text-silver hover:bg-umbra-2">
+				<button aria-label="Larger text" onClick={() => setSize((v) => Math.min(26, v + 1))} className="grid size-8 place-items-center rounded-[calc(8px*var(--corner,1))] text-silver hover:bg-umbra-2">
 					<Plus size={14} />
 				</button>
-				<button aria-label="Close reading mode" onClick={() => useStore.getState().setUI({ reader: false })} className="ml-1 flex h-8 items-center gap-1.5 rounded-[8px] px-2.5 text-[12.5px] text-silver hover:bg-umbra-2 hover:text-corona">
+				<button aria-label="Close reading mode" onClick={() => useStore.getState().setUI({ reader: false })} className="ml-1 flex h-8 items-center gap-1.5 rounded-[calc(8px*var(--corner,1))] px-2.5 text-[12.5px] text-silver hover:bg-umbra-2 hover:text-corona">
 					<X size={14} /> Close
 				</button>
 			</div>

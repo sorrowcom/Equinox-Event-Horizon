@@ -21,6 +21,7 @@ import { startRelayMonitor } from "./lib/relays";
 import { endPrivateSession, startEngine } from "./proxy/engine";
 import type { Tab } from "./state/store";
 import { lowEndDevice, prefersReducedMotion } from "./lib/perf";
+import { installSounds } from "./lib/sounds";
 import { Onboarding } from "./components/Onboarding";
 
 const Intro = lazy(() => import("./intro/Intro").then((m) => ({ default: m.Intro })));
@@ -33,6 +34,7 @@ function useApplySettings() {
 	const st = useStore((s) => s.settings);
 	useEffect(() => installSpotlight(), []);
 	useEffect(() => installDownloads(), []);
+	useEffect(() => installSounds(), []);
 	useEffect(() => {
 		const html = document.documentElement;
 		for (const [k, v] of Object.entries(PALETTE_VARS)) html.style.setProperty(v, st.palette[k as keyof typeof PALETTE_VARS]);
@@ -45,6 +47,9 @@ function useApplySettings() {
 		html.style.setProperty("--ui-scale", String(st.uiScale));
 		html.style.setProperty("--accent-a", st.accentA);
 		html.style.setProperty("--accent-b", st.accentB);
+		html.style.setProperty("--corner", String(st.corner));
+		html.style.setProperty("--glass-blur", `${st.glass.blur}px`);
+		html.style.setProperty("--glass-tint", String(st.glass.tint));
 		const lite = st.lite === "on" || (st.lite === "auto" && lowEndDevice());
 		html.dataset.lite = String(lite);
 		html.dataset.surface = lite ? "solid" : st.surface;
@@ -162,7 +167,7 @@ function useServiceWorkerUpdates() {
 			reg.addEventListener("updatefound", () => {
 				const nw = reg.installing;
 				nw?.addEventListener("statechange", () => {
-					if (nw.state === "installed" && navigator.serviceWorker.controller) toast("An Shirasaya update is ready", { ttl: 0, action: { label: "Reload", run: () => location.reload() } });
+					if (nw.state === "installed" && navigator.serviceWorker.controller) toast("A Shirasaya update is ready", { ttl: 0, action: { label: "Reload", run: () => location.reload() } });
 				});
 			});
 			setInterval(() => reg.update().catch(() => {}), 60 * 60_000);
@@ -321,7 +326,7 @@ export default function App() {
 							<>
 								<SplitDivider ratio={split!.ratio} onChange={(ratio) => setSplit({ ...split!, ratio })} />
 								{/* The focused half gets a quiet outline so the address bar's target is clear. */}
-								<motion.div layout transition={spring.layout} className="pointer-events-none absolute z-[5] rounded-[2px] shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--color-silver)_35%,transparent)]" style={boxFor(activeId)} />
+								<motion.div layout transition={spring.layout} className="pointer-events-none absolute z-[5] rounded-[calc(2px*var(--corner,1))] shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--color-silver)_35%,transparent)]" style={boxFor(activeId)} />
 							</>
 						)}
 						<AnimatePresence>{!onHome && <Reader key="reader" />}</AnimatePresence>

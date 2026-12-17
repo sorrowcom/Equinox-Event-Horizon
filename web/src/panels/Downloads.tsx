@@ -41,7 +41,7 @@ function Row({ d }: { d: DL }) {
 	const ended = d.status !== "active";
 	return (
 		<motion.li layout initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: 24 }} transition={spring.soft} className="group flex items-center gap-3 px-6 py-3 hover:bg-umbra-2/60">
-			<span className={`relative grid size-10 shrink-0 place-items-center rounded-[10px] bg-umbra-2 hairline ${d.status === "done" ? "text-corona" : d.status === "active" ? "text-silver" : "text-mute"}`}>
+			<span className={`relative grid size-10 shrink-0 place-items-center rounded-[calc(10px*var(--corner,1))] bg-umbra-2 hairline ${d.status === "done" ? "text-corona" : d.status === "active" ? "text-silver" : "text-mute"}`}>
 				<I size={18} strokeWidth={1.6} />
 				{d.status === "active" && (
 					<svg className="absolute -inset-[3px] -rotate-90" viewBox="0 0 46 46" aria-hidden="true">
@@ -81,7 +81,7 @@ function Row({ d }: { d: DL }) {
 
 function Act({ icon: I, label, onClick }: { icon: LucideIcon; label: string; onClick: () => void }) {
 	return (
-		<button onClick={onClick} aria-label={label} title={label} className="grid size-8 place-items-center rounded-[8px] text-silver hover:bg-penumbra hover:text-corona">
+		<button onClick={onClick} aria-label={label} title={label} className="grid size-8 place-items-center rounded-[calc(8px*var(--corner,1))] text-silver hover:bg-penumbra hover:text-corona">
 			<I size={15} />
 		</button>
 	);
@@ -149,19 +149,19 @@ export function DownloadCard({ d, onBack, onClose, onShowAll }: { d: DL; onBack?
 				</p>
 				<div className="mt-6 flex flex-wrap justify-center gap-2">
 					{onBack && (
-						<button onClick={onBack} className="flex h-9 items-center gap-1.5 rounded-[10px] px-3.5 text-[13px] text-silver hairline hover:bg-umbra-2">
+						<button onClick={onBack} className="flex h-9 items-center gap-1.5 rounded-[calc(10px*var(--corner,1))] px-3.5 text-[13px] text-silver hairline hover:bg-umbra-2">
 							<ArrowLeft size={14} /> Back
 						</button>
 					)}
-					<button onClick={onShowAll} className="h-9 rounded-[10px] px-3.5 text-[13px] text-silver hairline hover:bg-umbra-2">
+					<button onClick={onShowAll} className="h-9 rounded-[calc(10px*var(--corner,1))] px-3.5 text-[13px] text-silver hairline hover:bg-umbra-2">
 						Show all downloads
 					</button>
 					{d.status === "active" ? (
-						<button onClick={() => cancelDownload(d.id)} className="h-9 rounded-[10px] px-3.5 text-[13px] text-silver hairline hover:bg-umbra-2">
+						<button onClick={() => cancelDownload(d.id)} className="h-9 rounded-[calc(10px*var(--corner,1))] px-3.5 text-[13px] text-silver hairline hover:bg-umbra-2">
 							Cancel
 						</button>
 					) : (
-						<button onClick={onClose} className="h-9 rounded-[10px] bg-corona px-3.5 text-[13px] font-medium text-void hover:bg-white">
+						<button onClick={onClose} className="h-9 rounded-[calc(10px*var(--corner,1))] bg-corona px-3.5 text-[13px] font-medium text-void hover:bg-white">
 							Close tab
 						</button>
 					)}
@@ -188,7 +188,7 @@ export function DownloadsButton({ onClick }: { onClick: () => void }) {
 			onClick={onClick}
 			aria-label={active.length ? `Downloads, ${active.length} in progress` : "Downloads"}
 			title="Downloads"
-			className="relative grid size-9 place-items-center rounded-[10px] text-silver hover:bg-umbra-2 hover:text-corona"
+			className="relative grid size-9 place-items-center rounded-[calc(10px*var(--corner,1))] text-silver hover:bg-umbra-2 hover:text-corona"
 		>
 			<Download size={16} />
 			{active.length > 0 && (

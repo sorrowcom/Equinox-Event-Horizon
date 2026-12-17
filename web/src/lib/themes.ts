@@ -1,4 +1,4 @@
-// Theme Studio data: preset themes, which settings a theme carries, and validation for imports.
+// Theme data for the Workshop: preset themes, which settings a theme carries, and validation for imports.
 // A theme is plain data. Imports are parsed as JSON and every value is checked against a fixed
 // schema, so a theme file can never run code or inject CSS.
 import type { Settings } from "../state/store";
@@ -23,6 +23,10 @@ export const THEME_KEYS = [
 	"hoverEffects",
 	"transitionSpeed",
 	"introStyle",
+	"corner",
+	"surface",
+	"glass",
+	"sounds",
 ] as const satisfies readonly (keyof Settings)[];
 export type ThemeValues = Pick<Settings, (typeof THEME_KEYS)[number]>;
 export type ThemeDef = { id: string; name: string; builtIn?: boolean; values: Partial<ThemeValues> };
@@ -105,6 +109,52 @@ export const PRESET_THEMES: ThemeDef[] = [
 		builtIn: true,
 		values: { palette: dark({ void: "#040302", umbra: "#0c0907", umbra2: "#130f0b", penumbra: "#1c1611", line: "#2c231b", mute: "#857563", silver: "#d8c9b8", corona: "#fff6ec" }), light: false, accentA: "#ff9d5c", accentB: "#ffe0b8", scene: "singularity", font: "geist" },
 	},
+	// Shirasaya's own set: drawn from the blade, the blossom and the workshop around them.
+	{
+		id: "sakura-night",
+		name: "Sakura Night",
+		builtIn: true,
+		values: { palette: dark({ void: "#070506", umbra: "#0e0a0c", umbra2: "#141013", penumbra: "#1c1619", line: "#2b2226", mute: "#8a7a81", silver: "#e0cfd6", corona: "#fff5f8" }), light: false, accentA: "#f2b8c9", accentB: "#ffe4ec", font: "geist", corner: 1.25, surface: "liquid", sounds: "soft" },
+	},
+	{
+		id: "sumi-ink",
+		name: "Sumi Ink",
+		builtIn: true,
+		values: { palette: dark({ void: "#0b0b0a", umbra: "#121211", umbra2: "#181816", penumbra: "#20201d", line: "#302f2b", mute: "#8b897f", silver: "#d6d3c8", corona: "#f6f3ea" }), light: false, accentA: "#a9a597", accentB: "#ece8dc", font: "serif", corner: 0.4, surface: "solid", sounds: "wood" },
+	},
+	{
+		id: "tamahagane",
+		name: "Tamahagane",
+		builtIn: true,
+		values: { palette: dark({ void: "#04060a", umbra: "#0a0e15", umbra2: "#10151e", penumbra: "#171d28", line: "#232b39", mute: "#738096", silver: "#c3cddb", corona: "#f1f5fa" }), light: false, accentA: "#9fb4cc", accentB: "#e2ebf5", font: "geist", corner: 0.7, surface: "liquid", glass: { blur: 32, tint: 0.5 }, sounds: "glass" },
+	},
+	{
+		id: "washi",
+		name: "Washi",
+		builtIn: true,
+		values: {
+			palette: { void: "#ece8e0", umbra: "#f6f3ed", umbra2: "#fbf9f5", penumbra: "#e4dfd5", line: "#d3ccc0", mute: "#7a7266", silver: "#3b362f", corona: "#14110d" },
+			light: true,
+			accentA: "#8c6f4a",
+			accentB: "#2a241c",
+			font: "serif",
+			corner: 1.1,
+			surface: "solid",
+			sounds: "wood",
+		},
+	},
+	{
+		id: "urushi",
+		name: "Urushi",
+		builtIn: true,
+		values: { palette: dark({ void: "#050303", umbra: "#0d0807", umbra2: "#140c0b", penumbra: "#1d1210", line: "#2e1c19", mute: "#8e7470", silver: "#e2cfcb", corona: "#fff4f1" }), light: false, accentA: "#d9452b", accentB: "#ffb7a6", font: "geist", corner: 0.9, surface: "liquid", sounds: "wood" },
+	},
+	{
+		id: "kintsugi",
+		name: "Kintsugi",
+		builtIn: true,
+		values: { palette: dark({ void: "#060504", umbra: "#0d0b09", umbra2: "#13100d", penumbra: "#1b1712", line: "#2b241b", mute: "#877b69", silver: "#dccfb9", corona: "#fdf6e8" }), light: false, accentA: "#d6b26a", accentB: "#f5e2b3", font: "serif", corner: 1, surface: "liquid", sounds: "glass" },
+	},
 ];
 
 /* ---------------- Validation ---------------- */
@@ -119,6 +169,8 @@ const ENUMS: Record<string, readonly string[]> = {
 	shortcutStyle: ["tiles", "minimal"],
 	hoverEffects: ["full", "subtle", "off"],
 	introStyle: ["cinematic", "short"],
+	surface: ["liquid", "solid"],
+	sounds: ["off", "soft", "glass", "wood"],
 };
 const CURSOR_MODES = ["particles", "comet", "ribbon", "glow", "orbit", "stardust", "minimal", "off"];
 const SCENE_BASES = ["horizon", "orbit", "celestial"];
@@ -152,6 +204,12 @@ export function sanitizeThemeValues(raw: unknown): Partial<ThemeValues> {
 	if (mi !== undefined) out.motionIntensity = mi;
 	const ts = num(r.transitionSpeed, 0.5, 2);
 	if (ts !== undefined) out.transitionSpeed = ts;
+	const corner = num(r.corner, 0, 2);
+	if (corner !== undefined) out.corner = corner;
+	if (r.glass && typeof r.glass === "object") {
+		const g = r.glass as Record<string, unknown>;
+		out.glass = { blur: num(g.blur, 0, 40) ?? 26, tint: num(g.tint, 0.1, 0.9) ?? 0.42 };
+	}
 	if (r.sceneCustom && typeof r.sceneCustom === "object") {
 		const c = r.sceneCustom as Record<string, unknown>;
 		if (typeof c.base === "string" && SCENE_BASES.includes(c.base)) {
@@ -188,23 +246,83 @@ export function sanitizeThemeValues(raw: unknown): Partial<ThemeValues> {
 
 /** Parses an exported theme file. Accepts at most 64 KB of JSON. */
 export function parseThemeFile(text: string): ThemeDef {
-	if (text.length > 65_536) throw new Error("The file is too large to be an Shirasaya theme.");
+	if (text.length > 65_536) throw new Error("The file is too large to be a Shirasaya theme.");
 	let data: unknown;
 	try {
 		data = JSON.parse(text);
 	} catch {
 		throw new Error("The file isn't valid JSON.");
 	}
-	const d = data as { equinoxTheme?: unknown; name?: unknown; values?: unknown };
-	if (!d || d.equinoxTheme !== 1) throw new Error("This isn't an Shirasaya theme file.");
+	// Files from before the rename say "equinoxTheme"; both are read.
+	const d = data as { shirasayaTheme?: unknown; equinoxTheme?: unknown; name?: unknown; values?: unknown };
+	if (!d || (d.shirasayaTheme !== 1 && d.equinoxTheme !== 1)) throw new Error("This isn't a Shirasaya theme file.");
 	const name = typeof d.name === "string" && d.name.trim() ? d.name.trim().slice(0, 40) : "Imported theme";
 	return { id: `custom-${Math.random().toString(36).slice(2, 9)}`, name, values: sanitizeThemeValues(d.values) };
 }
 
 export function themeFile(t: ThemeDef) {
-	return JSON.stringify({ equinoxTheme: 1, name: t.name, values: t.values }, null, 2);
+	return JSON.stringify({ shirasayaTheme: 1, name: t.name, values: t.values }, null, 2);
 }
 
 export function themeFromSettings(s: Settings): Partial<ThemeValues> {
 	return Object.fromEntries(THEME_KEYS.map((k) => [k, structuredClone(s[k])])) as Partial<ThemeValues>;
+}
+
+/* ---------------- Share codes ---------------- */
+
+// A share code is the theme's JSON, compressed and written in URL-safe base64 behind a version
+// prefix, so it fits in a chat message. Reading one goes through the same validation as a file.
+const CODE_PREFIX = "SHR1.";
+const MAX_CODE = 8192;
+
+async function pipe(bytes: Uint8Array, stream: CompressionStream | DecompressionStream, limit = Infinity) {
+	const reader = new Blob([bytes as BlobPart]).stream().pipeThrough(stream).getReader();
+	const parts: Uint8Array[] = [];
+	let size = 0;
+	for (;;) {
+		const { done, value } = await reader.read();
+		if (done) break;
+		size += value.length;
+		if (size > limit) {
+			await reader.cancel();
+			throw new Error("That code is too large to be a Shirasaya theme.");
+		}
+		parts.push(value);
+	}
+	const out = new Uint8Array(size);
+	let at = 0;
+	for (const p of parts) {
+		out.set(p, at);
+		at += p.length;
+	}
+	return out;
+}
+
+export async function themeCode(t: ThemeDef): Promise<string> {
+	const raw = new TextEncoder().encode(JSON.stringify({ n: t.name, v: t.values }));
+	const packed = await pipe(raw, new CompressionStream("deflate-raw"));
+	let bin = "";
+	for (const b of packed) bin += String.fromCharCode(b);
+	return CODE_PREFIX + btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+export async function parseThemeCode(input: string): Promise<ThemeDef> {
+	const code = input.trim();
+	if (!code.startsWith(CODE_PREFIX)) throw new Error("That isn't a Shirasaya theme code. Codes start with SHR1.");
+	if (code.length > MAX_CODE) throw new Error("That code is too long to be a Shirasaya theme.");
+	let bytes: Uint8Array;
+	try {
+		const b64 = code.slice(CODE_PREFIX.length).replace(/-/g, "+").replace(/_/g, "/");
+		bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+	} catch {
+		throw new Error("The code is damaged. Copy it again, all of it.");
+	}
+	let data: { n?: unknown; v?: unknown };
+	try {
+		data = JSON.parse(new TextDecoder().decode(await pipe(bytes, new DecompressionStream("deflate-raw"), 65_536)));
+	} catch (e) {
+		throw e instanceof Error && e.message.includes("too large") ? e : new Error("The code is damaged. Copy it again, all of it.");
+	}
+	const name = typeof data.n === "string" && data.n.trim() ? data.n.trim().slice(0, 40) : "Shared theme";
+	return { id: `custom-${Math.random().toString(36).slice(2, 9)}`, name, values: sanitizeThemeValues(data.v) };
 }

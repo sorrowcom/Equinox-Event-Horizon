@@ -5,7 +5,7 @@ const base = `http://localhost:${port}/`;
 const b = await chromium.launch();
 const sizes = { desktop: { viewport: { width: 1440, height: 900 } }, phone: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } };
 const errors = [];
-const screens = [["home", null], ["settings", "Open settings"], ["themes", "Open Theme Studio"], ["history", "Open history"], ["bookmarks", "Open bookmarks"], ["privacy", "Open Privacy and Security Center"], ["palette", ""], ["proxied", "url"]];
+const screens = [["home", null], ["settings", "Open settings"], ["wallpapers", "Open the Workshop: wallpapers"], ["themes", "Open the Workshop: themes"], ["history", "Open history"], ["bookmarks", "Open bookmarks"], ["privacy", "Open Privacy and Security Center"], ["palette", ""], ["proxied", "url"]];
 for (const [sz, opts] of Object.entries(sizes)) for (const [name, cmd] of screens) {
 	const ctx = await b.newContext(opts);
 	const p = await ctx.newPage();

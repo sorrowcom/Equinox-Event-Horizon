@@ -61,7 +61,7 @@ function TabPreview({ t, anchor }: { t: Tab; anchor: DOMRect }) {
 			animate={{ opacity: 1, y: 0, scale: 1 }}
 			exit={{ opacity: 0, transition: { duration: 0.1 } }}
 			transition={spring.snappy}
-			className="lg pointer-events-none fixed z-[80] w-[260px] rounded-[12px] border border-line bg-umbra-2/97 p-3 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.95)] backdrop-blur-xl"
+			className="lg pointer-events-none fixed z-[80] w-[260px] rounded-[calc(12px*var(--corner,1))] border border-line bg-umbra-2/97 p-3 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.95)] backdrop-blur-xl"
 			style={{ left: Math.min(anchor.left, innerWidth - 270), top: anchor.bottom + 8 }}
 		>
 			<div className="flex items-center gap-2">
@@ -128,7 +128,7 @@ function TabItem({ t, active, vertical, width }: { t: Tab; active: boolean; vert
 			}}
 			title={vertical ? t.title : undefined}
 			className={`group relative flex shrink-0 cursor-default select-none items-center gap-2 text-[12.5px] transition-[background-color,color,box-shadow] duration-200 ${
-				vertical ? "h-8 w-full rounded-[var(--radius-sm)] px-2.5" : compactPin ? "h-[34px] w-10 justify-center rounded-[10px]" : `h-[34px] rounded-[10px] px-3`
+				vertical ? "h-8 w-full rounded-[var(--radius-sm)] px-2.5" : compactPin ? "h-[34px] w-10 justify-center rounded-[calc(10px*var(--corner,1))]" : `h-[34px] rounded-[calc(10px*var(--corner,1))] px-3`
 			} ${
 				active
 					? pill
@@ -161,7 +161,7 @@ function TabItem({ t, active, vertical, width }: { t: Tab; active: boolean; vert
 					aria-label={`Close ${t.title}`}
 					onPointerDown={(e) => e.stopPropagation()}
 					onClick={() => close(t.id)}
-					className={`grid size-5 shrink-0 place-items-center rounded-[4px] text-mute transition-opacity hover:bg-line hover:text-corona ${active ? "opacity-100" : "opacity-0 group-hover:opacity-100 focus:opacity-100"} [@media(hover:none)]:opacity-100`}
+					className={`grid size-5 shrink-0 place-items-center rounded-[calc(4px*var(--corner,1))] text-mute transition-opacity hover:bg-line hover:text-corona ${active ? "opacity-100" : "opacity-0 group-hover:opacity-100 focus:opacity-100"} [@media(hover:none)]:opacity-100`}
 				>
 					<X size={12} strokeWidth={2} />
 				</button>
@@ -217,7 +217,7 @@ function GroupChips({ vertical }: { vertical: boolean }) {
 								{ label: "Ungroup", icon: FolderMinus, onSelect: () => remove(g.id) },
 							])
 						}
-						className="flex h-6 items-center gap-1.5 rounded-[5px] px-2 text-[11.5px] text-silver hover:bg-umbra-2"
+						className="flex h-6 items-center gap-1.5 rounded-[calc(5px*var(--corner,1))] px-2 text-[11.5px] text-silver hover:bg-umbra-2"
 						aria-label={`${g.name}, ${n} tabs, ${g.collapsed ? "collapsed" : "expanded"}`}
 					>
 						<span className="size-2 rounded-full" style={{ background: g.color }} />

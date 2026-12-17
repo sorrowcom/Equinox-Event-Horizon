@@ -74,13 +74,13 @@ function Preview() {
 				<Logo size={30} glow />
 				<div className="flex-1">
 					<div className="flex gap-1">
-						<span className="relative flex h-6 items-center gap-1.5 rounded-[5px] bg-penumbra px-2 text-[11.5px]">
+						<span className="relative flex h-6 items-center gap-1.5 rounded-[calc(5px*var(--corner,1))] bg-penumbra px-2 text-[11.5px]">
 							<Logo size={11} /> New tab
 							<span className="equinox-line absolute -bottom-1 left-1.5 right-1.5 h-[1.5px] rounded-full" />
 						</span>
 						<span className="flex h-6 items-center px-2 text-[11.5px] text-silver">Wikipedia</span>
 					</div>
-					<div className="mt-2 h-6 rounded-[5px] bg-umbra-2 hairline" />
+					<div className="mt-2 h-6 rounded-[calc(5px*var(--corner,1))] bg-umbra-2 hairline" />
 				</div>
 			</div>
 			<p className="relative mt-3 text-[11px] text-mute">
@@ -111,13 +111,13 @@ function useRows(): Row[] {
 			id: "theme",
 			section: "appearance",
 			label: "Theme",
-			desc: "Colours, scene, font and motion together. Theme Studio has previews, editing, import and export.",
+			desc: "Colours, scene, font and motion together. The Workshop has previews, editing, sharing and wallpapers.",
 			keys: "dark light obsidian midnight platinum eclipse celestial aurora monochrome singularity colour palette",
 			reset: ["themeId", "palette", "light", "accentA", "accentB", "scene", "font"],
 			control: (
 				<div className="flex items-center gap-2">
 					<Select label="Theme" value={st.themeId} onChange={(v) => { const t = [...PRESET_THEMES, ...s().customThemes].find((x) => x.id === v); if (t) set({ ...t.values, themeId: t.id }); }} options={[...PRESET_THEMES, ...useStore.getState().customThemes].map((t) => ({ value: t.id, label: t.name }))} />
-					<button className={btn} onClick={() => s().setUI({ panel: "themes" })}><PaletteIcon size={13} /> Theme Studio</button>
+					<button className={btn} onClick={() => s().setUI({ panel: "themes" })}><PaletteIcon size={13} /> Workshop</button>
 				</div>
 			),
 		},
@@ -313,7 +313,7 @@ function useRows(): Row[] {
 								if (Array.isArray(d.bookmarks)) s().setBookmarks(d.bookmarks.filter((x: { url?: string }) => typeof x.url === "string" && /^https?:/.test(x.url)));
 								toast("Settings imported", { kind: "success" });
 							} catch {
-								toast("That file isn't an Shirasaya settings export", { kind: "error" });
+								toast("That file isn't a Shirasaya settings export", { kind: "error" });
 							}
 						}}
 					/>

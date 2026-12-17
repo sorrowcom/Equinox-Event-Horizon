@@ -44,7 +44,7 @@ export function WorkspaceSwitcher() {
 			}}
 			whileTap={{ scale: 0.94 }}
 			transition={spring.snappy}
-			className="mr-1.5 flex h-8 shrink-0 items-center gap-1.5 rounded-[9px] px-2 text-[12.5px] text-silver transition-colors hover:bg-umbra-2 hover:text-corona"
+			className="mr-1.5 flex h-8 shrink-0 items-center gap-1.5 rounded-[calc(9px*var(--corner,1))] px-2 text-[12.5px] text-silver transition-colors hover:bg-umbra-2 hover:text-corona"
 			aria-label={`Workspace: ${active.name}. Switch workspace`}
 		>
 			<AnimatePresence mode="popLayout" initial={false}>
@@ -62,7 +62,7 @@ type WsFile = { equinoxWorkspace: 1; name: string; icon: string; color: string; 
 function parseWorkspaceFile(text: string): WsFile {
 	if (text.length > 256 * 1024) throw new Error("That file is too large to be a workspace export.");
 	const d = JSON.parse(text);
-	if (!d || d.equinoxWorkspace !== 1 || !Array.isArray(d.tabs)) throw new Error("That isn't an Shirasaya workspace file.");
+	if (!d || d.equinoxWorkspace !== 1 || !Array.isArray(d.tabs)) throw new Error("That isn't a Shirasaya workspace file.");
 	const tabs = d.tabs
 		.filter((t: unknown): t is { url: string; title?: string } => !!t && typeof (t as { url: unknown }).url === "string" && /^https?:\/\//.test((t as { url: string }).url))
 		.slice(0, 100)
@@ -90,7 +90,7 @@ function WorkspaceRow({ ws, count, active }: { ws: Workspace; count: number; act
 	return (
 		<motion.li layout transition={spring.layout} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: -20 }} className="rounded-[var(--radius-md)] bg-umbra-2/60 p-3 hairline">
 			<div className="flex items-center gap-2.5">
-				<span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-penumbra">
+				<span className="grid size-9 shrink-0 place-items-center rounded-[calc(10px*var(--corner,1))] bg-penumbra">
 					<WsIcon ws={ws} size={16} />
 				</span>
 				<input
@@ -98,13 +98,13 @@ function WorkspaceRow({ ws, count, active }: { ws: Workspace; count: number; act
 					maxLength={40}
 					onChange={(e) => s.updateWorkspace(ws.id, { name: e.target.value })}
 					aria-label="Workspace name"
-					className="min-w-0 flex-1 rounded-[6px] bg-transparent px-1.5 py-1 text-[14px] font-medium outline-none hover:bg-penumbra/60 focus:bg-penumbra"
+					className="min-w-0 flex-1 rounded-[calc(6px*var(--corner,1))] bg-transparent px-1.5 py-1 text-[14px] font-medium outline-none hover:bg-penumbra/60 focus:bg-penumbra"
 				/>
 				<span className="text-[12px] tabular-nums text-mute">{count} {count === 1 ? "tab" : "tabs"}</span>
 				{active ? (
 					<span className="rounded-full bg-penumbra px-2 py-0.5 text-[11.5px] text-silver">Current</span>
 				) : (
-					<button onClick={() => s.switchWorkspace(ws.id)} className="rounded-[6px] px-2 py-1 text-[12.5px] text-corona hover:bg-penumbra">
+					<button onClick={() => s.switchWorkspace(ws.id)} className="rounded-[calc(6px*var(--corner,1))] px-2 py-1 text-[12.5px] text-corona hover:bg-penumbra">
 						Switch
 					</button>
 				)}
@@ -113,7 +113,7 @@ function WorkspaceRow({ ws, count, active }: { ws: Workspace; count: number; act
 				{Object.keys(WS_ICONS).map((k) => {
 					const I = WS_ICONS[k];
 					return (
-						<button key={k} onClick={() => s.updateWorkspace(ws.id, { icon: k })} aria-label={`Icon ${k}`} aria-pressed={ws.icon === k} className={`grid size-7 place-items-center rounded-[7px] transition-colors ${ws.icon === k ? "bg-penumbra text-corona" : "text-mute hover:text-silver"}`}>
+						<button key={k} onClick={() => s.updateWorkspace(ws.id, { icon: k })} aria-label={`Icon ${k}`} aria-pressed={ws.icon === k} className={`grid size-7 place-items-center rounded-[calc(7px*var(--corner,1))] transition-colors ${ws.icon === k ? "bg-penumbra text-corona" : "text-mute hover:text-silver"}`}>
 							<I size={14} />
 						</button>
 					);
@@ -135,7 +135,7 @@ function WorkspaceRow({ ws, count, active }: { ws: Workspace; count: number; act
 						<span className="block text-mute">Sign-ins here don't carry over to other workspaces. These cookies last until Shirasaya reloads. Site storage is still shared. Applies to tabs opened after you switch it.</span>
 					</span>
 				</label>
-				<button onClick={exportWs} className="flex items-center gap-1.5 rounded-[6px] px-2 py-1 text-[12.5px] text-silver hover:bg-penumbra hover:text-corona">
+				<button onClick={exportWs} className="flex items-center gap-1.5 rounded-[calc(6px*var(--corner,1))] px-2 py-1 text-[12.5px] text-silver hover:bg-penumbra hover:text-corona">
 					<Download size={13} /> Export
 				</button>
 				{many && (
@@ -144,7 +144,7 @@ function WorkspaceRow({ ws, count, active }: { ws: Workspace; count: number; act
 							if (count > 1 && !confirm(`Delete "${ws.name}" and close its ${count} tabs?`)) return;
 							s.removeWorkspace(ws.id);
 						}}
-						className="flex items-center gap-1.5 rounded-[6px] px-2 py-1 text-[12.5px] text-danger hover:bg-danger/10"
+						className="flex items-center gap-1.5 rounded-[calc(6px*var(--corner,1))] px-2 py-1 text-[12.5px] text-danger hover:bg-danger/10"
 					>
 						<Trash2 size={13} /> Delete
 					</button>
@@ -190,7 +190,7 @@ export function WorkspacesPanel({ open, onClose }: { open: boolean; onClose: () 
 			icon={Rows3}
 			width={620}
 			actions={
-				<button disabled={busy} onClick={importWs} className="mr-1 flex items-center gap-1.5 rounded-[6px] px-2 py-1 text-[12.5px] text-silver hover:bg-penumbra hover:text-corona">
+				<button disabled={busy} onClick={importWs} className="mr-1 flex items-center gap-1.5 rounded-[calc(6px*var(--corner,1))] px-2 py-1 text-[12.5px] text-silver hover:bg-penumbra hover:text-corona">
 					<Upload size={13} /> Import
 				</button>
 			}
@@ -219,7 +219,7 @@ function Snapshots() {
 		<section className="mt-6">
 			<div className="mb-2 flex items-center justify-between">
 				<h3 className="text-[12.5px] font-medium text-silver">Snapshots</h3>
-				<button onClick={() => (useStore.getState().saveSnapshot(new Date().toLocaleString()), toast("Saved this workspace's tabs as a snapshot", { kind: "success" }))} className="flex items-center gap-1.5 rounded-[6px] px-2 py-1 text-[12.5px] text-silver hover:bg-penumbra hover:text-corona">
+				<button onClick={() => (useStore.getState().saveSnapshot(new Date().toLocaleString()), toast("Saved this workspace's tabs as a snapshot", { kind: "success" }))} className="flex items-center gap-1.5 rounded-[calc(6px*var(--corner,1))] px-2 py-1 text-[12.5px] text-silver hover:bg-penumbra hover:text-corona">
 					<Camera size={13} /> Save current tabs
 				</button>
 			</div>
@@ -228,13 +228,13 @@ function Snapshots() {
 			) : (
 				<ul className="flex flex-col gap-1">
 					{snaps.map((sn) => (
-						<li key={sn.id} className="flex items-center gap-2 rounded-[8px] px-2 py-1.5 text-[12.5px] hover:bg-umbra-2">
+						<li key={sn.id} className="flex items-center gap-2 rounded-[calc(8px*var(--corner,1))] px-2 py-1.5 text-[12.5px] hover:bg-umbra-2">
 							<span className="min-w-0 flex-1 truncate text-corona">{sn.name}</span>
 							<span className="text-mute">{sn.tabs.length} tabs</span>
-							<button onClick={() => (useStore.getState().restoreSnapshot(sn.id), toast(`Opened ${sn.tabs.length} tabs from ${sn.name}`))} className="rounded-[6px] px-2 py-0.5 text-corona hover:bg-penumbra">
+							<button onClick={() => (useStore.getState().restoreSnapshot(sn.id), toast(`Opened ${sn.tabs.length} tabs from ${sn.name}`))} className="rounded-[calc(6px*var(--corner,1))] px-2 py-0.5 text-corona hover:bg-penumbra">
 								Open
 							</button>
-							<button aria-label={`Delete snapshot ${sn.name}`} onClick={() => useStore.getState().removeSnapshot(sn.id)} className="grid size-6 place-items-center rounded-[6px] text-mute hover:bg-danger/10 hover:text-danger">
+							<button aria-label={`Delete snapshot ${sn.name}`} onClick={() => useStore.getState().removeSnapshot(sn.id)} className="grid size-6 place-items-center rounded-[calc(6px*var(--corner,1))] text-mute hover:bg-danger/10 hover:text-danger">
 								<Trash2 size={12} />
 							</button>
 						</li>

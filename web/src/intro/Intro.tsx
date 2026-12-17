@@ -131,7 +131,7 @@ export function Intro({ short, onReveal, onDone }: { short: boolean; onReveal: (
 			))}
 			<div data-point className="pointer-events-none absolute size-[7px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white opacity-0" style={{ ...at, boxShadow: "0 0 18px 6px rgba(255,255,255,0.75), 0 0 90px 30px rgba(255,255,255,0.18)" }} />
 			<div data-burst className="pointer-events-none absolute inset-0 opacity-0" style={{ background: "radial-gradient(circle at var(--x) var(--y), rgba(255,255,255,0.95), rgba(255,255,255,0.55) 12%, rgba(220,228,255,0.18) 38%, transparent 70%)" }} />
-			<button onClick={finish} className="absolute bottom-6 right-6 rounded-[8px] px-2.5 py-1.5 text-[12px] text-mute transition-colors hover:text-corona">
+			<button onClick={finish} className="absolute bottom-6 right-6 rounded-[calc(8px*var(--corner,1))] px-2.5 py-1.5 text-[12px] text-mute transition-colors hover:text-corona">
 				Skip intro
 			</button>
 		</div>

@@ -33,7 +33,7 @@ function SimpleTile({ it, onAdd }: { it: Item; onAdd?: () => void }) {
 				whileTap={{ scale: 0.92 }}
 				className="group relative flex w-[90px] flex-col items-center gap-2 py-2 outline-none"
 			>
-				<motion.span variants={{ hover: { y: -3 } }} transition={spring.bouncy} className="spot relative grid size-[54px] place-items-center rounded-[14px] bg-umbra-2/85 shadow-[inset_0_0_0_1px_var(--color-line)] backdrop-blur-sm transition-colors group-hover:bg-penumbra">
+				<motion.span variants={{ hover: { y: -3 } }} transition={spring.bouncy} className="spot relative grid size-[54px] place-items-center rounded-[calc(14px*var(--corner,1))] bg-umbra-2/85 shadow-[inset_0_0_0_1px_var(--color-line)] backdrop-blur-sm transition-colors group-hover:bg-penumbra">
 					<motion.span variants={{ hover: { scale: 1.12 } }} transition={spring.bouncy} className="grid place-items-center">
 						<SiteIcon icon={it.icon} favicon={it.favicon} size={24} />
 					</motion.span>

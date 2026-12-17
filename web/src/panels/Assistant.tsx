@@ -225,14 +225,14 @@ export default function Assistant({ open, onClose }: { open: boolean; onClose: (
 
 					{history !== null && (
 						<div className="flex max-h-[50%] shrink-0 flex-col border-b border-line">
-							<label className="m-3 flex h-8 items-center gap-2 rounded-[10px] bg-umbra-2 px-2.5 hairline">
+							<label className="m-3 flex h-8 items-center gap-2 rounded-[calc(10px*var(--corner,1))] bg-umbra-2 px-2.5 hairline">
 								<Search size={13} className="text-mute" />
 								<input autoFocus value={history} onChange={(e) => setHistory(e.target.value)} placeholder="Search past chats" aria-label="Search past chats" className="flex-1 bg-transparent text-[13px] outline-none placeholder:text-mute" />
 							</label>
 							<ul className="min-h-0 overflow-y-auto px-2 pb-2">
 								{found.map((c) => (
 									<li key={c.id}>
-										<button onClick={() => (select(c.id), setHistory(null))} className={`flex w-full items-baseline gap-2 rounded-[8px] px-2 py-1.5 text-left text-[13px] hover:bg-umbra-2 ${c.id === currentId ? "text-corona" : "text-silver"}`}>
+										<button onClick={() => (select(c.id), setHistory(null))} className={`flex w-full items-baseline gap-2 rounded-[calc(8px*var(--corner,1))] px-2 py-1.5 text-left text-[13px] hover:bg-umbra-2 ${c.id === currentId ? "text-corona" : "text-silver"}`}>
 											<span className="flex-1 truncate">{c.title || "Untitled chat"}</span>
 											<span className="shrink-0 text-[11px] text-mute">{new Date(c.at).toLocaleDateString()}</span>
 										</button>
@@ -261,7 +261,7 @@ export default function Assistant({ open, onClose }: { open: boolean; onClose: (
 							{messages.map((m, i) => (
 								<li key={i} className={m.role === "user" ? "flex justify-end" : ""}>
 									{m.role === "user" ? (
-										<div className="max-w-[88%] whitespace-pre-wrap break-words rounded-[14px] bg-umbra-2 px-3 py-2 text-[13.5px] hairline">
+										<div className="max-w-[88%] whitespace-pre-wrap break-words rounded-[calc(14px*var(--corner,1))] bg-umbra-2 px-3 py-2 text-[13.5px] hairline">
 											{m.label && <div className="mb-0.5 text-[11.5px] text-mute">{m.label}</div>}
 											{m.label?.startsWith("Summarize") ? null : m.content}
 											{m.note && <div className="mt-1 text-[11.5px] text-mute">{m.note}</div>}
@@ -295,7 +295,7 @@ export default function Assistant({ open, onClose }: { open: boolean; onClose: (
 					</div>
 
 					{ready && askPage && (
-						<div role="dialog" aria-label="Share this page with Shirasaya AI?" className="mx-3 mb-2 space-y-2 rounded-[14px] bg-umbra-2 p-3 text-[13px] leading-relaxed text-silver hairline">
+						<div role="dialog" aria-label="Share this page with Shirasaya AI?" className="mx-3 mb-2 space-y-2 rounded-[calc(14px*var(--corner,1))] bg-umbra-2 p-3 text-[13px] leading-relaxed text-silver hairline">
 							<p className="text-corona">Send this page's text to {provider}?</p>
 							<p>Shirasaya will read the visible text of {askPage.host} (up to {PAGE_LIMIT.toLocaleString()} characters) and send it through this server to {provider} to summarize. Don't share pages with private information you wouldn't paste yourself.</p>
 							<label className="flex items-center gap-2 text-[12px]">
@@ -340,7 +340,7 @@ export default function Assistant({ open, onClose }: { open: boolean; onClose: (
 									))}
 								</select>
 							</div>
-							<div className="flex items-end gap-2 rounded-[14px] bg-umbra-2 p-1.5 hairline focus-within:bg-penumbra">
+							<div className="flex items-end gap-2 rounded-[calc(14px*var(--corner,1))] bg-umbra-2 p-1.5 hairline focus-within:bg-penumbra">
 								<textarea
 									value={input}
 									onChange={(e) => setInput(e.target.value)}
@@ -355,7 +355,7 @@ export default function Assistant({ open, onClose }: { open: boolean; onClose: (
 								{busy ? (
 									<IconButton icon={Square} label="Stop" onClick={() => ctl.current?.abort()} />
 								) : (
-									<button onClick={submit} disabled={!input.trim()} aria-label="Send" className="grid size-8 shrink-0 place-items-center rounded-[10px] bg-corona text-void disabled:opacity-30">
+									<button onClick={submit} disabled={!input.trim()} aria-label="Send" className="grid size-8 shrink-0 place-items-center rounded-[calc(10px*var(--corner,1))] bg-corona text-void disabled:opacity-30">
 										<ArrowUp size={15} />
 									</button>
 								)}
@@ -425,7 +425,7 @@ export function Markdown({ text }: { text: string }) {
 			i++;
 			const code = body.join("\n");
 			blocks.push(
-				<div key={i} className="group/code relative my-2 overflow-hidden rounded-[10px] bg-void/70 hairline">
+				<div key={i} className="group/code relative my-2 overflow-hidden rounded-[calc(10px*var(--corner,1))] bg-void/70 hairline">
 					<div className="flex items-center justify-between border-b border-line px-3 py-1 text-[11px] text-mute">
 						<span>{fence[1] || "code"}</span>
 						<button onClick={() => navigator.clipboard.writeText(code).then(() => toast("Copied"))} className="hover:text-corona">

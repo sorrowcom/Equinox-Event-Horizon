@@ -106,7 +106,7 @@ export function mainMenu(e: { currentTarget: EventTarget | null; clientX?: numbe
 		{ divider: true },
 		{ label: "Shirasaya AI", icon: Sparkles, onSelect: () => s.setUI({ panel: "ai" }) },
 		{ label: "Singularity Studio", icon: Orbit, onSelect: () => s.setUI({ panel: "studio" }) },
-		{ label: "Theme Studio", icon: Palette, onSelect: () => s.setUI({ panel: "themes" }) },
+		{ label: "Workshop", icon: Palette, onSelect: () => s.setUI({ panel: "wallpapers" }) },
 		{ label: "Privacy and security", icon: Shield, onSelect: () => s.setUI({ panel: "privacy" }) },
 		{ label: "Connection Center", icon: Server, onSelect: () => s.setUI({ panel: "server" }) },
 		{ label: "What's new", icon: Sparkles, onSelect: () => s.setUI({ panel: "whatsnew" }) },
@@ -129,7 +129,7 @@ export function TabBar() {
 				whileHover={{ rotate: -14, scale: 1.06 }}
 				whileTap={{ scale: 0.9, rotate: 0 }}
 				transition={spring.bouncy}
-				className="grid size-9 shrink-0 place-items-center rounded-[10px] hover:bg-umbra-2"
+				className="grid size-9 shrink-0 place-items-center rounded-[calc(10px*var(--corner,1))] hover:bg-umbra-2"
 			>
 				<Logo size={compact ? 22 : 26} />
 			</motion.button>
@@ -153,7 +153,7 @@ function ZoomBadge({ url }: { url: string }) {
 	const z = useStore((s) => s.siteZoom[hostOf(url)]);
 	if (!z || z === 1) return null;
 	return (
-		<motion.button initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={spring.bouncy} onClick={() => pageZoom(null)} className="h-6 shrink-0 rounded-[6px] bg-penumbra px-1.5 text-[11px] tabular-nums text-silver hover:text-corona" aria-label={`Page zoom ${Math.round(z * 100)}%. Reset`}>
+		<motion.button initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={spring.bouncy} onClick={() => pageZoom(null)} className="h-6 shrink-0 rounded-[calc(6px*var(--corner,1))] bg-penumbra px-1.5 text-[11px] tabular-nums text-silver hover:text-corona" aria-label={`Page zoom ${Math.round(z * 100)}%. Reset`}>
 			{Math.round(z * 100)}%
 		</motion.button>
 	);
@@ -180,7 +180,7 @@ export function AddressBar() {
 			<div className="mx-1.5 flex min-w-0 flex-1 items-center gap-1">
 				{tab.private && (
 					<Tooltip label="Private tab: not saved to history, cookies discarded when closed">
-						<span className="flex h-6 items-center gap-1 rounded-[5px] bg-private/12 px-1.5 text-[11.5px] text-private" tabIndex={0}>
+						<span className="flex h-6 items-center gap-1 rounded-[calc(5px*var(--corner,1))] bg-private/12 px-1.5 text-[11.5px] text-private" tabIndex={0}>
 							<EyeOff size={12} /> <span className="hidden md:inline">Private</span>
 						</span>
 					</Tooltip>
@@ -235,7 +235,7 @@ export function BookmarksBar() {
 							{ label: "Remove", icon: X, danger: true, onSelect: () => remove(b.id) },
 						])
 					}
-					className="flex h-6 max-w-[180px] shrink-0 items-center gap-1.5 rounded-[5px] px-2 text-silver hover:bg-umbra-2 hover:text-corona"
+					className="flex h-6 max-w-[180px] shrink-0 items-center gap-1.5 rounded-[calc(5px*var(--corner,1))] px-2 text-silver hover:bg-umbra-2 hover:text-corona"
 					title={b.url}
 				>
 					<SiteIcon icon={siteForUrl(b.url)?.icon} size={12} />
@@ -245,7 +245,7 @@ export function BookmarksBar() {
 			{other.length > 0 && (
 				<button
 					onClick={(e) => openMenu(e, other.slice(0, 30).map((b) => ({ label: b.title || displayUrl(b.url), onSelect: () => openUrl(b.url) })))}
-					className="ml-auto flex h-6 shrink-0 items-center gap-1.5 rounded-[5px] px-2 text-silver hover:bg-umbra-2"
+					className="ml-auto flex h-6 shrink-0 items-center gap-1.5 rounded-[calc(5px*var(--corner,1))] px-2 text-silver hover:bg-umbra-2"
 				>
 					<Folder size={12} /> Other bookmarks
 				</button>

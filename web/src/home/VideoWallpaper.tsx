@@ -7,6 +7,13 @@ import type { WallpaperSettings } from "../state/store";
 
 const FADE = 1.4;
 
+/** Crop and framing shared by video and image wallpapers: position, zoom, and the blur's edge cover. */
+function frame(fx: WallpaperSettings) {
+	const zoom = (fx.zoom || 1) * (fx.blur ? 1.04 : 1);
+	const at = `${fx.posX}% ${fx.posY ?? 50}%`;
+	return { objectFit: fx.fit, objectPosition: at, transform: zoom !== 1 ? `scale(${zoom})` : undefined, transformOrigin: at } as const;
+}
+
 /** The first encoding this browser says it can play. "maybe" can still fail to decode (HEVC in MP4), which onFail covers. */
 function pickSource(wp: Wallpaper) {
 	if (!wp.sources?.length) return wp.url;
@@ -20,7 +27,10 @@ export function VideoWallpaper({ wp, fx, paused, still, onFail }: { wp: Wallpape
 	const b = useRef<HTMLVideoElement>(null);
 	const [front, setFront] = useState(0);
 	const [ready, setReady] = useState(false);
-	const style = { objectFit: fx.fit, objectPosition: `${fx.posX}% 50%` } as const;
+	const style = frame(fx);
+	// The part of the video that loops; trimEnd 0 means "to the end".
+	const start = fx.trimStart || 0;
+	const endOf = (v: HTMLVideoElement) => (fx.trimEnd && fx.trimEnd < v.duration ? fx.trimEnd : v.duration);
 
 	useEffect(() => {
 		const vids = [a.current!, b.current!];
@@ -33,21 +43,22 @@ export function VideoWallpaper({ wp, fx, paused, still, onFail }: { wp: Wallpape
 		if (paused || still) {
 			for (const v of vids) v.pause();
 			// Reduced motion: a frame a little way in, where the scene has settled.
-			if (still && cur.readyState >= 1 && cur.currentTime < 0.5) cur.currentTime = Math.min(2, (cur.duration || 4) / 2);
+			if (still && cur.readyState >= 1 && cur.currentTime < start + 0.5) cur.currentTime = start + Math.min(2, ((endOf(cur) || 4) - start) / 2);
 			return;
 		}
+		if (cur.currentTime < start) cur.currentTime = start;
 		cur.play().catch(() => {});
 		const tick = () => {
-			if (!cur.duration || cur.duration - cur.currentTime > FADE) return;
+			if (!cur.duration || endOf(cur) - cur.currentTime > FADE) return;
 			const next = vids[1 - front];
 			if (!next.paused) return;
-			next.currentTime = 0;
+			next.currentTime = start;
 			next.play().catch(() => {});
 			setFront(1 - front);
 		};
 		cur.addEventListener("timeupdate", tick);
 		return () => cur.removeEventListener("timeupdate", tick);
-	}, [front, paused, still]);
+	}, [front, paused, still, start, fx.trimEnd]); // eslint-disable-line react-hooks/exhaustive-deps
 
 	// The copy that just faded out stops once it is fully hidden.
 	useEffect(() => {
@@ -68,13 +79,16 @@ export function VideoWallpaper({ wp, fx, paused, still, onFail }: { wp: Wallpape
 			preload={still ? "metadata" : "auto"}
 			disablePictureInPicture
 			disableRemotePlayback
+			onLoadedMetadata={(e) => {
+				if (start) e.currentTarget.currentTime = start;
+			}}
 			onLoadedData={i === 0 ? () => setReady(true) : undefined}
 			className="absolute inset-0 h-full w-full"
 			style={{ ...style, opacity: front === i ? 1 : 0, transition: `opacity ${FADE}s linear` }}
 		/>
 	);
 	return (
-		<div className="absolute inset-0 bg-void" style={{ filter: `blur(${fx.blur}px) brightness(${fx.brightness})`, transform: fx.blur ? "scale(1.04)" : undefined, opacity: ready ? 1 : 0, transition: "opacity 1.2s ease" }}>
+		<div className="absolute inset-0 overflow-hidden bg-void" style={{ filter: `blur(${fx.blur}px) brightness(${fx.brightness})`, opacity: ready ? 1 : 0, transition: "opacity 1.2s ease" }}>
 			{video(0)}
 			{video(1)}
 		</div>
@@ -90,7 +104,7 @@ export function ImageWallpaper({ wp, fx }: { wp: Wallpaper; fx: WallpaperSetting
 			decoding="async"
 			onLoad={() => setReady(true)}
 			className="absolute inset-0 h-full w-full"
-			style={{ objectFit: fx.fit, objectPosition: `${fx.posX}% 50%`, filter: `blur(${fx.blur}px) brightness(${fx.brightness})`, transform: fx.blur ? "scale(1.04)" : undefined, opacity: ready ? 1 : 0, transition: "opacity 1.2s ease" }}
+			style={{ ...frame(fx), filter: `blur(${fx.blur}px) brightness(${fx.brightness})`, opacity: ready ? 1 : 0, transition: "opacity 1.2s ease" }}
 		/>
 	);
 }

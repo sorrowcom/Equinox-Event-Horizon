@@ -72,7 +72,7 @@ export function ShortcutEditor({ value, onClose, folder }: { value: Shortcut | "
 					>
 						<h2 className="text-[15px] font-medium">{value === "new" ? "Add shortcut" : "Edit shortcut"}</h2>
 						<div className="mt-4 flex items-center gap-3">
-							<label className="relative grid size-14 shrink-0 cursor-pointer place-items-center rounded-[12px] bg-umbra-2 hairline hover:bg-penumbra" title="Upload icon">
+							<label className="relative grid size-14 shrink-0 cursor-pointer place-items-center rounded-[calc(12px*var(--corner,1))] bg-umbra-2 hairline hover:bg-penumbra" title="Upload icon">
 								{icon || autoIcon ? <SiteIcon icon={icon || autoIcon} size={24} /> : <ImagePlus size={18} className="text-mute" />}
 								<input type="file" accept="image/png,image/svg+xml,image/jpeg,image/webp,image/x-icon" className="sr-only" onChange={(e) => upload(e.target.files?.[0])} aria-label="Upload icon" />
 							</label>

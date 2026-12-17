@@ -30,7 +30,9 @@ export type Tab = {
 export type Workspace = { id: string; name: string; icon: string; color: string; isolated: boolean; lastActiveId?: string };
 export type Snapshot = { id: string; name: string; createdAt: number; tabs: { url: string; title: string }[] };
 export type SceneId = "eventhorizon" | "singularity" | "void" | "accretion" | "celestial" | "horizon" | "orbit" | "minimal" | "custom" | "image";
-export type WallpaperSettings = { id: string; blur: number; brightness: number; posX: number; fit: "cover" | "contain"; speed: number; still: boolean };
+/** posX/posY and zoom frame the wallpaper (a crop that never changes the file); trimStart/trimEnd (seconds, 0 = whole video) set the part of a video that loops. */
+export type WallpaperSettings = { id: string; blur: number; brightness: number; posX: number; posY: number; zoom: number; fit: "cover" | "contain"; speed: number; still: boolean; trimStart: number; trimEnd: number };
+export type SoundProfile = "off" | "soft" | "glass" | "wood";
 export type SceneBase = Exclude<SceneId, "custom" | "image">;
 export type TabGroup = { id: string; name: string; color: string; collapsed: boolean };
 export type ClosedTab = { url: string; title: string; favicon?: string; closedAt: number };
@@ -60,6 +62,15 @@ export type Settings = {
 	toolbarStyle: "solid" | "glass";
 	/** Panels, menus and bars: clear liquid glass, or solid. */
 	surface: "liquid" | "solid";
+	/** Corner roundness, as a multiple of the default radii (0 = square, 2 = very round). */
+	corner: number;
+	/** Liquid glass: how much the background is blurred (px) and how dark the glass is tinted (0 to 1). */
+	glass: { blur: number; tint: number };
+	/** Interface sounds on clicks and toggles, made by the browser (no audio files). */
+	sounds: SoundProfile;
+	soundVolume: number;
+	/** Favourite wallpapers ("wp:<id>") and themes ("theme:<id>") in the Workshop. */
+	favorites: string[];
 	/** Lite mode for weak devices: no blur, no video, no WebGL, minimal motion. "auto" turns it on when the device looks weak. */
 	lite: "auto" | "on" | "off";
 	hoverEffects: "full" | "subtle" | "off";
@@ -146,11 +157,16 @@ export const DEFAULT_SETTINGS: Settings = {
 	blackhole: { ...ENVIRONMENTS.eventhorizon.s },
 	sceneCustom: { base: "horizon", colorA: "#c9ccd4", colorB: "#ffffff", particles: 0.6, speed: 1, glow: 1, stars: 0.7 },
 	backgroundImage: "",
-	wallpaper: { id: "shirasaya", blur: 0, brightness: 1, posX: 60, fit: "cover", speed: 1, still: false },
+	wallpaper: { id: "shirasaya", blur: 0, brightness: 1, posX: 60, posY: 50, zoom: 1, fit: "cover", speed: 1, still: false, trimStart: 0, trimEnd: 0 },
 	font: "geist",
 	tabStyle: "pill",
 	toolbarStyle: "solid",
 	surface: "liquid",
+	corner: 1,
+	glass: { blur: 26, tint: 0.42 },
+	sounds: "off",
+	soundVolume: 0.5,
+	favorites: [],
 	lite: "auto",
 	hoverEffects: "full",
 	transitionSpeed: 1,
@@ -204,7 +220,7 @@ const defaultWorkspace = (): Workspace => ({ id: MAIN_WS, name: "Personal", icon
 const defaultShortcuts = (): Shortcut[] =>
 	DEFAULT_QUICK.map((id) => SITES.find((s) => s.id === id)!).map((s) => ({ id: s.id, title: s.name, url: s.url, icon: s.icon, pinned: true, favorite: false }));
 
-export type Panel = null | "settings" | "history" | "bookmarks" | "directory" | "help" | "downloads" | "tabsearch" | "themes" | "privacy" | "whatsnew" | "workspaces" | "server" | "studio" | "ai";
+export type Panel = null | "settings" | "history" | "bookmarks" | "directory" | "help" | "downloads" | "tabsearch" | "themes" | "wallpapers" | "privacy" | "whatsnew" | "workspaces" | "server" | "studio" | "ai";
 
 type State = {
 	tabs: Tab[];
@@ -601,6 +617,7 @@ export const useStore = create<State & Actions>()(
 				settings.graphics = { ...DEFAULT_SETTINGS.graphics, ...(p.settings?.graphics || {}) };
 				settings.sceneCustom = { ...DEFAULT_SETTINGS.sceneCustom, ...(p.settings?.sceneCustom || {}) };
 				settings.wallpaper = { ...DEFAULT_SETTINGS.wallpaper, ...(p.settings?.wallpaper || {}) };
+				settings.glass = { ...DEFAULT_SETTINGS.glass, ...(p.settings?.glass || {}) };
 				// 2.x scenes that 3.0 replaced: Eclipse became Event Horizon; a custom scene on a removed base falls back to Horizon.
 				if ((settings.scene as string) === "eclipse") settings.scene = "eventhorizon";
 				if (!["horizon", "orbit", "celestial"].includes(settings.sceneCustom.base)) settings.sceneCustom.base = "horizon";

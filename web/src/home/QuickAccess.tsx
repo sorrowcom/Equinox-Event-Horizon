@@ -58,7 +58,7 @@ function Tile({ s, style, onDragStart, onDragEnter, onDragEnd, dragging, menu }:
 					transition={spring.bouncy}
 					className={`spot relative grid place-items-center transition-[background-color,box-shadow] duration-300 ${
 						style === "tiles"
-							? "size-[54px] rounded-[14px] bg-umbra-2/85 shadow-[inset_0_0_0_1px_var(--color-line),0_10px_30px_-18px_rgba(0,0,0,0.9)] backdrop-blur-sm group-hover:bg-penumbra group-hover:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--color-mute)_80%,transparent),0_16px_40px_-18px_rgba(0,0,0,0.95)]"
+							? "size-[54px] rounded-[calc(14px*var(--corner,1))] bg-umbra-2/85 shadow-[inset_0_0_0_1px_var(--color-line),0_10px_30px_-18px_rgba(0,0,0,0.9)] backdrop-blur-sm group-hover:bg-penumbra group-hover:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--color-mute)_80%,transparent),0_16px_40px_-18px_rgba(0,0,0,0.95)]"
 							: "size-10"
 					}`}
 				>
@@ -92,7 +92,7 @@ function FolderTile({ name, items, style }: { name: string; items: Shortcut[]; s
 				className={`group flex flex-col items-center gap-2 ${style === "tiles" ? "w-[90px] py-2" : "w-[68px] py-1.5"}`}
 				aria-label={`${name} folder, ${items.length} shortcuts`}
 			>
-				<span className="spot grid size-[54px] grid-cols-2 place-items-center gap-0.5 rounded-[14px] bg-umbra-2/85 p-2 shadow-[inset_0_0_0_1px_var(--color-line)] transition-colors group-hover:bg-penumbra">
+				<span className="spot grid size-[54px] grid-cols-2 place-items-center gap-0.5 rounded-[calc(14px*var(--corner,1))] bg-umbra-2/85 p-2 shadow-[inset_0_0_0_1px_var(--color-line)] transition-colors group-hover:bg-penumbra">
 					{items.slice(0, 4).map((s) => (
 						<SiteIcon key={s.id} icon={s.icon} size={13} />
 					))}
@@ -177,7 +177,7 @@ export function QuickAccess() {
 						className={`group flex flex-col items-center gap-2 ${style === "tiles" ? "w-[90px] py-2" : "w-[68px] py-1.5"}`}
 						aria-label="Add shortcut"
 					>
-						<span className="grid size-[54px] place-items-center rounded-[14px] border border-dashed border-line text-mute transition-colors duration-200 group-hover:border-silver group-hover:text-corona">
+						<span className="grid size-[54px] place-items-center rounded-[calc(14px*var(--corner,1))] border border-dashed border-line text-mute transition-colors duration-200 group-hover:border-silver group-hover:text-corona">
 							{/* The plus turns a quarter on hover: "add" reads as an action, not a tile. */}
 							<motion.span variants={{ hover: { rotate: 90, scale: 1.1 } }} transition={spring.bouncy} className="grid place-items-center">
 								<Plus size={20} strokeWidth={1.5} />

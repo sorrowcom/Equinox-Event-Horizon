@@ -286,7 +286,7 @@ export function Segmented<T extends string>({ value, onChange, options, label }:
 					onClick={() => onChange(o.value)}
 					className={`relative px-2.5 py-1 text-[12px] transition-colors ${value === o.value ? "text-corona" : "text-mute hover:text-silver"}`}
 				>
-					{value === o.value && <motion.span layoutId={`seg-${id}`} transition={spring.snappy} className="absolute inset-0 rounded-[5px] bg-penumbra" />}
+					{value === o.value && <motion.span layoutId={`seg-${id}`} transition={spring.snappy} className="absolute inset-0 rounded-[calc(5px*var(--corner,1))] bg-penumbra" />}
 					<span className="relative">{o.label}</span>
 				</button>
 			))}
@@ -340,7 +340,7 @@ export function Kbd({ combo }: { combo: string }) {
 	return (
 		<span className="inline-flex gap-1">
 			{parts.map((p, i) => (
-				<kbd key={i} className="rounded-[4px] border border-line bg-umbra-2 px-1.5 py-px font-mono text-[10.5px] text-silver">
+				<kbd key={i} className="rounded-[calc(4px*var(--corner,1))] border border-line bg-umbra-2 px-1.5 py-px font-mono text-[10.5px] text-silver">
 					{p}
 				</kbd>
 			))}

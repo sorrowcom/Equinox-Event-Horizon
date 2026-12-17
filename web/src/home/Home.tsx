@@ -266,7 +266,7 @@ function Status() {
 	return (
 		<button
 			onClick={() => useStore.getState().setUI({ panel: "help" })}
-			className="legible group flex items-center gap-2 rounded-[10px] px-2.5 py-1.5 text-[12.5px] text-silver transition-colors hover:bg-umbra-2/80 hover:text-corona"
+			className="legible group flex items-center gap-2 rounded-[calc(10px*var(--corner,1))] px-2.5 py-1.5 text-[12.5px] text-silver transition-colors hover:bg-umbra-2/80 hover:text-corona"
 			aria-label={`${label}. Open connection help`}
 		>
 			<span className="relative grid size-2 place-items-center">
@@ -395,16 +395,16 @@ export function Home({ visible, isPrivate, introDone }: { visible: boolean; isPr
 							onClick={() => setUI({ immersive: true })}
 							aria-label="Immersive view: hide everything but the wallpaper"
 							title="Immersive view. Click or press any key to come back."
-							className="grid size-[34px] place-items-center lg rounded-[10px] bg-umbra/70 text-silver shadow-[inset_0_0_0_1px_var(--color-line)] backdrop-blur-md transition-colors hover:text-corona"
+							className="grid size-[34px] place-items-center lg rounded-[calc(10px*var(--corner,1))] bg-umbra/70 text-silver shadow-[inset_0_0_0_1px_var(--color-line)] backdrop-blur-md transition-colors hover:text-corona"
 						>
 							<Scan size={14} />
 						</button>
 						<motion.button
-							onClick={() => setUI({ panel: "studio" })}
+							onClick={() => setUI({ panel: "wallpapers" })}
 							whileHover="hover"
 							whileTap={{ scale: 0.95 }}
 							transition={spring.snappy}
-							className="spot ring-sweep pointer-events-auto flex items-center gap-2 lg rounded-[10px] bg-umbra/70 px-3 py-2 text-[12.5px] font-medium text-silver shadow-[inset_0_0_0_1px_var(--color-line)] backdrop-blur-md transition-colors hover:text-corona"
+							className="spot ring-sweep pointer-events-auto flex items-center gap-2 lg rounded-[calc(10px*var(--corner,1))] bg-umbra/70 px-3 py-2 text-[12.5px] font-medium text-silver shadow-[inset_0_0_0_1px_var(--color-line)] backdrop-blur-md transition-colors hover:text-corona"
 						>
 							<motion.span variants={{ hover: { rotate: 180 } }} transition={spring.soft} className="grid place-items-center">
 								<SlidersHorizontal size={13} />
