@@ -34,8 +34,8 @@ token, and can download updates, keeping a file only if its SHA-256 matches the 
 
 | Platform | File | Tested |
 | --- | --- | --- |
-| Windows x64 | `…-portable-x64.exe` (no install) or `…-setup-x64.exe` | On Windows 11: launcher smoke test of the packaged app (start, stop, restart, crash recovery). For 4.0.0 the installer and portable file weren't run on their own |
-| macOS (Apple silicon) | Not in 4.0.0 | GitHub had no macOS runner available for this release; build it from `launcher/` with `npm run dist:mac` |
+| Windows x64 | `…-portable-x64.exe` (no install) or `…-setup-x64.exe` | On Windows 11: launcher smoke test of the packaged app (start, stop, restart, crash recovery). For 4.0.x the installer and portable file weren't run on their own |
+| macOS (Apple silicon) | Not in 4.0.1 | GitHub had no macOS runner available for this release; build it from `launcher/` with `npm run dist:mac` |
 | Linux x64 | `…-linux-x86_64.AppImage` | Built on GitHub's Ubuntu runner, smoke-tested there unpacked; the AppImage and a Linux desktop weren't tested |
 
 Use Shirasaya anywhere: the launcher can give your PC a public HTTPS address through a Cloudflare

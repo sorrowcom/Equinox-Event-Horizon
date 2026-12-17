@@ -1,5 +1,15 @@
 # Changelog
 
+## 4.0.1 (2026-12-17)
+
+### Fixed
+- Shirasaya Launcher 4.0.0 didn't keep using the `Equinox Launcher` data folder after updating
+  from Equinox, so it started with default settings and an empty wallpapers folder. It checked
+  whether the new `Shirasaya Launcher` folder existed, and Electron creates that folder by itself
+  at startup. It now checks for the settings file. If you updated to 4.0.0 and didn't change any
+  launcher settings, 4.0.1 goes back to your Equinox settings, wallpapers and backups.
+  If you did change settings in 4.0.0, those are kept, and your old folder stays where it was.
+
 ## 4.0.0 (2026-12-17): Shirasaya
 
 Equinox is now Shirasaya, after the plain white scabbard that holds a blade at rest. 3.1.0 was

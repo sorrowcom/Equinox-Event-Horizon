@@ -1,7 +1,7 @@
 {
   "name": "shirasaya-launcher",
   "productName": "Shirasaya Launcher",
-  "version": "4.0.0",
+  "version": "4.0.1",
   "description": "Runs the Shirasaya server on your computer, with health, logs and controls.",
   "main": "src/main.js",
   "license": "AGPL-3.0-only",

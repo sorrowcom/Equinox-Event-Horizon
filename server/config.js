@@ -46,7 +46,7 @@ export function loadConfig(raw = process.env) {
 	const production = env.NODE_ENV === "production";
 	const adminToken = env.SHIRASAYA_ADMIN_TOKEN || "";
 	return {
-		version: "4.0.0",
+		version: "4.0.1",
 		production,
 		host: env.HOST || "0.0.0.0",
 		port: int(env.PORT, 8080),
