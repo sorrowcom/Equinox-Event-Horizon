@@ -89,6 +89,8 @@ export type Settings = {
 	uiScale: number;
 	verticalTabs: boolean;
 	showBookmarksBar: boolean;
+	/** Bookmark folders, kept here so a folder you make stays even while it's empty. */
+	bookmarkFolders: string[];
 	tabWidth: "compact" | "regular" | "wide";
 	shortcutStyle: "tiles" | "minimal";
 	homeShowQuickAccess: boolean;
@@ -183,6 +185,7 @@ export const DEFAULT_SETTINGS: Settings = {
 	uiScale: 1,
 	verticalTabs: false,
 	showBookmarksBar: true,
+	bookmarkFolders: ["Bookmarks bar"],
 	tabWidth: "regular",
 	shortcutStyle: "tiles",
 	homeShowQuickAccess: true,

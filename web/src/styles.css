@@ -414,3 +414,8 @@ html[data-light][data-surface="liquid"] .lg {
 html[data-light][data-surface="liquid"] .lg.lg-dense {
 	background: rgb(250 250 252 / 0.9);
 }
+
+/* While a screenshot is being taken (lib/screenshot.ts). */
+html[data-capturing] [data-toaster] {
+	visibility: hidden;
+}

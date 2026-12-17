@@ -4,6 +4,8 @@ import { HOME, internalPage, resolveInput, searchUrl, type SearchEngineId } from
 import { applyZoom, getFrame, mainVideo, setMuted, stopLoading } from "./frames";
 import { hostOf } from "../lib/url";
 import { toast } from "../components/ui/toast";
+import { canScreenshot, captureElement } from "../lib/screenshot";
+import { downloadFile } from "../lib/io";
 
 const S = () => useStore.getState();
 
@@ -151,6 +153,24 @@ export async function pictureInPicture(id = S().activeId) {
 	}
 }
 
+export async function screenshot(id = S().activeId) {
+	const t = S().tabs.find((x) => x.id === id);
+	const el = getFrame(id)?.el;
+	if (!t || t.url === HOME || !el) return toast("Open a site first, then take a screenshot");
+	const unsupported = "This browser can't capture tabs, so screenshots aren't available here. Use your device's own screenshot instead.";
+	if (!canScreenshot()) return toast(unsupported, { kind: "error" });
+	try {
+		const { blob, cropped } = await captureElement(el);
+		const name = `${(hostOf(t.url) || "page").replace(/[^a-z0-9.-]+/gi, "-")}-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-")}.png`;
+		downloadFile(name, blob, "image/png");
+		toast(cropped ? `Saved ${name}` : `Saved ${name}. You shared a window or screen rather than this tab, so the whole capture was saved.`, { kind: "success", ttl: cropped ? undefined : 8000 });
+	} catch (e) {
+		const err = e as Error;
+		if (err.name === "NotSupportedError") return toast(unsupported, { kind: "error" });
+		toast(err.name === "NotAllowedError" ? "Screenshot cancelled. Allow sharing this tab when the browser asks to take one." : `Couldn't take the screenshot. ${err.message}`, { kind: err.name === "NotAllowedError" ? "info" : "error" });
+	}
+}
+
 export function toggleSplit() {
 	const s = S();
 	if (s.split) return s.setSplit(null);
@@ -201,6 +221,7 @@ export const ACTIONS: Record<string, { label: string; run: () => unknown }> = {
 	splitView: { label: "Split view", run: toggleSplit },
 	pip: { label: "Picture-in-picture", run: () => void pictureInPicture() },
 	reader: { label: "Reading mode", run: () => S().setUI({ reader: !S().reader }) },
+	screenshot: { label: "Take a screenshot of the page", run: () => void screenshot() },
 	nextWorkspace: { label: "Next workspace", run: () => cycleWorkspace(1) },
 	prevWorkspace: { label: "Previous workspace", run: () => cycleWorkspace(-1) },
 	compactMode: { label: "Toggle compact mode", run: () => S().setSettings({ compactMode: !S().settings.compactMode }) },

@@ -1,7 +1,7 @@
 // History, bookmarks, website directory, downloads and help.
 import { useMemo, useState } from "react";
 import { motion } from "motion/react";
-import { History, Bookmark, LayoutGrid, CircleHelp, Search, Trash2, Upload, FileDown, Plus, EyeOff, Pin, ShieldCheck, TriangleAlert, Ban, CircleDashed, X } from "lucide-react";
+import { History, Bookmark, LayoutGrid, CircleHelp, Search, Trash2, Upload, FileDown, Plus, EyeOff, Pin, ShieldCheck, TriangleAlert, Ban, CircleDashed, X, Folder, FolderPlus, ExternalLink } from "lucide-react";
 import { useStore, type Bookmark as BM } from "../state/store";
 import { Sheet, openMenu } from "../components/ui/primitives";
 import { SiteIcon } from "../components/ui/SiteIcon";
@@ -89,14 +89,56 @@ export function HistoryPanel({ open, onClose }: { open: boolean; onClose: () => 
 	);
 }
 
+const BAR = "Bookmarks bar";
+
 export function BookmarksPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
 	const bookmarks = useStore((s) => s.bookmarks);
+	const saved = useStore((s) => s.settings.bookmarkFolders);
+	const set = useStore((s) => s.setSettings);
 	const remove = useStore((s) => s.removeBookmark);
 	const update = useStore((s) => s.updateBookmark);
 	const setBookmarks = useStore((s) => s.setBookmarks);
 	const [q, setQ] = useState("");
-	const folders = [...new Set(bookmarks.map((b) => b.folder))];
-	const filtered = bookmarks.filter((b) => !q || (b.title + b.url).toLowerCase().includes(q.toLowerCase()));
+	const [folder, setFolder] = useState<string | null>(null);
+	const [newFolder, setNewFolder] = useState("");
+	const [renaming, setRenaming] = useState<string | null>(null);
+	const folders = [...new Set([BAR, ...saved, ...bookmarks.map((b) => b.folder)])];
+	const filtered = bookmarks.filter((b) => (!q || (b.title + b.url).toLowerCase().includes(q.toLowerCase())) && (folder === null || b.folder === folder));
+	const setFolders = (f: string[]) => set({ bookmarkFolders: [...new Set(f)] });
+	const restore = (items: BM[], folderList: string[]) => {
+		const now = useStore.getState().bookmarks;
+		const have = new Set(now.map((b) => b.id));
+		setBookmarks([...now, ...items.filter((b) => !have.has(b.id))]);
+		setFolders([...useStore.getState().settings.bookmarkFolders, ...folderList]);
+	};
+	const deleteOne = (b: BM) => {
+		remove(b.id);
+		toast(`Deleted ${b.title || hostOf(b.url)}`, { action: { label: "Undo", run: () => restore([b], []) } });
+	};
+	const addFolder = () => {
+		const name = newFolder.trim().slice(0, 40);
+		if (!name) return;
+		if (folders.includes(name)) return toast(`There's already a folder called ${name}. Pick another name.`, { kind: "error" });
+		setFolders([...saved, name]);
+		setNewFolder("");
+		setFolder(name);
+	};
+	const renameFolder = (from: string, to: string) => {
+		const name = to.trim().slice(0, 40);
+		setRenaming(null);
+		if (!name || name === from) return;
+		if (folders.includes(name)) return toast(`There's already a folder called ${name}. Pick another name.`, { kind: "error" });
+		setBookmarks(bookmarks.map((b) => (b.folder === from ? { ...b, folder: name } : b)));
+		setFolders(saved.map((f) => (f === from ? name : f)));
+		if (folder === from) setFolder(name);
+	};
+	const deleteFolder = (f: string) => {
+		const gone = bookmarks.filter((b) => b.folder === f);
+		setBookmarks(bookmarks.filter((b) => b.folder !== f));
+		setFolders(saved.filter((x) => x !== f));
+		setFolder(null);
+		toast(`Deleted ${f}${gone.length ? ` and its ${gone.length} bookmark${gone.length === 1 ? "" : "s"}` : ""}`, { action: { label: "Undo", run: () => restore(gone, [f]) } });
+	};
 	const importFile = async (f?: File) => {
 		if (!f) return;
 		const text = await f.text();
@@ -104,65 +146,139 @@ export function BookmarksPanel({ open, onClose }: { open: boolean; onClose: () =
 		try {
 			incoming = f.name.endsWith(".json") ? (JSON.parse(text) as BM[]).filter((b) => /^https?:/.test(b.url)) : parseBookmarksHtml(text);
 		} catch {
-			return toast("That file isn't a bookmarks export Shirasaya can read", { kind: "error" });
+			return toast("That file isn't a bookmarks export Shirasaya can read. Export bookmarks as HTML from your browser and try again.", { kind: "error" });
 		}
 		const existing = new Set(bookmarks.map((b) => b.url));
 		const added = incoming.filter((b) => !existing.has(b.url));
 		setBookmarks([...bookmarks, ...added]);
+		setFolders([...saved, ...added.map((b) => b.folder)]);
 		toast(`Imported ${added.length} bookmark${added.length === 1 ? "" : "s"}`, { kind: "success" });
 	};
+	const chip = (active: boolean) => `flex h-8 w-full items-center gap-2 rounded-[var(--radius-sm)] px-2.5 text-left text-[12.5px] transition-colors ${active ? "bg-penumbra text-corona" : "text-silver hover:bg-umbra-2"}`;
 	return (
 		<Sheet
 			open={open}
 			onClose={onClose}
 			title="Bookmarks"
 			icon={Bookmark}
+			width={860}
 			actions={
 				<>
 					<label className="flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--radius-sm)] px-2.5 text-[12px] text-silver hover:bg-umbra-2">
 						<Upload size={13} /> Import
 						<input type="file" accept=".html,.htm,.json" className="sr-only" onChange={(e) => importFile(e.target.files?.[0])} />
 					</label>
-					<button onClick={() => downloadFile("equinox-bookmarks.html", exportBookmarksHtml(bookmarks), "text/html")} className="flex h-8 items-center gap-1.5 rounded-[var(--radius-sm)] px-2.5 text-[12px] text-silver hover:bg-umbra-2">
+					<button onClick={() => downloadFile("shirasaya-bookmarks.html", exportBookmarksHtml(bookmarks), "text/html")} className="flex h-8 items-center gap-1.5 rounded-[var(--radius-sm)] px-2.5 text-[12px] text-silver hover:bg-umbra-2">
 						<FileDown size={13} /> Export
 					</button>
 				</>
 			}
 		>
-			<div className="sticky top-0 z-10 border-b border-line bg-umbra p-3">
-				<SearchField value={q} onChange={setQ} placeholder="Search bookmarks" />
-			</div>
-			{bookmarks.length === 0 ? (
-				<p className="p-10 text-center text-[13px] text-mute">Press the star in the toolbar, or Alt+D, to bookmark a page. You can also import bookmarks exported from Chrome, Edge, Firefox or Safari.</p>
-			) : (
-				folders.map((f) => {
-					const items = filtered.filter((b) => b.folder === f);
-					if (!items.length) return null;
-					return (
-						<section key={f} className="px-2 pb-2">
-							<h3 className="px-3 pb-1 pt-3 text-[11.5px] text-mute">{f}</h3>
-							{items.map((b) => (
-								<div key={b.id} className="group flex items-center gap-3 rounded-[var(--radius-sm)] px-3 py-1.5 hover:bg-umbra-2" onContextMenu={(e) => openMenu(e, [
-									{ label: "Open in new tab", icon: Plus, onSelect: () => openUrl(b.url, { newTab: true }) },
-									{ label: "Open in private tab", icon: EyeOff, onSelect: () => openUrl(b.url, { private: true }) },
-									{ label: "Rename", onSelect: () => { const t = prompt("Bookmark name", b.title); if (t) update(b.id, { title: t }); } },
-									{ label: "Move to folder…", onSelect: () => { const t = prompt("Folder", b.folder); if (t) update(b.id, { folder: t }); } },
-									{ label: "Delete", icon: Trash2, danger: true, onSelect: () => remove(b.id) },
-								])}>
+			<div className="grid min-h-full sm:grid-cols-[200px_1fr]">
+				<nav aria-label="Bookmark folders" className="flex flex-col gap-0.5 border-line p-3 sm:border-r">
+					<button className={chip(folder === null)} onClick={() => setFolder(null)} aria-pressed={folder === null}>
+						<Bookmark size={13} /> <span className="flex-1">All bookmarks</span> <span className="text-[11px] text-mute">{bookmarks.length}</span>
+					</button>
+					{folders.map((f) =>
+						renaming === f ? (
+							<input key={f} autoFocus defaultValue={f} aria-label={`New name for ${f}`} maxLength={40} onBlur={(e) => renameFolder(f, e.target.value)} onKeyDown={(e) => (e.key === "Enter" ? renameFolder(f, e.currentTarget.value) : e.key === "Escape" && setRenaming(null))} className="h-8 rounded-[var(--radius-sm)] bg-umbra-2 px-2.5 text-[12.5px] text-corona outline-none hairline" />
+						) : (
+							<button
+								key={f}
+								className={chip(folder === f)}
+								aria-pressed={folder === f}
+								onClick={() => setFolder(f)}
+								onContextMenu={(e) =>
+									f !== BAR &&
+									openMenu(e, [
+										{ label: "Rename folder", onSelect: () => setRenaming(f) },
+										{ label: "Delete folder", icon: Trash2, danger: true, onSelect: () => deleteFolder(f) },
+									])
+								}
+							>
+								<Folder size={13} /> <span className="min-w-0 flex-1 truncate">{f}</span> <span className="text-[11px] text-mute">{bookmarks.filter((b) => b.folder === f).length}</span>
+							</button>
+						),
+					)}
+					<form
+						className="mt-2 flex gap-1"
+						onSubmit={(e) => {
+							e.preventDefault();
+							addFolder();
+						}}
+					>
+						<input value={newFolder} onChange={(e) => setNewFolder(e.target.value)} maxLength={40} placeholder="New folder" aria-label="New folder name" className="h-8 min-w-0 flex-1 rounded-[var(--radius-sm)] bg-umbra-2 px-2.5 text-[12.5px] outline-none hairline focus:bg-penumbra" />
+						<button type="submit" disabled={!newFolder.trim()} aria-label="Create folder" className="grid size-8 place-items-center rounded-[var(--radius-sm)] text-silver hairline hover:bg-umbra-2 disabled:opacity-40">
+							<FolderPlus size={14} />
+						</button>
+					</form>
+				</nav>
+				<div className="min-w-0">
+					<div className="sticky top-0 z-10 flex items-center gap-2 border-b border-line bg-umbra p-3">
+						<div className="min-w-0 flex-1">
+							<SearchField value={q} onChange={setQ} placeholder={folder ? `Search ${folder}` : "Search bookmarks"} />
+						</div>
+						{folder && folder !== BAR && (
+							<>
+								<button onClick={() => setRenaming(folder)} className="h-8 shrink-0 rounded-[var(--radius-sm)] px-2.5 text-[12px] text-silver hairline hover:bg-umbra-2">
+									Rename
+								</button>
+								<button onClick={() => deleteFolder(folder)} className="flex h-8 shrink-0 items-center gap-1.5 rounded-[var(--radius-sm)] px-2.5 text-[12px] text-danger hairline hover:bg-umbra-2">
+									<Trash2 size={13} /> Delete folder
+								</button>
+							</>
+						)}
+					</div>
+					{bookmarks.length === 0 ? (
+						<p className="p-10 text-center text-[13px] text-mute">Press the star in the toolbar, or Alt+D, to bookmark a page. You can also import bookmarks exported from Chrome, Edge, Firefox or Safari.</p>
+					) : !filtered.length ? (
+						<p className="p-10 text-center text-[13px] text-mute">{q ? `No bookmarks match "${q}".` : `${folder} is empty. Move bookmarks here with the folder menu on each one.`}</p>
+					) : (
+						<ul className="p-2">
+							{filtered.map((b) => (
+								<li
+									key={b.id}
+									className="group flex items-center gap-3 rounded-[var(--radius-sm)] px-3 py-1.5 hover:bg-umbra-2"
+									onContextMenu={(e) =>
+										openMenu(e, [
+											{ label: "Open in new tab", icon: Plus, onSelect: () => openUrl(b.url, { newTab: true }) },
+											{ label: "Open in private tab", icon: EyeOff, onSelect: () => openUrl(b.url, { private: true }) },
+											{ label: "Delete", icon: Trash2, danger: true, onSelect: () => deleteOne(b) },
+										])
+									}
+								>
 									<SiteIcon icon={siteForUrl(b.url)?.icon} size={14} />
-									<button onClick={(e) => (openUrl(b.url, { newTab: e.ctrlKey || e.metaKey }), onClose())} className="min-w-0 flex-1 truncate text-left text-[13px] hover:underline">
-										{b.title || hostOf(b.url)}
+									<input
+										defaultValue={b.title || hostOf(b.url)}
+										aria-label={`Name of bookmark ${b.title || hostOf(b.url)}`}
+										title="Click to rename"
+										maxLength={120}
+										onBlur={(e) => e.target.value.trim() && e.target.value !== b.title && update(b.id, { title: e.target.value.trim() })}
+										onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+										className="w-0 min-w-0 flex-1 truncate rounded bg-transparent px-1 text-[13px] text-corona outline-none focus:bg-penumbra"
+									/>
+									<button onClick={(e) => (openUrl(b.url, { newTab: e.ctrlKey || e.metaKey }), onClose())} className="hidden max-w-[34%] truncate font-mono text-[11px] text-mute hover:text-silver hover:underline sm:block">
+										{displayUrl(b.url)}
 									</button>
-									<span className="hidden max-w-[40%] truncate font-mono text-[11px] text-mute sm:block">{displayUrl(b.url)}</span>
-									<button aria-label={`Delete ${b.title}`} onClick={() => remove(b.id)} className="text-mute opacity-0 hover:text-danger group-hover:opacity-100 focus:opacity-100">
+									<select value={b.folder} onChange={(e) => update(b.id, { folder: e.target.value })} aria-label={`Folder for ${b.title || hostOf(b.url)}`} className="h-7 max-w-[120px] shrink-0 rounded-[var(--radius-sm)] bg-umbra-2 px-1.5 text-[11.5px] text-silver outline-none hairline">
+										{folders.map((f) => (
+											<option key={f} value={f}>
+												{f}
+											</option>
+										))}
+									</select>
+									<button aria-label={`Open ${b.title || hostOf(b.url)}`} onClick={(e) => (openUrl(b.url, { newTab: e.ctrlKey || e.metaKey }), onClose())} className="grid size-7 place-items-center rounded-[var(--radius-sm)] text-mute hover:text-corona">
+										<ExternalLink size={13} />
+									</button>
+									<button aria-label={`Delete ${b.title}`} onClick={() => deleteOne(b)} className="grid size-7 place-items-center rounded-[var(--radius-sm)] text-mute hover:text-danger">
 										<Trash2 size={13} />
 									</button>
-								</div>
+								</li>
 							))}
-						</section>
-					);
-				})
-			)}
+						</ul>
+					)}
+				</div>
+			</div>
 		</Sheet>
 	);
 }

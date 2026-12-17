@@ -21,7 +21,7 @@ const ICON = { info: Info, success: CheckCircle2, error: TriangleAlert };
 export function Toaster() {
 	const list = useToasts((s) => s.list);
 	return (
-		<div className="pointer-events-none fixed bottom-4 left-1/2 z-[100] flex w-[min(92vw,420px)] -translate-x-1/2 flex-col items-stretch gap-2" role="status" aria-live="polite">
+		<div data-toaster className="pointer-events-none fixed bottom-4 left-1/2 z-[100] flex w-[min(92vw,420px)] -translate-x-1/2 flex-col items-stretch gap-2" role="status" aria-live="polite">
 			<AnimatePresence initial={false}>
 				{list.map((t) => {
 					const I = ICON[t.kind];

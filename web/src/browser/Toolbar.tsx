@@ -48,7 +48,7 @@ import { HOME, displayUrl, hostOf } from "../lib/url";
 import { IconButton, openMenu, Tooltip } from "../components/ui/primitives";
 import { SiteIcon } from "../components/ui/SiteIcon";
 import { Omnibox, type OmniboxHandle } from "./Omnibox";
-import { bookmarkActive, copyUrl, goBack, goForward, goHome, openExternally, reload, stop, toggleFullscreen, openUrl, toggleSplit, pictureInPicture, pageZoom } from "./actions";
+import { bookmarkActive, copyUrl, goBack, goForward, goHome, openExternally, reload, stop, toggleFullscreen, openUrl, toggleSplit, pictureInPicture, pageZoom, screenshot } from "./actions";
 import { findInFrame } from "./frames";
 import { compatOf, siteForUrl } from "../lib/sites";
 import { TabStrip } from "./Tabs";
@@ -96,6 +96,7 @@ export function mainMenu(e: { currentTarget: EventTarget | null; clientX?: numbe
 		{ label: "Reading mode", icon: BookOpen, hint: "Alt+Shift+R", disabled: !site, onSelect: () => s.setUI({ reader: true }) },
 		{ label: s.split ? "Close split view" : "Split view", icon: Columns2, hint: "Alt+Shift+S", onSelect: toggleSplit },
 		{ label: "Picture-in-picture", icon: PictureInPicture2, disabled: !site, onSelect: () => void pictureInPicture() },
+		{ label: "Take a screenshot", icon: Camera, disabled: !site, onSelect: () => void screenshot() },
 		{ label: "Copy link", icon: Copy, disabled: !site, onSelect: () => copyUrl() },
 		{ label: "Open site directly", icon: ExternalLink, disabled: !site, onSelect: () => openExternally() },
 		{ label: "Save tabs as a snapshot", icon: Camera, onSelect: () => s.saveSnapshot(new Date().toLocaleString()) },

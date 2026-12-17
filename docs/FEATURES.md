@@ -37,6 +37,8 @@ there and was used during earlier releases, with no automated check.
 | Per-site page zoom and interface zoom | Code (`siteZoom`) |
 | Address bar suggestions, search engines (Bing default), bot-check alternatives | Seen (suggestions); Code |
 | Bookmarks: toolbar star, bookmarks bar, search, import and export | Test: `bookmarks: add from toolbar and show in bar`; Seen |
+| Bookmark folders: create (kept while empty), move, rename, delete with undo; rename a bookmark in place | Test: `bookmarks: folders, move, rename and delete with undo` |
+| Page screenshot: the browser asks to share the tab, one frame is cropped to the page and saved as PNG. Desktop Chrome and Edge only; elsewhere it says so | Test: `screenshot: captures the page area…` |
 | History: search, clear, retention | Seen; Code |
 | Open site directly, copy link | Code (main menu) |
 
