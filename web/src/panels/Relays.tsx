@@ -43,7 +43,7 @@ export function RelaysSection() {
 	const [draft, setDraft] = useState("");
 	const add = () => {
 		const url = normalizeRelay(draft);
-		if (!url) return void toast("Enter a relay address that starts with wss://, like wss://equinox.example.org/wisp/.", { kind: "error" });
+		if (!url) return void toast("Enter a relay address that starts with wss://, like wss://shirasaya.example.org/wisp/.", { kind: "error" });
 		if (relays.some((r) => r.url === url)) return void toast("That relay is already in the list.");
 		set({ relays: [...mine, url].slice(0, 8) });
 		setDraft("");
@@ -52,7 +52,7 @@ export function RelaysSection() {
 		<section aria-label="Relays">
 			<div className="flex items-baseline gap-3">
 				<h3 className="text-[13px] font-medium text-corona">Relays</h3>
-				<p className="mr-auto text-[11.5px] text-mute">Pages travel through one relay. If it stops answering, Equinox moves open tabs to the fastest healthy one.</p>
+				<p className="mr-auto text-[11.5px] text-mute">Pages travel through one relay. If it stops answering, Shirasaya moves open tabs to the fastest healthy one.</p>
 				<button onClick={() => checkRelays(true)} disabled={checking} className="flex h-7 shrink-0 items-center gap-1.5 rounded-[var(--radius-sm)] px-2 text-[12px] text-silver hover:bg-umbra-2 disabled:opacity-50">
 					<RefreshCw size={12} className={checking ? "animate-spin" : ""} /> Check now
 				</button>
@@ -83,7 +83,7 @@ export function RelaysSection() {
 				</button>
 			</form>
 			<p className="mt-1.5 text-[11.5px] leading-relaxed text-mute">
-				Only add Equinox servers you run or are allowed to use. That server must list {location.origin} in its EQUINOX_ALLOWED_ORIGINS, or it will refuse the connection. A relay sees the sites you visit through it.
+				Only add Shirasaya servers you run or are allowed to use. That server must list {location.origin} in its SHIRASAYA_ALLOWED_ORIGINS, or it will refuse the connection. A relay sees the sites you visit through it.
 			</p>
 			{switches.length > 0 && (
 				<details className="mt-3 text-[12px] text-silver">

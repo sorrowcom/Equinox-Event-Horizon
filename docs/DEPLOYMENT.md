@@ -1,20 +1,20 @@
-# Deploying Equinox
+# Deploying Shirasaya
 
-Equinox is one Node process. It serves the web app and the `/wisp/` WebSocket relay that Scramjet
+Shirasaya is one Node process. It serves the web app and the `/wisp/` WebSocket relay that Scramjet
 tunnels through. Anything that runs a long-lived Node 24+ process and passes WebSockets
 can host it.
 
-> **Status:** Equinox has not been deployed publicly by the project. No domain or hosted instance
+> **Status:** Shirasaya has not been deployed publicly by the project. No domain or hosted instance
 > exists. The Docker image is built and smoke-tested in CI (`.github/workflows/ci.yml`). The
 > compose and Caddy setup below has not been run end to end by the maintainers.
 
 ## Use it from any network (Cloudflare Tunnel)
 
-Equinox Launcher, Use Equinox anywhere, turns on a Cloudflare Tunnel: an outbound connection from
+Shirasaya Launcher, Use Shirasaya anywhere, turns on a Cloudflare Tunnel: an outbound connection from
 your PC to Cloudflare that gives it a public HTTPS address. No router, port forwarding or
 firewall changes are needed, and devices on any network can reach it.
 
-1. Turn on Use Equinox anywhere. The first time, the launcher downloads `cloudflared` (about
+1. Turn on Use Shirasaya anywhere. The first time, the launcher downloads `cloudflared` (about
    56 MB) from Cloudflare's GitHub releases and checks its SHA-256 against the release notes.
 2. A `https://<random-words>.trycloudflare.com` address appears. It changes each time the tunnel
    starts. Quick tunnels are Cloudflare's free testing service with no uptime guarantee.
@@ -23,14 +23,14 @@ firewall changes are needed, and devices on any network can reach it.
    in the link's `#fragment`, so it never appears in requests or logs. Unpair all devices
    replaces the key.
 4. **Anyone with the link** (opt-in): no pairing. Anyone who has or guesses the address can use
-   Equinox, and all of their browsing goes through your PC and your internet connection; you are
+   Shirasaya, and all of their browsing goes through your PC and your internet connection; you are
    responsible for it. Per-visitor rate and connection limits still apply.
 
 ### Your own domain
 
 1. Buy a domain (for example at Cloudflare Registrar or Porkbun) and add it to Cloudflare.
 2. In the Cloudflare dashboard, Zero Trust, Networks, Tunnels, create a tunnel. Add a public
-   hostname (for example `equinox.example.org`) pointing to `http://localhost:PORT`, using the
+   hostname (for example `shirasaya.example.org`) pointing to `http://localhost:PORT`, using the
    launcher's port.
 3. In the launcher, Address, My own domain: paste the domain and the tunnel token. The token is
    kept in the launcher's data folder, not in settings or backups.
@@ -39,8 +39,8 @@ This mode was not tested for 3.1.0 (it needs a Cloudflare account and domain).
 
 ## Use it on your own devices, served from your PC
 
-Equinox Launcher can serve Equinox from your PC to your phone, tablet or other computers, so all
-of their browsing through Equinox goes through your PC.
+Shirasaya Launcher can serve Shirasaya from your PC to your phone, tablet or other computers, so all
+of their browsing through Shirasaya goes through your PC.
 
 1. Browsers only run the proxy over HTTPS (or on localhost). The simplest way to give your PC an
    HTTPS address that only your own devices can reach is [Tailscale](https://tailscale.com): install it
@@ -51,7 +51,7 @@ of their browsing through Equinox goes through your PC.
    server.
 4. On each device, open the HTTPS address.
 
-There is no password: anyone who can reach the address can use Equinox through your PC. A
+There is no password: anyone who can reach the address can use Shirasaya through your PC. A
 Tailscale address is only reachable by devices signed in to your Tailscale account; a local
 network address is reachable by everyone on that network.
 
@@ -73,7 +73,7 @@ first, and ask their support if it's unclear.** Here is what we found in Decembe
 | [Render](https://render.com/acceptable-use), [Fly.io](https://fly.io/legal/acceptable-use-policy) | Proxy rules could not be confirmed from their published pages | Ask support first |
 | VPS (e.g. [Hetzner](https://www.hetzner.com/legal/terms-and-conditions), [DigitalOcean](https://www.digitalocean.com/legal/acceptable-use-policy)) | General abuse clauses. Hetzner forbids endangering third-party networks | Usually the best fit. Confirm with support |
 
-Equinox's built-in limits help keep a deployment from becoming an open relay. Only ports 80 and
+Shirasaya's built-in limits help keep a deployment from becoming an open relay. Only ports 80 and
 443 are reachable. Private, loopback, link-local and metadata addresses are blocked after DNS
 resolution. Connections, streams and request rates are capped per IP. Even so, you are the
 operator, and abuse handling is your job.
@@ -83,13 +83,13 @@ operator, and abuse handling is your job.
 You need a Linux server with Docker, and a domain whose A/AAAA record points at it.
 
 ```sh
-git clone https://github.com/<you>/Equinox.git && cd Equinox
-cp .env.example .env          # set EQUINOX_DOMAIN; optionally EQUINOX_ADMIN_TOKEN
+git clone https://github.com/<you>/Shirasaya.git && cd Shirasaya
+cp .env.example .env          # set SHIRASAYA_DOMAIN; optionally SHIRASAYA_ADMIN_TOKEN
 docker compose up -d --build
 ```
 
-Caddy obtains a Let's Encrypt certificate for `EQUINOX_DOMAIN`, redirects HTTP to HTTPS and
-forwards WebSockets. The Equinox container runs as an unprivileged user with a read-only
+Caddy obtains a Let's Encrypt certificate for `SHIRASAYA_DOMAIN`, redirects HTTP to HTTPS and
+forwards WebSockets. The Shirasaya container runs as an unprivileged user with a read-only
 filesystem and no Linux capabilities.
 
 Check it:
@@ -109,7 +109,7 @@ git pull && docker compose up -d --build
 
 ```sh
 npm ci && npm run build && npm prune --omit=dev
-NODE_ENV=production EQUINOX_TRUST_PROXY=true EQUINOX_PUBLIC_URL=https://your-domain node server/index.js
+NODE_ENV=production SHIRASAYA_TRUST_PROXY=true SHIRASAYA_PUBLIC_URL=https://your-domain node server/index.js
 ```
 
 Run it under systemd, pm2 or similar. In front of it, nginx must pass WebSocket upgrades on
@@ -142,46 +142,46 @@ most:
 
 | Variable | Default | Notes |
 | --- | --- | --- |
-| `EQUINOX_TRUST_PROXY` | `false` | Turn on only when **exactly one** proxy is in front. Equinox uses the last `X-Forwarded-For` entry. |
-| `EQUINOX_PUBLIC_URL` | empty | WebSocket upgrades must come from this origin or the request's own host. |
-| `EQUINOX_ALLOWED_ORIGINS` | empty | Other Equinox sites (exact origins, comma-separated) whose visitors may use this relay as a backup. `*` is ignored. |
-| `EQUINOX_RELAYS` | empty | Backup relays (`wss://.../wisp/`, up to 8) offered to visitors. Each must list this site in its own `EQUINOX_ALLOWED_ORIGINS`. |
-| `EQUINOX_ADMIN_TOKEN` | empty | Enables `/api/admin/stats` (Bearer auth). Needs at least 24 characters. |
-| `EQUINOX_MAX_SOCKETS_PER_IP` | `12` | Simultaneous relay connections per client IP. |
-| `EQUINOX_HTTP_RATE_PER_MIN` | `2400` | Per IP. Raise it if many users share one NAT. |
-| `EQUINOX_ALLOWED_PORTS` | `80,443` | Destination ports the relay may connect to. |
-| `EQUINOX_BLOCKED_HOSTS` | empty | Extra destination hostnames to refuse. |
-| `EQUINOX_WALLPAPERS` | `./wallpapers` | Folder of wallpaper videos and images offered on the home page. |
-| `EQUINOX_REMOTE_KEY` | empty | Pairing key (32+ characters) for visitors arriving through a Cloudflare Tunnel. Set by the launcher. |
-| `EQUINOX_REMOTE_OPEN` | `false` | Lets tunnel visitors in without pairing. Per-visitor limits use `CF-Connecting-IP`. |
+| `SHIRASAYA_TRUST_PROXY` | `false` | Turn on only when **exactly one** proxy is in front. Shirasaya uses the last `X-Forwarded-For` entry. |
+| `SHIRASAYA_PUBLIC_URL` | empty | WebSocket upgrades must come from this origin or the request's own host. |
+| `SHIRASAYA_ALLOWED_ORIGINS` | empty | Other Shirasaya sites (exact origins, comma-separated) whose visitors may use this relay as a backup. `*` is ignored. |
+| `SHIRASAYA_RELAYS` | empty | Backup relays (`wss://.../wisp/`, up to 8) offered to visitors. Each must list this site in its own `SHIRASAYA_ALLOWED_ORIGINS`. |
+| `SHIRASAYA_ADMIN_TOKEN` | empty | Enables `/api/admin/stats` (Bearer auth). Needs at least 24 characters. |
+| `SHIRASAYA_MAX_SOCKETS_PER_IP` | `12` | Simultaneous relay connections per client IP. |
+| `SHIRASAYA_HTTP_RATE_PER_MIN` | `2400` | Per IP. Raise it if many users share one NAT. |
+| `SHIRASAYA_ALLOWED_PORTS` | `80,443` | Destination ports the relay may connect to. |
+| `SHIRASAYA_BLOCKED_HOSTS` | empty | Extra destination hostnames to refuse. |
+| `SHIRASAYA_WALLPAPERS` | `./wallpapers` | Folder of wallpaper videos and images offered on the home page. |
+| `SHIRASAYA_REMOTE_KEY` | empty | Pairing key (32+ characters) for visitors arriving through a Cloudflare Tunnel. Set by the launcher. |
+| `SHIRASAYA_REMOTE_OPEN` | `false` | Lets tunnel visitors in without pairing. Per-visitor limits use `CF-Connecting-IP`. |
 
 ## Wallpapers
 
 The home page plays any MP4, WebM or image file in the wallpapers folder (`./wallpapers` next to
-the server, or `EQUINOX_WALLPAPERS`; Equinox Launcher uses a `wallpapers` folder in its data
+the server, or `SHIRASAYA_WALLPAPERS`; Shirasaya Launcher uses a `wallpapers` folder in its data
 folder and has a button that opens it). Name the files `gargantua.mp4` and
 `blue-singularity.mp4` to get those names in Wallpaper Studio; other files are named after
 their file name. `gargantua` is the default.
 
-No videos ship with Equinox. Only add files you have the right to use, and remember everyone
+No videos ship with Shirasaya. Only add files you have the right to use, and remember everyone
 who can reach your server can download them. H.264 1080p at a few Mbit/s loops smoothly in
-every browser Equinox supports; much larger files cost your users bandwidth on every visit.
+every browser Shirasaya supports; much larger files cost your users bandwidth on every visit.
 
-## Equinox AI
+## Shirasaya AI
 
 The AI sidebar (Alt+I) is off until the server has a provider. Keys stay on the server; the
 browser only ever sees model names.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `EQUINOX_AI_ANTHROPIC_KEY` | empty | Anthropic API key. Turns on Claude models. |
-| `EQUINOX_AI_ANTHROPIC_MODELS` | `claude-opus-5-5,claude-sonnet-5-5,claude-haiku-5-5` | Models offered, in order. |
-| `EQUINOX_AI_OPENAI_URL` | empty | An OpenAI-compatible server, for example Ollama at `http://127.0.0.1:11434/v1`. |
-| `EQUINOX_AI_OPENAI_MODELS` | empty | Its model names, for example `llama3.2`. |
-| `EQUINOX_AI_OPENAI_KEY` | empty | Its key, if it needs one. |
-| `EQUINOX_AI_RATE_PER_MIN` | `12` | Messages per minute per visitor. |
-| `EQUINOX_AI_MAX_TOKENS` | `8000` | Longest reply. |
-| `EQUINOX_AI_EFFORT` | `low` | Claude effort level (`low`, `medium`, `high`). |
+| `SHIRASAYA_AI_ANTHROPIC_KEY` | empty | Anthropic API key. Turns on Claude models. |
+| `SHIRASAYA_AI_ANTHROPIC_MODELS` | `claude-opus-5-5,claude-sonnet-5-5,claude-haiku-5-5` | Models offered, in order. |
+| `SHIRASAYA_AI_OPENAI_URL` | empty | An OpenAI-compatible server, for example Ollama at `http://127.0.0.1:11434/v1`. |
+| `SHIRASAYA_AI_OPENAI_MODELS` | empty | Its model names, for example `llama3.2`. |
+| `SHIRASAYA_AI_OPENAI_KEY` | empty | Its key, if it needs one. |
+| `SHIRASAYA_AI_RATE_PER_MIN` | `12` | Messages per minute per visitor. |
+| `SHIRASAYA_AI_MAX_TOKENS` | `8000` | Longest reply. |
+| `SHIRASAYA_AI_EFFORT` | `low` | Claude effort level (`low`, `medium`, `high`). |
 
 Every message a visitor sends is billed to the key you configure, so on a shared server keep
 it on a private address and the rate limit low. Claude Opus 5.5 and Sonnet 5.5 requests turn on the
@@ -197,6 +197,6 @@ API's server-side refusal fallback, so a request one model declines can be answe
 
 ## What a deployment does not give your users
 
-Equinox doesn't make anyone anonymous. Sites see your server's IP address. Your hosting provider
+Shirasaya doesn't make anyone anonymous. Sites see your server's IP address. Your hosting provider
 can see connection metadata. Network administrators can see that users connect to your domain.
 Say so on any page where you advertise your instance.

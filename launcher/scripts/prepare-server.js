@@ -1,4 +1,4 @@
-// Assembles launcher/resources/server: the Equinox server, the built web app and production
+// Assembles launcher/resources/server: the Shirasaya server, the built web app and production
 // dependencies only. The launcher runs it with Electron's bundled Node, so users need no Node.
 const { execSync } = require("node:child_process");
 const { cpSync, rmSync, mkdirSync, existsSync } = require("node:fs");

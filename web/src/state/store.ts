@@ -69,7 +69,7 @@ export type Settings = {
 	startupUrl: string;
 	autoBackup: boolean;
 	searchEngine: SearchEngineId;
-	/** Backup relays the user added (wss:// URLs). Each relay must also list this site in EQUINOX_ALLOWED_ORIGINS. */
+	/** Backup relays the user added (wss:// URLs). Each relay must also list this site in SHIRASAYA_ALLOWED_ORIGINS. */
 	relays: string[];
 	searchSuggestions: boolean;
 	startup: "home" | "restore" | "url";
@@ -146,7 +146,7 @@ export const DEFAULT_SETTINGS: Settings = {
 	blackhole: { ...ENVIRONMENTS.eventhorizon.s },
 	sceneCustom: { base: "horizon", colorA: "#c9ccd4", colorB: "#ffffff", particles: 0.6, speed: 1, glow: 1, stars: 0.7 },
 	backgroundImage: "",
-	wallpaper: { id: "shirasaya", blur: 0, brightness: 1, posX: 70, fit: "cover", speed: 1, still: false },
+	wallpaper: { id: "shirasaya", blur: 0, brightness: 1, posX: 60, fit: "cover", speed: 1, still: false },
 	font: "geist",
 	tabStyle: "pill",
 	toolbarStyle: "solid",

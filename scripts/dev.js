@@ -1,4 +1,4 @@
-// Runs the Equinox backend (port 8081) and the Vite dev server (port 5173) together.
+// Runs the Shirasaya backend (port 8081) and the Vite dev server (port 5173) together.
 import { spawn } from "node:child_process";
 
 const opts = { stdio: "inherit", shell: process.platform === "win32" };

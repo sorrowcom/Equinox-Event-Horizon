@@ -1,5 +1,5 @@
 // Remote access: runs Cloudflare's cloudflared. Either a "quick tunnel", which gives this computer's
-// Equinox server a public https://<random>.trycloudflare.com address with no account, or a named
+// Shirasaya server a public https://<random>.trycloudflare.com address with no account, or a named
 // tunnel the user created in their Cloudflare account for their own domain (they paste its token).
 // Unless the user chose public access, the server only lets paired devices in (server/remote.js).
 //
@@ -39,7 +39,7 @@ function createTunnel({ binDir, log, onChange }) {
 		if (fs.existsSync(dest)) return dest;
 		set({ state: "downloading", error: "" });
 		log("Downloading cloudflared from Cloudflare's GitHub releases…");
-		const r = await fetch(RELEASES, { headers: { Accept: "application/vnd.github+json", "User-Agent": "Equinox-Launcher" }, signal: AbortSignal.timeout(15000) });
+		const r = await fetch(RELEASES, { headers: { Accept: "application/vnd.github+json", "User-Agent": "Shirasaya-Launcher" }, signal: AbortSignal.timeout(15000) });
 		if (!r.ok) throw new Error(`GitHub returned ${r.status} while looking up cloudflared.`);
 		const rel = await r.json();
 		const asset = (rel.assets || []).find((a) => a.name === ASSET);

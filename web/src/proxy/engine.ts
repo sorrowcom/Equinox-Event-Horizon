@@ -58,10 +58,10 @@ export function serviceWorkerSupported() {
 }
 
 async function registerSw(): Promise<ServiceWorker> {
-	if (!("serviceWorker" in navigator)) throw new Error("This browser does not support service workers, which Equinox needs to proxy pages.");
-	if (!window.isSecureContext) throw new Error("This address is plain HTTP, so the browser won't run the proxy here (it needs HTTPS, or localhost on the server's own computer). Open Equinox through its HTTPS address instead: Equinox Launcher shows it under Addresses.");
+	if (!("serviceWorker" in navigator)) throw new Error("This browser does not support service workers, which Shirasaya needs to proxy pages.");
+	if (!window.isSecureContext) throw new Error("This address is plain HTTP, so the browser won't run the proxy here (it needs HTTPS, or localhost on the server's own computer). Open Shirasaya through its HTTPS address instead: Shirasaya Launcher shows it under Addresses.");
 	// A service worker left on this origin by another app (another proxy run on the same port, for
-	// example) would intercept Equinox's requests. Remove any registration that isn't ours.
+	// example) would intercept Shirasaya's requests. Remove any registration that isn't ours.
 	const regs = await navigator.serviceWorker.getRegistrations().catch(() => [] as readonly ServiceWorkerRegistration[]);
 	await Promise.all(
 		regs.filter((r) => {
@@ -73,10 +73,10 @@ async function registerSw(): Promise<ServiceWorker> {
 	try {
 		reg = await navigator.serviceWorker.register(PATHS.sw, { type: "classic", updateViaCache: "none", scope: "/" });
 	} catch (e) {
-		throw new Error(`The browser refused to start Equinox's service worker (${(e as Error).message}). Site data may be blocked for this address: allow cookies and site data for it, or leave private browsing mode.`);
+		throw new Error(`The browser refused to start Shirasaya's service worker (${(e as Error).message}). Site data may be blocked for this address: allow cookies and site data for it, or leave private browsing mode.`);
 	}
 	const ready = await Promise.race([navigator.serviceWorker.ready, new Promise<null>((r) => setTimeout(() => r(null), 15_000))]);
-	if (!ready) throw new Error("Equinox's service worker didn't start within 15 seconds. Reload the page; if it keeps happening, run the connection check in Help.");
+	if (!ready) throw new Error("Shirasaya's service worker didn't start within 15 seconds. Reload the page; if it keeps happening, run the connection check in Help.");
 	if (reg.active) return reg.active;
 	const sw = reg.installing || reg.waiting;
 	if (!sw) throw new Error("Service worker failed to install.");
@@ -230,7 +230,7 @@ export async function createFrame(element: HTMLIFrameElement, session: string | 
 		new u.UrlWatcherPlugin((url: string) => cb.onUrl(url)),
 		new u.CatchEscapedLinksPlugin((url: URL) => {
 			cb.onNewTab(url.href);
-			// Keep the escaped navigation inside Equinox.
+			// Keep the escaped navigation inside Shirasaya.
 			return new URL(`/?open=${encodeURIComponent(url.href)}`, location.origin);
 		}),
 		new u.EventHandlerPlugin(),

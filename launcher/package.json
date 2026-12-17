@@ -1,11 +1,11 @@
 {
-  "name": "equinox-launcher",
-  "productName": "Equinox Launcher",
+  "name": "shirasaya-launcher",
+  "productName": "Shirasaya Launcher",
   "version": "3.1.0",
-  "description": "Runs the Equinox server on your computer, with health, logs and controls.",
+  "description": "Runs the Shirasaya server on your computer, with health, logs and controls.",
   "main": "src/main.js",
   "license": "AGPL-3.0-only",
-  "author": "Equinox contributors",
+  "author": "Shirasaya contributors",
   "private": true,
   "scripts": {
     "prepare-server": "node scripts/prepare-server.js",
@@ -16,7 +16,7 @@
   },
   "build": {
     "appId": "app.equinox.launcher",
-    "productName": "Equinox Launcher",
+    "productName": "Shirasaya Launcher",
     "directories": {
       "output": "out",
       "buildResources": "build"
@@ -35,13 +35,13 @@
     "asar": true,
     "win": {
       "icon": "build/icon.png",
-      "artifactName": "Equinox-Launcher-${version}-${arch}-${target}.${ext}"
+      "artifactName": "Shirasaya-${version}-${arch}-${target}.${ext}"
     },
     "portable": {
-      "artifactName": "Equinox-Launcher-${version}-portable-x64.exe"
+      "artifactName": "Shirasaya-${version}-portable-x64.exe"
     },
     "nsis": {
-      "artifactName": "Equinox-Launcher-${version}-setup-x64.exe",
+      "artifactName": "Shirasaya-${version}-setup-x64.exe",
       "oneClick": false,
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,

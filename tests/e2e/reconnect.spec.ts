@@ -8,7 +8,7 @@ const base = `http://127.0.0.1:${PORT}`;
 let srv: ChildProcess | null = null;
 
 async function startServer(env: Record<string, string> = {}) {
-	srv = spawn(process.execPath, ["server/index.js"], { env: { ...process.env, PORT: String(PORT), HOST: "127.0.0.1", EQUINOX_LOG_LEVEL: "silent", ...env }, stdio: "ignore" });
+	srv = spawn(process.execPath, ["server/index.js"], { env: { ...process.env, PORT: String(PORT), HOST: "127.0.0.1", SHIRASAYA_LOG_LEVEL: "silent", ...env }, stdio: "ignore" });
 	for (let i = 0; i < 50; i++) {
 		try { if ((await fetch(`${base}/api/health`)).ok) return; } catch {}
 		await new Promise((r) => setTimeout(r, 200));
@@ -31,7 +31,7 @@ async function visit(page: import("@playwright/test").Page, url: string) {
 }
 
 test("pages still load after the relay drops an idle connection", async ({ page }) => {
-	await startServer({ EQUINOX_IDLE_TIMEOUT_MS: "3000" });
+	await startServer({ SHIRASAYA_IDLE_TIMEOUT_MS: "3000" });
 	await skipIntro(page);
 	await page.goto(base);
 	await visit(page, "https://example.com");

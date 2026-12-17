@@ -62,7 +62,7 @@ function CompatBadge({ url }: { url: string }) {
 	const c = compatOf(site.id);
 	if (c.status === "untested") return null;
 	const map = {
-		works: { I: ShieldCheck, cls: "text-ok", text: `${site.name} loaded in Equinox's compatibility test${c.testedAt ? ` (${c.testedAt})` : ""}. ${c.note || ""}` },
+		works: { I: ShieldCheck, cls: "text-ok", text: `${site.name} loaded in Shirasaya's compatibility test${c.testedAt ? ` (${c.testedAt})` : ""}. ${c.note || ""}` },
 		partial: { I: TriangleAlert, cls: "text-warn", text: `${site.name}: ${c.note || "some features may not work"}` },
 		blocked: { I: Ban, cls: "text-danger", text: `${site.name}: ${c.note || "does not work through the proxy"}` },
 	} as const;
@@ -104,7 +104,7 @@ export function mainMenu(e: { currentTarget: EventTarget | null; clientX?: numbe
 		{ label: s.settings.compactMode ? "Standard layout" : "Compact layout", icon: Minimize2, onSelect: () => s.setSettings({ compactMode: !s.settings.compactMode }) },
 		{ label: s.toolbarHidden ? "Show toolbar" : "Floating toolbar (hide until hovered)", icon: Maximize2, onSelect: () => s.setUI({ toolbarHidden: !s.toolbarHidden }) },
 		{ divider: true },
-		{ label: "Equinox AI", icon: Sparkles, onSelect: () => s.setUI({ panel: "ai" }) },
+		{ label: "Shirasaya AI", icon: Sparkles, onSelect: () => s.setUI({ panel: "ai" }) },
 		{ label: "Singularity Studio", icon: Orbit, onSelect: () => s.setUI({ panel: "studio" }) },
 		{ label: "Theme Studio", icon: Palette, onSelect: () => s.setUI({ panel: "themes" }) },
 		{ label: "Privacy and security", icon: Shield, onSelect: () => s.setUI({ panel: "privacy" }) },
@@ -125,7 +125,7 @@ export function TabBar() {
 		<div className={`flex items-center gap-1 pl-2.5 pr-2 ${compact ? "h-10" : "h-[54px]"}`}>
 			<motion.button
 				onClick={(e) => mainMenu(e, "left")}
-				aria-label="Equinox menu"
+				aria-label="Shirasaya menu"
 				whileHover={{ rotate: -14, scale: 1.06 }}
 				whileTap={{ scale: 0.9, rotate: 0 }}
 				transition={spring.bouncy}
@@ -138,7 +138,7 @@ export function TabBar() {
 			{!vertical ? <TabStrip /> : <div className="flex-1" />}
 			<div className="ml-2 flex shrink-0 items-center gap-0.5">
 				<DownloadsButton onClick={() => setUI({ panel: "downloads" })} />
-				<IconButton icon={Sparkles} label="Equinox AI" hint="Alt+I" onClick={() => setUI({ panel: useStore.getState().panel === "ai" ? null : "ai" })} magnetic />
+				<IconButton icon={Sparkles} label="Shirasaya AI" hint="Alt+I" onClick={() => setUI({ panel: useStore.getState().panel === "ai" ? null : "ai" })} magnetic />
 				<IconButton icon={Bookmark} label="Bookmarks" hint="Alt+B" onClick={() => setUI({ panel: "bookmarks" })} magnetic />
 				<IconButton icon={History} label="History" hint="Alt+Y" onClick={() => setUI({ panel: "history" })} magnetic />
 				<IconButton icon={fullscreen ? Minimize2 : Maximize2} label={fullscreen ? "Exit fullscreen" : "Fullscreen"} hint="Alt+Enter" onClick={toggleFullscreen} magnetic className="hidden sm:grid" />

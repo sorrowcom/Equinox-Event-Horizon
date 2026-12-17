@@ -1,4 +1,4 @@
-// Renders the Equinox mark to PNG icons (PWA, Apple touch, launcher) with headless Chromium.
+// Renders the Shirasaya mark to PNG icons (PWA, Apple touch, launcher) with headless Chromium.
 import { chromium } from "@playwright/test";
 import { mkdirSync, readFileSync } from "node:fs";
 

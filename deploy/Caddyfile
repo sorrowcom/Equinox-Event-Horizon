@@ -1,6 +1,6 @@
-{$EQUINOX_DOMAIN} {
+{$SHIRASAYA_DOMAIN} {
 	encode zstd gzip
 	# Caddy proxies WebSockets (the /wisp/ relay) automatically and appends the client
-	# address to X-Forwarded-For, which Equinox reads when EQUINOX_TRUST_PROXY=true.
+	# address to X-Forwarded-For, which Shirasaya reads when SHIRASAYA_TRUST_PROXY=true.
 	reverse_proxy equinox:8080
 }

@@ -2,7 +2,7 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
-const backend = `http://127.0.0.1:${process.env.EQUINOX_BACKEND_PORT || 8081}`;
+const backend = `http://127.0.0.1:${process.env.SHIRASAYA_BACKEND_PORT || 8081}`;
 
 export default defineConfig({
 	root: "web",

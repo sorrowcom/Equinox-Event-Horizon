@@ -40,7 +40,7 @@ function renderState(s) {
 	$("stateText").textContent = LABEL[s.state] || s.state;
 	const d = $("stateDetail");
 	d.classList.toggle("err", !!s.lastError);
-	d.textContent = s.lastError || (s.state === "running" ? `Listening on port ${s.port}${s.settings.lan ? " (local network)" : " (this computer only)"}` : s.state === "stopped" ? "Start it to use Equinox in your browser." : "");
+	d.textContent = s.lastError || (s.state === "running" ? `Listening on port ${s.port}${s.settings.lan ? " (local network)" : " (this computer only)"}` : s.state === "stopped" ? "Start it to use Shirasaya in your browser." : "");
 	const running = s.state === "running";
 	$("open").disabled = !running;
 	$("toggle").textContent = running || s.state === "starting" ? "Stop server" : "Start server";
@@ -110,7 +110,7 @@ function renderState(s) {
 }
 
 const REMOTE_TEXT = {
-	off: "Reach this Equinox from your phone or another computer on any network, through a free Cloudflare tunnel. The first time, the launcher downloads cloudflared (about 56 MB) from Cloudflare and checks its SHA-256.",
+	off: "Reach this Shirasaya from your phone or another computer on any network, through a free Cloudflare tunnel. The first time, the launcher downloads cloudflared (about 56 MB) from Cloudflare and checks its SHA-256.",
 	downloading: "Downloading and verifying cloudflared…",
 	starting: "Opening the tunnel…",
 	stopping: "Turning off remote access…",
@@ -142,7 +142,7 @@ function renderRemote(s) {
 let addrOwn = false;
 let tokenMsg = "";
 $("remotePublic").onchange = async () => {
-	if ($("remotePublic").value === "true" && !confirm("Make remote access public?\n\nAnyone who finds the address can use Equinox through your PC and internet connection, and websites will see your home IP address for what they do. You can switch back at any time.")) return ($("remotePublic").value = "false");
+	if ($("remotePublic").value === "true" && !confirm("Make remote access public?\n\nAnyone who finds the address can use Shirasaya through your PC and internet connection, and websites will see your home IP address for what they do. You can switch back at any time.")) return ($("remotePublic").value = "false");
 	await saveSetting({ remotePublic: $("remotePublic").value === "true" });
 };
 $("addrMode").onchange = () => {

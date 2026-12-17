@@ -15,7 +15,7 @@ has run it end to end.
 | Lite mode | Verified (Chromium) | Forced on: no backdrop blur, no WebGL canvas, one video element holding a frame, no intro. The automatic detection's thresholds and the slow-frames switch weren't exercised on a weak device |
 | Liquid glass | Verified (Chromium) | Screenshots of the home, search suggestions and Settings at 1440×900 |
 | New mark and ignition intro | Verified (Chromium) | Icon rendered at 256 to 16 px on dark and light; intro frames captured at 0.5 to 1.1 s (short intro) |
-| about:blank mode | Not built, on purpose | Equinox never disguises itself |
+| about:blank mode | Not built, on purpose | Shirasaya never disguises itself |
 
 ## 3.0
 
@@ -24,10 +24,10 @@ has run it end to end.
 | Ray-traced black hole and four looks | Verified (Chromium, RTX 4070 SUPER) | Screenshots of all four looks at 1440×900 and a phone viewport; 60 fps (vsync) at 1080p and 4K measured with requestAnimationFrame over 300 frames |
 | Singularity Studio | Verified (Chromium) | Opened and used in the browser; import validation unit-checked by `parseStudioFile` |
 | Event Horizon intro and mark | Verified (Chromium) | Frame sequence reviewed; `app.spec.ts` intro tests |
-| Equinox AI server | Verified against stand-ins | `tests/unit/ai.test.js`: streaming, refusals, keys kept server-side, origin and rate limits, against local servers speaking each provider's format |
-| Equinox AI sidebar | Verified against a stand-in | Streaming, code highlighting, page summary of example.com and the not-set-up state, in Chromium. Prima Lux: the page-sharing prompt (nothing is sent before Send page text; Don't ask again holds), regenerate, edit and resend, search past chats and Markdown export, driven in Chromium against a local OpenAI-format stand-in |
-| Equinox AI with a real provider | Not verified | No API key or local model server on the build machine |
-| Access code removed | Verified | Unit, e2e and launcher smoke tests pass with the lock gone; Equinox opens straight to the home page |
+| Shirasaya AI server | Verified against stand-ins | `tests/unit/ai.test.js`: streaming, refusals, keys kept server-side, origin and rate limits, against local servers speaking each provider's format |
+| Shirasaya AI sidebar | Verified against a stand-in | Streaming, code highlighting, page summary of example.com and the not-set-up state, in Chromium. Prima Lux: the page-sharing prompt (nothing is sent before Send page text; Don't ask again holds), regenerate, edit and resend, search past chats and Markdown export, driven in Chromium against a local OpenAI-format stand-in |
+| Shirasaya AI with a real provider | Not verified | No API key or local model server on the build machine |
+| Access code removed | Verified | Unit, e2e and launcher smoke tests pass with the lock gone; Shirasaya opens straight to the home page |
 | Phones through Tailscale | Not verified | Documented; Tailscale isn't installed on the build machine |
 | Multi-server failover | Verified | `tests/e2e/failover.spec.ts`: the main relay's sockets are cut and the page loads through a backup |
 | Download manager | Verified | Real downloads from python.org and codeload.github.com in Chromium |
@@ -39,7 +39,7 @@ has run it end to end.
 | Launcher portable data folder | See release notes | Checked against the packaged portable exe at release time |
 | Ultraviolet fallback | Not built, on purpose | Same rewriting approach as Scramjet; see COMPATIBILITY.md |
 | Orbit, Spaces, Gravity, Time Capsule and the other secondary features in the brief | Not built | Split view, picture-in-picture, reader mode and workspaces from earlier releases remain |
-| about:blank presentation | Not built, on purpose | Equinox never disguises itself |
+| about:blank presentation | Not built, on purpose | Shirasaya never disguises itself |
 | Sync accounts, Firefox and Safari | Not built / not tested | As in 2.0 |
 
 ## 2.0
@@ -61,7 +61,7 @@ has run it end to end.
 | Launcher verified updates | Built, not verified | Needs a newer release than the running one to exist |
 | macOS and Linux launcher | See release notes | Built and smoke-tested by `launcher.yml` on GitHub's runners only |
 | Sync accounts | Not built | Needs a backend; see ROADMAP.md |
-| about:blank presentation | Not built, on purpose | Equinox never disguises itself (CLAUDE.md, SECURITY.md) |
+| about:blank presentation | Not built, on purpose | Shirasaya never disguises itself (CLAUDE.md, SECURITY.md) |
 | Firefox and Safari | Not tested for 2.0 | Playwright's Firefox can't launch here; WebKit wasn't re-run for 2.0 |
 | Public deployment | Not done | No hosting account or domain was provided |
 

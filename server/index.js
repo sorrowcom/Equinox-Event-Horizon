@@ -1,4 +1,4 @@
-// Equinox server: serves the web app, the Scramjet runtime files and the Wisp relay.
+// Shirasaya server: serves the web app, the Scramjet runtime files and the Wisp relay.
 import { createServer as createHttpServer } from "node:http";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
@@ -15,9 +15,9 @@ import { createRemoteGate } from "./remote.js";
 const here = dirname(fileURLToPath(import.meta.url));
 // Each Scramjet package's main entry sits in its dist/ folder, which holds the browser bundles.
 const distOf = (name) => dirname(fileURLToPath(import.meta.resolve(name)));
-const distDir = process.env.EQUINOX_DIST_DIR || join(here, "..", "dist");
+const distDir = process.env.SHIRASAYA_DIST_DIR || join(here, "..", "dist");
 
-export async function createEquinoxServer(overrides = {}) {
+export async function createShirasayaServer(overrides = {}) {
 	const cfg = { ...loadConfig(), ...overrides };
 	const startedAt = Date.now();
 
@@ -199,7 +199,7 @@ export async function createEquinoxServer(overrides = {}) {
 		if (!q) return [];
 		if (suggestCache.has(q)) return suggestCache.get(q);
 		try {
-			const r = await fetch(`https://duckduckgo.com/ac/?type=list&q=${encodeURIComponent(q)}`, { signal: AbortSignal.timeout(2500), headers: { "User-Agent": "Mozilla/5.0 Equinox" } });
+			const r = await fetch(`https://duckduckgo.com/ac/?type=list&q=${encodeURIComponent(q)}`, { signal: AbortSignal.timeout(2500), headers: { "User-Agent": "Mozilla/5.0 Shirasaya" } });
 			const d = await r.json();
 			const list = Array.isArray(d?.[1]) ? d[1].filter((s) => typeof s === "string").slice(0, 8) : [];
 			suggestCache.set(q, list);
@@ -249,7 +249,7 @@ export async function createEquinoxServer(overrides = {}) {
 		};
 	};
 
-	// Admin API: disabled unless EQUINOX_ADMIN_TOKEN is set. Bearer token only (no cookies), so a
+	// Admin API: disabled unless SHIRASAYA_ADMIN_TOKEN is set. Bearer token only (no cookies), so a
 	// proxied page can never ride on ambient credentials.
 	fastify.get("/api/admin/stats", async (req, reply) => {
 		if (!cfg.adminToken) return reply.code(404).send({ error: "Not found" });
@@ -289,12 +289,12 @@ export async function createEquinoxServer(overrides = {}) {
 
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
 if (isMain) {
-	const app = await createEquinoxServer();
-	if (app.cfg.adminTokenTooShort) console.warn("EQUINOX_ADMIN_TOKEN is shorter than 24 characters; admin API disabled.");
+	const app = await createShirasayaServer();
+	if (app.cfg.adminTokenTooShort) console.warn("SHIRASAYA_ADMIN_TOKEN is shorter than 24 characters; admin API disabled.");
 	if (!app.hasDist) console.warn(`No built web app at ${distDir}. Run "npm run build" first.`);
 	const { port } = await app.start();
 	const nets = Object.values(os.networkInterfaces()).flat().filter((n) => n && n.family === "IPv4" && !n.internal);
-	console.log(`Equinox ${app.cfg.version} listening`);
+	console.log(`Shirasaya ${app.cfg.version} listening`);
 	console.log(`  Local:   http://localhost:${port}`);
 	if (["0.0.0.0", "::"].includes(app.cfg.host)) for (const n of nets) console.log(`  Network: http://${n.address}:${port}`);
 	if (process.send) process.send({ type: "ready", port });

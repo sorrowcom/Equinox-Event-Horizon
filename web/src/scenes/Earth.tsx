@@ -1,4 +1,4 @@
-// The Equinox globe. Land is a field of dots lit by a sun on the equator, so the terminator runs
+// The Shirasaya globe. Land is a field of dots lit by a sun on the equator, so the terminator runs
 // pole to pole as it does at the equinox. Lazy-loaded; pauses when hidden.
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";

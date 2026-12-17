@@ -55,6 +55,8 @@ export type OmniboxHandle = { focus: () => void };
 
 export const Omnibox = forwardRef<OmniboxHandle, { value: string; variant: "toolbar" | "hero"; onSubmitted?: () => void; autoFocus?: boolean }>(function Omnibox({ value, variant, onSubmitted, autoFocus }, fwd) {
 	const inputRef = useRef<HTMLInputElement>(null);
+	// Read once: the hero placeholder only needs to fit the width the page opened at.
+	const narrow = useMemo(() => matchMedia("(max-width: 480px)").matches, []);
 	const [focused, setFocused] = useState(false);
 	const [text, setText] = useState("");
 	const [sel, setSel] = useState(0);
@@ -147,7 +149,7 @@ export const Omnibox = forwardRef<OmniboxHandle, { value: string; variant: "tool
 			<div
 				className={`group relative flex items-center gap-2.5 transition-[background-color,box-shadow] duration-200 ${
 					hero
-						? "lg ring-sweep h-[62px] rounded-[16px] bg-umbra/75 pl-5 pr-2.5 shadow-[inset_0_0_0_1px_var(--color-line),0_30px_80px_-40px_rgba(0,0,0,1)] backdrop-blur-xl focus-within:bg-umbra/90 focus-within:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--color-mute)_70%,transparent),0_30px_90px_-40px_rgba(0,0,0,1)]"
+						? "lg lg-dense ring-sweep h-[62px] rounded-[16px] bg-umbra/75 pl-5 pr-2.5 shadow-[inset_0_0_0_1px_var(--color-line),0_30px_80px_-40px_rgba(0,0,0,1)] backdrop-blur-xl focus-within:bg-umbra/90 focus-within:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--color-mute)_70%,transparent),0_30px_90px_-40px_rgba(0,0,0,1)]"
 						: "h-8 rounded-[var(--radius-sm)] bg-umbra-2 px-2.5 hairline focus-within:bg-penumbra"
 				}`}
 			>
@@ -166,7 +168,7 @@ export const Omnibox = forwardRef<OmniboxHandle, { value: string; variant: "tool
 					role="combobox"
 					aria-expanded={open}
 					aria-controls="omnibox-list"
-					placeholder={hero ? "Search the web or enter a URL" : "Search or enter address"}
+					placeholder={hero ? (narrow ? "Search or enter a URL" : "Search the web or enter a URL") : "Search or enter address"}
 					onFocus={(e) => {
 						setFocused(true);
 						setText(value.startsWith("equinox://home") ? "" : value);

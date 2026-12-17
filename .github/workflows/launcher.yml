@@ -19,10 +19,10 @@ jobs:
         include:
           - os: windows-latest
             script: dist:win
-            exe: launcher/out/win-unpacked/Equinox Launcher.exe
+            exe: launcher/out/win-unpacked/Shirasaya Launcher.exe
           - os: macos-latest
             script: dist:mac
-            exe: launcher/out/mac-arm64/Equinox Launcher.app/Contents/MacOS/Equinox Launcher
+            exe: launcher/out/mac-arm64/Shirasaya Launcher.app/Contents/MacOS/Shirasaya Launcher
           - os: ubuntu-latest
             script: dist:linux
             exe: launcher/out/linux-unpacked/equinox-launcher

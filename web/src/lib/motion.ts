@@ -1,4 +1,4 @@
-// Equinox motion system. Every animation picks its curve, spring and duration from here, so the app
+// Shirasaya motion system. Every animation picks its curve, spring and duration from here, so the app
 // moves with one voice. GSAP timelines use the same curves through `gsapEase`.
 //
 // Vocabulary:

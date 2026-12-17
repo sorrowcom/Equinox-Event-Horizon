@@ -104,7 +104,7 @@ export function BookmarksPanel({ open, onClose }: { open: boolean; onClose: () =
 		try {
 			incoming = f.name.endsWith(".json") ? (JSON.parse(text) as BM[]).filter((b) => /^https?:/.test(b.url)) : parseBookmarksHtml(text);
 		} catch {
-			return toast("That file isn't a bookmarks export Equinox can read", { kind: "error" });
+			return toast("That file isn't a bookmarks export Shirasaya can read", { kind: "error" });
 		}
 		const existing = new Set(bookmarks.map((b) => b.url));
 		const added = incoming.filter((b) => !existing.has(b.url));
@@ -223,7 +223,7 @@ export function DirectoryPanel({ open, onClose }: { open: boolean; onClose: () =
 				})}
 			</motion.ul>
 			<p className="px-6 pb-6 text-[11.5px] leading-relaxed text-mute">
-				Compatibility comes from Equinox's automated test run, which loads each site through the proxy and checks that real content renders. It doesn't cover signing in, video DRM or every feature of a site. Sites marked “Not tested” haven't been checked.
+				Compatibility comes from Shirasaya's automated test run, which loads each site through the proxy and checks that real content renders. It doesn't cover signing in, video DRM or every feature of a site. Sites marked “Not tested” haven't been checked.
 			</p>
 		</Sheet>
 	);

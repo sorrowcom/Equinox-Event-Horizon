@@ -1,4 +1,4 @@
-// Equinox AI: a sidebar that streams replies from the AI provider the server's operator set up.
+// Shirasaya AI: a sidebar that streams replies from the AI provider the server's operator set up.
 // Nothing is sent until the user sends a message; page text is read only when they ask for a summary.
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
@@ -160,7 +160,7 @@ export default function Assistant({ open, onClose }: { open: boolean; onClose: (
 
 	function exportChat() {
 		if (!chat) return;
-		const md = [`# ${chat.title || "Equinox AI chat"}`, `Model: ${chat.model}. Exported ${new Date().toLocaleString()}.`, ...chat.messages.map((m) => `## ${m.role === "user" ? "You" : "Equinox AI"}${m.label ? ` (${m.label})` : ""}\n\n${m.label?.startsWith("Summarize") ? "(page text not included)" : m.content}`)].join("\n\n");
+		const md = [`# ${chat.title || "Shirasaya AI chat"}`, `Model: ${chat.model}. Exported ${new Date().toLocaleString()}.`, ...chat.messages.map((m) => `## ${m.role === "user" ? "You" : "Shirasaya AI"}${m.label ? ` (${m.label})` : ""}\n\n${m.label?.startsWith("Summarize") ? "(page text not included)" : m.content}`)].join("\n\n");
 		const a = document.createElement("a");
 		a.href = URL.createObjectURL(new Blob([md + "\n"], { type: "text/markdown" }));
 		a.download = `${(chat.title || "chat").replace(/[^\w -]+/g, "").trim().slice(0, 60) || "chat"}.md`;
@@ -202,7 +202,7 @@ export default function Assistant({ open, onClose }: { open: boolean; onClose: (
 		<AnimatePresence>
 			{open && (
 				<motion.aside
-					aria-label="Equinox AI"
+					aria-label="Shirasaya AI"
 					initial={{ x: 40, opacity: 0 }}
 					animate={{ x: 0, opacity: 1, transition: spring.soft }}
 					exit={{ x: 40, opacity: 0, transition: { duration: 0.15 } }}
@@ -210,7 +210,7 @@ export default function Assistant({ open, onClose }: { open: boolean; onClose: (
 				>
 					<header className="flex h-12 shrink-0 items-center gap-2 border-b border-line px-3">
 						<Sparkles size={16} strokeWidth={1.75} className="text-silver" />
-						<h2 className="flex-1 text-[14px] font-medium">Equinox AI</h2>
+						<h2 className="flex-1 text-[14px] font-medium">Shirasaya AI</h2>
 						<IconButton
 							icon={History}
 							label="Past chats"
@@ -244,17 +244,17 @@ export default function Assistant({ open, onClose }: { open: boolean; onClose: (
 					)}
 					<div ref={scroller} className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
 						{models === null && <p className="text-[13px] text-mute">Checking which models this server offers…</p>}
-						{models === "error" && <p className="text-[13px] text-silver">Couldn't reach the server to list models. Check the connection, then close and reopen Equinox AI.</p>}
+						{models === "error" && <p className="text-[13px] text-silver">Couldn't reach the server to list models. Check the connection, then close and reopen Shirasaya AI.</p>}
 						{models && models !== "error" && !models.enabled && (
 							<div className="space-y-2 text-[13px] leading-relaxed text-silver">
-								<p className="text-corona">Equinox AI isn't set up on this server.</p>
-								<p>The person running the server can turn it on with an Anthropic API key or a local model server such as Ollama. The setup is in docs/DEPLOYMENT.md under Equinox AI. Keys stay on the server and are never sent to your browser.</p>
+								<p className="text-corona">Shirasaya AI isn't set up on this server.</p>
+								<p>The person running the server can turn it on with an Anthropic API key or a local model server such as Ollama. The setup is in docs/DEPLOYMENT.md under Shirasaya AI. Keys stay on the server and are never sent to your browser.</p>
 							</div>
 						)}
 						{ready && !messages.length && (
 							<div className="space-y-3 text-[13px] leading-relaxed text-silver">
 								<p>Ask anything, or have it write, fix code, translate or explain. Replies come from {list.find((m) => m.id === model)?.provider || "the model you pick"} through this server.</p>
-								<p className="text-mute">Equinox only reads a page when you choose Summarize this page, and asks before sending it. Messages go to the server's AI provider; check with the server's operator how they handle them.</p>
+								<p className="text-mute">Shirasaya only reads a page when you choose Summarize this page, and asks before sending it. Messages go to the server's AI provider; check with the server's operator how they handle them.</p>
 							</div>
 						)}
 						<ul className="space-y-4">
@@ -295,9 +295,9 @@ export default function Assistant({ open, onClose }: { open: boolean; onClose: (
 					</div>
 
 					{ready && askPage && (
-						<div role="dialog" aria-label="Share this page with Equinox AI?" className="mx-3 mb-2 space-y-2 rounded-[14px] bg-umbra-2 p-3 text-[13px] leading-relaxed text-silver hairline">
+						<div role="dialog" aria-label="Share this page with Shirasaya AI?" className="mx-3 mb-2 space-y-2 rounded-[14px] bg-umbra-2 p-3 text-[13px] leading-relaxed text-silver hairline">
 							<p className="text-corona">Send this page's text to {provider}?</p>
-							<p>Equinox will read the visible text of {askPage.host} (up to {PAGE_LIMIT.toLocaleString()} characters) and send it through this server to {provider} to summarize. Don't share pages with private information you wouldn't paste yourself.</p>
+							<p>Shirasaya will read the visible text of {askPage.host} (up to {PAGE_LIMIT.toLocaleString()} characters) and send it through this server to {provider} to summarize. Don't share pages with private information you wouldn't paste yourself.</p>
 							<label className="flex items-center gap-2 text-[12px]">
 								<input type="checkbox" checked={askPage.always} onChange={(e) => setAskPage({ ...askPage, always: e.target.checked })} /> Don't ask again
 							</label>
@@ -348,7 +348,7 @@ export default function Assistant({ open, onClose }: { open: boolean; onClose: (
 										if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) (e.preventDefault(), submit());
 									}}
 									rows={Math.min(6, Math.max(1, input.split("\n").length))}
-									placeholder={task === "translate" ? `Text to translate into ${lang}` : "Message Equinox AI"}
+									placeholder={task === "translate" ? `Text to translate into ${lang}` : "Message Shirasaya AI"}
 									aria-label="Message"
 									className="max-h-40 min-h-[34px] flex-1 resize-none bg-transparent px-2 py-1.5 text-[13.5px] outline-none placeholder:text-mute"
 								/>

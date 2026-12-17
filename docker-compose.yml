@@ -1,6 +1,6 @@
-# Equinox behind Caddy, which obtains and renews an HTTPS certificate for your domain.
+# Shirasaya behind Caddy, which obtains and renews an HTTPS certificate for your domain.
 # 1. Point your domain's DNS A/AAAA record at this server.
-# 2. cp .env.example .env and set EQUINOX_DOMAIN (and optionally EQUINOX_ADMIN_TOKEN).
+# 2. cp .env.example .env and set SHIRASAYA_DOMAIN (and optionally SHIRASAYA_ADMIN_TOKEN).
 # 3. docker compose up -d --build
 services:
   equinox:
@@ -8,8 +8,8 @@ services:
     restart: unless-stopped
     env_file: .env
     environment:
-      EQUINOX_TRUST_PROXY: "true" # Caddy is the only hop in front of Equinox
-      EQUINOX_PUBLIC_URL: "https://${EQUINOX_DOMAIN}"
+      SHIRASAYA_TRUST_PROXY: "true" # Caddy is the only hop in front of Shirasaya
+      SHIRASAYA_PUBLIC_URL: "https://${SHIRASAYA_DOMAIN}"
     expose:
       - "8080"
     read_only: true
@@ -30,7 +30,7 @@ services:
       - "443:443"
       - "443:443/udp"
     environment:
-      EQUINOX_DOMAIN: "${EQUINOX_DOMAIN}"
+      SHIRASAYA_DOMAIN: "${SHIRASAYA_DOMAIN}"
     volumes:
       - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data

@@ -1,4 +1,4 @@
-// Reading mode: the page's article text, re-set in Equinox's own type. Text is copied as plain
+// Reading mode: the page's article text, re-set in Shirasaya's own type. Text is copied as plain
 // strings (never HTML), so nothing from the page runs here.
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
@@ -38,7 +38,7 @@ export function Reader() {
 		if (!open) return setContent(null);
 		const c = readerContent(tab.id);
 		if (!c) {
-			toast("This page has no article Equinox can show in reading mode");
+			toast("This page has no article Shirasaya can show in reading mode");
 			useStore.getState().setUI({ reader: false });
 			return;
 		}

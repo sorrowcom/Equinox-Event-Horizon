@@ -51,7 +51,7 @@ export function resolveInput(raw: string, engine: SearchEngineId): string {
 
 /**
  * Search engines answer automated-looking traffic (a shared proxy IP, for example) with a bot check
- * instead of results. Recognises those pages so Equinox can offer the same search elsewhere.
+ * instead of results. Recognises those pages so Shirasaya can offer the same search elsewhere.
  */
 export function blockedSearch(url: string, title: string): SearchEngineId | null {
 	let u: URL;

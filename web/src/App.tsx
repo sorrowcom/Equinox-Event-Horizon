@@ -144,8 +144,8 @@ function useReconnectNotices() {
 		let wasOnline: boolean | null = null;
 		return useStatus.subscribe((s) => {
 			if (!s.checked) return;
-			if (wasOnline === true && !s.online) toast("Lost connection to the Equinox server. Reconnecting…", { kind: "error", ttl: 0 });
-			if (wasOnline === false && s.online) toast("Reconnected to the Equinox server", { kind: "success" });
+			if (wasOnline === true && !s.online) toast("Lost connection to the Shirasaya server. Reconnecting…", { kind: "error", ttl: 0 });
+			if (wasOnline === false && s.online) toast("Reconnected to the Shirasaya server", { kind: "success" });
 			if (s.restarted) {
 				toast("The server restarted. Reload tabs if pages stop responding.");
 				useStatus.setState({ restarted: false });
@@ -162,7 +162,7 @@ function useServiceWorkerUpdates() {
 			reg.addEventListener("updatefound", () => {
 				const nw = reg.installing;
 				nw?.addEventListener("statechange", () => {
-					if (nw.state === "installed" && navigator.serviceWorker.controller) toast("An Equinox update is ready", { ttl: 0, action: { label: "Reload", run: () => location.reload() } });
+					if (nw.state === "installed" && navigator.serviceWorker.controller) toast("An Shirasaya update is ready", { ttl: 0, action: { label: "Reload", run: () => location.reload() } });
 				});
 			});
 			setInterval(() => reg.update().catch(() => {}), 60 * 60_000);
@@ -236,7 +236,7 @@ export default function App() {
 		idle(() => import("./lib/backup").then((m) => m.maybeBackup()));
 		const restored = s.tabs.filter((t) => t.url !== HOME).length;
 		if (s.settings.startup === "restore" && restored > 0) toast(`Restored ${restored} tab${restored === 1 ? "" : "s"} from your last session`);
-		if (s.settings.lastVersion && s.settings.lastVersion !== __APP_VERSION__) toast(`Equinox was updated to ${__APP_VERSION__}`, { kind: "success" });
+		if (s.settings.lastVersion && s.settings.lastVersion !== __APP_VERSION__) toast(`Shirasaya was updated to ${__APP_VERSION__}`, { kind: "success" });
 		s.setSettings({ lastVersion: __APP_VERSION__ });
 		const fs = () => setUI({ fullscreen: !!document.fullscreenElement });
 		document.addEventListener("fullscreenchange", fs);
@@ -264,7 +264,7 @@ export default function App() {
 	}, [hasPrivate]);
 
 	useEffect(() => {
-		document.title = active.url === HOME ? "Equinox" : `${active.title} · Equinox`;
+		document.title = active.url === HOME ? "Shirasaya" : `${active.title} · Shirasaya`;
 	}, [active.url, active.title]);
 
 	const onHome = active.url === HOME && !splitOn;

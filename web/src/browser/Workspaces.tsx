@@ -62,7 +62,7 @@ type WsFile = { equinoxWorkspace: 1; name: string; icon: string; color: string; 
 function parseWorkspaceFile(text: string): WsFile {
 	if (text.length > 256 * 1024) throw new Error("That file is too large to be a workspace export.");
 	const d = JSON.parse(text);
-	if (!d || d.equinoxWorkspace !== 1 || !Array.isArray(d.tabs)) throw new Error("That isn't an Equinox workspace file.");
+	if (!d || d.equinoxWorkspace !== 1 || !Array.isArray(d.tabs)) throw new Error("That isn't an Shirasaya workspace file.");
 	const tabs = d.tabs
 		.filter((t: unknown): t is { url: string; title?: string } => !!t && typeof (t as { url: unknown }).url === "string" && /^https?:\/\//.test((t as { url: string }).url))
 		.slice(0, 100)
@@ -132,7 +132,7 @@ function WorkspaceRow({ ws, count, active }: { ws: Workspace; count: number; act
 						<span className="flex items-center gap-1.5 text-corona">
 							<Cookie size={12} /> Separate cookies
 						</span>
-						<span className="block text-mute">Sign-ins here don't carry over to other workspaces. These cookies last until Equinox reloads. Site storage is still shared. Applies to tabs opened after you switch it.</span>
+						<span className="block text-mute">Sign-ins here don't carry over to other workspaces. These cookies last until Shirasaya reloads. Site storage is still shared. Applies to tabs opened after you switch it.</span>
 					</span>
 				</label>
 				<button onClick={exportWs} className="flex items-center gap-1.5 rounded-[6px] px-2 py-1 text-[12.5px] text-silver hover:bg-penumbra hover:text-corona">

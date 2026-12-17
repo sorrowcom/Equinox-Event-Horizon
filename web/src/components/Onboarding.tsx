@@ -16,10 +16,10 @@ export function Onboarding() {
 	const finish = () => set({ onboarded: true });
 	const steps = [
 		{
-			title: "Welcome to Equinox",
+			title: "Welcome to Shirasaya",
 			body: (
 				<>
-					<p>Equinox opens websites through its server, inside tabs in this page. Your tabs, history and settings stay in this browser.</p>
+					<p>Shirasaya opens websites through its server, inside tabs in this page. Your tabs, history and settings stay in this browser.</p>
 					<p className="mt-2 text-mute">It isn't a VPN or an anonymity tool: sites you visit, the server's host and your network can still see your activity.</p>
 				</>
 			),

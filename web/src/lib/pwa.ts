@@ -16,7 +16,7 @@ export async function promptInstall() {
 	deferred = null;
 }
 
-/** A plain popup of Equinox itself (same origin, same identity), for people who prefer a separate window. */
+/** A plain popup of Shirasaya itself (same origin, same identity), for people who prefer a separate window. */
 export function openStandaloneWindow() {
 	const w = Math.min(1440, screen.availWidth - 80);
 	const h = Math.min(900, screen.availHeight - 80);

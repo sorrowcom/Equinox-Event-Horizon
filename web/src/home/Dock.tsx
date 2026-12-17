@@ -131,7 +131,7 @@ export function Dock({ showRecent }: { showRecent: boolean }) {
 
 	return (
 		<div className="flex flex-col items-center gap-3">
-			<nav aria-label="Constellations" className="flex max-w-[92vw] items-center gap-4 overflow-x-auto overflow-y-hidden px-2 pb-1 text-[12px] [scrollbar-width:none]">
+			<nav aria-label="Constellations" className="lg lg-dense flex max-w-[92vw] items-center gap-4 overflow-x-auto overflow-y-hidden rounded-full px-4 pb-1.5 pt-1 text-[12px] [scrollbar-width:none]">
 				{sets.map((s) => (
 					<button key={s.id} aria-pressed={current === s.id} onClick={() => setActive(s.id)} className={`relative shrink-0 py-1 transition-colors ${current === s.id ? "text-corona" : "text-mute hover:text-silver"}`}>
 						{s.label}

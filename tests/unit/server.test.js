@@ -3,7 +3,7 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import WS from "ws";
-import { createEquinoxServer } from "../../server/index.js";
+import { createShirasayaServer } from "../../server/index.js";
 import { RateLimiter, originAllowed, tokenMatches } from "../../server/security.js";
 import { parseOrigins, parseRelays } from "../../server/config.js";
 
@@ -13,7 +13,7 @@ let base;
 let port;
 
 before(async () => {
-	app = await createEquinoxServer({ host: "127.0.0.1", port: 0, adminToken: TOKEN, maxSocketsPerIp: 3, logLevel: "silent" });
+	app = await createShirasayaServer({ host: "127.0.0.1", port: 0, adminToken: TOKEN, maxSocketsPerIp: 3, logLevel: "silent" });
 	({ port } = await app.start());
 	base = `http://127.0.0.1:${port}`;
 });
@@ -79,7 +79,7 @@ test("admin API requires the bearer token", async () => {
 });
 
 test("admin API is disabled without a configured token", async () => {
-	const other = await createEquinoxServer({ host: "127.0.0.1", port: 0, adminToken: "", logLevel: "silent" });
+	const other = await createShirasayaServer({ host: "127.0.0.1", port: 0, adminToken: "", logLevel: "silent" });
 	const { port: p } = await other.start();
 	assert.equal((await fetch(`http://127.0.0.1:${p}/api/admin/stats`, { headers: { Authorization: "Bearer x" } })).status, 404);
 	await other.stop(100);
@@ -170,7 +170,7 @@ test("relay list keeps wss:// (and localhost ws://) URLs only, at most 8", () =>
 });
 
 test("a listed origin can open the relay; other sites still can't, and /api/status advertises backup relays", async () => {
-	const other = await createEquinoxServer({ host: "127.0.0.1", port: 0, allowedOrigins: ["https://partner.example"], relays: ["wss://backup.example/wisp/"], logLevel: "silent" });
+	const other = await createShirasayaServer({ host: "127.0.0.1", port: 0, allowedOrigins: ["https://partner.example"], relays: ["wss://backup.example/wisp/"], logLevel: "silent" });
 	const { port: p } = await other.start();
 	const upgrade = (origin) =>
 		new Promise((resolve) => {
@@ -187,7 +187,7 @@ test("a listed origin can open the relay; other sites still can't, and /api/stat
 });
 
 test("behind a trusted proxy, spoofed X-Forwarded-For entries cannot dodge the rate limit", async () => {
-	const proxied = await createEquinoxServer({ host: "127.0.0.1", port: 0, trustProxy: true, httpRatePerMin: 3, logLevel: "silent" });
+	const proxied = await createShirasayaServer({ host: "127.0.0.1", port: 0, trustProxy: true, httpRatePerMin: 3, logLevel: "silent" });
 	const { port: p } = await proxied.start();
 	const codes = [];
 	for (let i = 0; i < 6; i++) {
@@ -219,7 +219,7 @@ test("wallpapers: lists media in the folder, streams with range requests, and se
 	writeFileSync(join(dir, "shirasaya.mp4"), Buffer.alloc(64, 1));
 	writeFileSync(join(dir, "shirasaya.webm"), Buffer.alloc(64, 2));
 	writeFileSync(join(dir, "shirasaya.jpg"), Buffer.alloc(16, 3));
-	const w = await createEquinoxServer({ host: "127.0.0.1", port: 0, wallpaperDir: dir, logLevel: "silent" });
+	const w = await createShirasayaServer({ host: "127.0.0.1", port: 0, wallpaperDir: dir, logLevel: "silent" });
 	const { port: p } = await w.start();
 	const at = `http://127.0.0.1:${p}`;
 	assert.deepEqual(await (await fetch(`${at}/api/wallpapers`)).json(), [
@@ -247,7 +247,7 @@ test("wallpapers: lists media in the folder, streams with range requests, and se
 
 test("remote access: tunnel requests need pairing; local requests don't; the key is checked and rate limited", async () => {
 	const KEY = "k".repeat(16) + "0123456789abcdef0123";
-	const srv = await createEquinoxServer({ host: "127.0.0.1", port: 0, remoteKey: KEY, logLevel: "silent" });
+	const srv = await createShirasayaServer({ host: "127.0.0.1", port: 0, remoteKey: KEY, logLevel: "silent" });
 	const { port: p } = await srv.start();
 	const url = `http://127.0.0.1:${p}`;
 	const cf = { "CF-Connecting-IP": "198.51.100.4" };
@@ -290,8 +290,8 @@ test("remote access: tunnel requests need pairing; local requests don't; the key
 
 test("remote access stays off without a long enough key", async () => {
 	const { loadConfig } = await import("../../server/config.js");
-	assert.equal(loadConfig({ EQUINOX_REMOTE_KEY: "short" }).remoteKey, "");
-	const srv = await createEquinoxServer({ host: "127.0.0.1", port: 0, logLevel: "silent" });
+	assert.equal(loadConfig({ SHIRASAYA_REMOTE_KEY: "short" }).remoteKey, "");
+	const srv = await createShirasayaServer({ host: "127.0.0.1", port: 0, logLevel: "silent" });
 	const { port: p } = await srv.start();
 	assert.equal((await fetch(`http://127.0.0.1:${p}/api/health`, { headers: { "CF-Connecting-IP": "198.51.100.4" } })).status, 200);
 	assert.equal((await fetch(`http://127.0.0.1:${p}/pair`)).status === 401, false);
@@ -299,10 +299,18 @@ test("remote access stays off without a long enough key", async () => {
 });
 
 test("public remote access: no pairing, but each remote visitor still gets their own rate limit", async () => {
-	const srv = await createEquinoxServer({ host: "127.0.0.1", port: 0, remoteOpen: true, remoteKey: "x".repeat(40), httpRatePerMin: 2, logLevel: "silent" });
+	const srv = await createShirasayaServer({ host: "127.0.0.1", port: 0, remoteOpen: true, remoteKey: "x".repeat(40), httpRatePerMin: 2, logLevel: "silent" });
 	const { port: p } = await srv.start();
 	const get = (ip) => fetch(`http://127.0.0.1:${p}/api/health`, { headers: { "CF-Connecting-IP": ip } }).then((r) => r.status);
 	assert.deepEqual([await get("198.51.100.1"), await get("198.51.100.1"), await get("198.51.100.1")], [200, 200, 429]);
 	assert.equal(await get("198.51.100.2"), 200, "another visitor has their own budget");
 	await srv.stop(100);
+});
+
+test("settings from before the rename (EQUINOX_*) still apply, and SHIRASAYA_* wins when both are set", async () => {
+	const { loadConfig } = await import("../../server/config.js");
+	const c = loadConfig({ EQUINOX_ALLOWED_PORTS: "443", EQUINOX_ADMIN_TOKEN: "t".repeat(30), EQUINOX_LOG_LEVEL: "info", SHIRASAYA_LOG_LEVEL: "error" });
+	assert.deepEqual(c.allowedPorts, [443]);
+	assert.equal(c.adminToken, "t".repeat(30));
+	assert.equal(c.logLevel, "error");
 });

@@ -1,4 +1,4 @@
-// Equinox Launcher main process: supervises the Equinox server (run on Electron's own Node via
+// Shirasaya Launcher main process: supervises the Shirasaya server (run on Electron's own Node via
 // ELECTRON_RUN_AS_NODE), restarts it after crashes, and feeds status, stats and logs to the UI.
 const { app, BrowserWindow, ipcMain, shell, Tray, Menu, nativeImage, clipboard } = require("electron");
 const { fork } = require("node:child_process");
@@ -12,10 +12,15 @@ const { createTunnel } = require("./tunnel");
 const REPO = "sorrowcom/Equinox-Event-Horizon";
 const VERSION = app.getVersion();
 
-// Portable mode: a folder named "Equinox Data" next to the portable exe holds all settings, logs and
+// Portable mode: a folder named "Shirasaya Data" next to the portable exe holds all settings, logs and
 // wallpapers, so the launcher leaves nothing behind on the computer. Without it, AppData is used.
-const portableDir = process.env.PORTABLE_EXECUTABLE_DIR ? path.join(process.env.PORTABLE_EXECUTABLE_DIR, "Equinox Data") : "";
-if (portableDir && fs.existsSync(portableDir)) app.setPath("userData", portableDir);
+// Shirasaya was called Equinox: its "Equinox Data" and AppData "Equinox Launcher" folders keep working,
+// so nobody loses settings, wallpapers, the pairing key or the dashboard token.
+const exeDir = process.env.PORTABLE_EXECUTABLE_DIR || "";
+const portableDir = exeDir ? [path.join(exeDir, "Shirasaya Data"), path.join(exeDir, "Equinox Data")].find((d) => fs.existsSync(d)) : "";
+const legacyDir = path.join(app.getPath("appData"), "Equinox Launcher");
+if (portableDir) app.setPath("userData", portableDir);
+else if (!fs.existsSync(app.getPath("userData")) && fs.existsSync(legacyDir)) app.setPath("userData", legacyDir);
 
 if (!app.requestSingleInstanceLock()) app.quit();
 
@@ -213,19 +218,19 @@ async function start() {
 	if (child) return;
 	clearTimeout(restartTimer);
 	wantRunning = true;
-	if (!fs.existsSync(serverEntry)) return setState("crashed", "Server files are missing from this installation. Reinstall Equinox Launcher.");
+	if (!fs.existsSync(serverEntry)) return setState("crashed", "Server files are missing from this installation. Reinstall Shirasaya Launcher.");
 	setState("starting");
 	const host = settings.lan ? "0.0.0.0" : "127.0.0.1";
 	const p = await findPort(settings.port, host);
 	if (!p) return setState("crashed", `Ports ${settings.port}–${settings.port + 19} are all in use. Choose another port in Settings.`);
 	if (p !== settings.port) log(`Port ${settings.port} is in use; using ${p} instead.`, "warn");
 	adminToken = randomBytes(24).toString("base64url");
-	const access = settings.httpsUrl ? { EQUINOX_PUBLIC_URL: settings.httpsUrl } : {};
+	const access = settings.httpsUrl ? { SHIRASAYA_PUBLIC_URL: settings.httpsUrl } : {};
 	fs.mkdirSync(wallDir, { recursive: true });
 	child = fork(serverEntry, [], {
 		cwd: serverRoot,
 		stdio: ["ignore", "pipe", "pipe", "ipc"],
-		env: { ...process.env, ELECTRON_RUN_AS_NODE: "1", NODE_ENV: "production", PORT: String(p), HOST: host, EQUINOX_ADMIN_TOKEN: adminToken, EQUINOX_LOG_LEVEL: "warn", EQUINOX_FORCE_HTTPS: "false", EQUINOX_WALLPAPERS: wallDir, EQUINOX_REMOTE_KEY: remoteKey, EQUINOX_REMOTE_OPEN: String(settings.remotePublic), ...access },
+		env: { ...process.env, ELECTRON_RUN_AS_NODE: "1", NODE_ENV: "production", PORT: String(p), HOST: host, SHIRASAYA_ADMIN_TOKEN: adminToken, SHIRASAYA_LOG_LEVEL: "warn", SHIRASAYA_FORCE_HTTPS: "false", SHIRASAYA_WALLPAPERS: wallDir, SHIRASAYA_REMOTE_KEY: remoteKey, SHIRASAYA_REMOTE_OPEN: String(settings.remotePublic), ...access },
 	});
 	const proc = child;
 	proc.stdout.on("data", (d) => String(d).split("\n").forEach((l) => log(l)));
@@ -318,7 +323,7 @@ async function pollStats() {
 // also sees pre-releases. Nothing is downloaded until the user asks. ----
 async function latestRelease() {
 	const exp = settings.channel === "experimental";
-	const r = await fetch(`https://api.github.com/repos/${REPO}/releases${exp ? "?per_page=10" : "/latest"}`, { headers: { Accept: "application/vnd.github+json", "User-Agent": "Equinox-Launcher" }, signal: AbortSignal.timeout(10000) });
+	const r = await fetch(`https://api.github.com/repos/${REPO}/releases${exp ? "?per_page=10" : "/latest"}`, { headers: { Accept: "application/vnd.github+json", "User-Agent": "Shirasaya-Launcher" }, signal: AbortSignal.timeout(10000) });
 	if (!r.ok) throw new Error(`GitHub returned ${r.status}`);
 	const body = await r.json();
 	const rel = exp ? body.find((x) => !x.draft) : body;
@@ -384,7 +389,7 @@ function createWindow() {
 		minWidth: 720,
 		minHeight: 560,
 		backgroundColor: "#060608",
-		title: "Equinox Launcher",
+		title: "Shirasaya Launcher",
 		icon: path.join(__dirname, "..", "build", "icon.png"),
 		autoHideMenuBar: true,
 		show: false,
@@ -409,11 +414,11 @@ function createWindow() {
 function updateTray() {
 	if (!tray) return;
 	const running = state === "running";
-	tray.setToolTip(`Equinox Launcher: ${state}${running ? ` on port ${port}` : ""}`);
+	tray.setToolTip(`Shirasaya Launcher: ${state}${running ? ` on port ${port}` : ""}`);
 	tray.setContextMenu(Menu.buildFromTemplate([
 		{ label: running ? `Running on port ${port}` : `Server ${state}`, enabled: false },
 		{ type: "separator" },
-		{ label: "Open Equinox", enabled: running, click: () => shell.openExternal(`http://localhost:${port}`) },
+		{ label: "Open Shirasaya", enabled: running, click: () => shell.openExternal(`http://localhost:${port}`) },
 		{ label: "Show launcher", click: () => (win ? win.show() : createWindow()) },
 		{ label: running ? "Stop server" : "Start server", click: () => (running ? stop() : start()) },
 		{ label: "Restart server", enabled: running, click: restart },
@@ -547,7 +552,7 @@ app.whenReady().then(() => {
 	tray = new Tray(icon);
 	tray.on("click", () => (win ? win.show() : createWindow()));
 	updateTray();
-	log(`Equinox Launcher ${VERSION} (Electron ${process.versions.electron}, Node ${process.versions.node})`);
+	log(`Shirasaya Launcher ${VERSION} (Electron ${process.versions.electron}, Node ${process.versions.node})`);
 	if (settings.autoStart) start();
 	setInterval(pollStats, 2000);
 });

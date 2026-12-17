@@ -1,5 +1,5 @@
 // Relay health and failover. Candidates are only relays someone configured: this server's own,
-// backups its operator lists in EQUINOX_RELAYS, and ones the user added. Nothing is discovered or
+// backups its operator lists in SHIRASAYA_RELAYS, and ones the user added. Nothing is discovered or
 // invented. Every number shown comes from a real probe made in this browser.
 import { create } from "zustand";
 import { measureRelay, ownWispUrl, setRelay } from "../proxy/engine";

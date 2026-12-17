@@ -1,5 +1,5 @@
-// Privacy and Security Center: what Equinox keeps, who can see what, and the controls for each.
-// Copy here must stay accurate: Equinox is a proxy browser, not an anonymity tool.
+// Privacy and Security Center: what Shirasaya keeps, who can see what, and the controls for each.
+// Copy here must stay accurate: Shirasaya is a proxy browser, not an anonymity tool.
 import { motion } from "motion/react";
 import { useEffect, useState, type ReactNode } from "react";
 import { Shield, Trash2, Eye, Server, HardDrive, Lock, Cookie, Ban } from "lucide-react";
@@ -40,10 +40,10 @@ export default function PrivacyCenter({ open, onClose }: { open: boolean; onClos
 		<Sheet open={open} onClose={onClose} title="Privacy and security" icon={Shield} width={760}>
 			<motion.div variants={stagger(0.05)} initial="hidden" animate="show" className="grid gap-3 p-5 sm:grid-cols-2">
 				<Card icon={Eye} title="Who can see your browsing">
-					<p>Equinox fetches sites through its server, so the sites you visit see the server's address instead of yours. That isn't anonymity:</p>
+					<p>Shirasaya fetches sites through its server, so the sites you visit see the server's address instead of yours. That isn't anonymity:</p>
 					<ul className="mt-2 list-disc space-y-1 pl-4 text-mute">
-						<li>Whoever runs the Equinox server can see which sites you visit.</li>
-						<li>Your network can see that you use Equinox, and when.</li>
+						<li>Whoever runs the Shirasaya server can see which sites you visit.</li>
+						<li>Your network can see that you use Shirasaya, and when.</li>
 						<li>Sites still see everything you do on them, including sign-ins.</li>
 					</ul>
 				</Card>
@@ -93,12 +93,12 @@ export default function PrivacyCenter({ open, onClose }: { open: boolean; onClos
 					<ul className="list-disc space-y-1 pl-4">
 						<li>Only connects to public addresses; local networks and the server's own machine are refused.</li>
 						<li>Ports: {ports ? ports.join(", ") : "web ports only"}.</li>
-						<li>Relay connections are accepted only from Equinox's own page, with limits per visitor.</li>
+						<li>Relay connections are accepted only from Shirasaya's own page, with limits per visitor.</li>
 						<li>No page addresses are written to the server's logs.</li>
 					</ul>
 				</Card>
-				<Card icon={Shield} title="What Equinox won't do">
-					<p>Equinox doesn't disguise itself as another site or hide in about:blank pages, and it doesn't get around school or workplace monitoring. If a network blocks Equinox, the administrator's rules apply.</p>
+				<Card icon={Shield} title="What Shirasaya won't do">
+					<p>Shirasaya doesn't disguise itself as another site or hide in about:blank pages, and it doesn't get around school or workplace monitoring. If a network blocks Shirasaya, the administrator's rules apply.</p>
 				</Card>
 			</motion.div>
 		</Sheet>

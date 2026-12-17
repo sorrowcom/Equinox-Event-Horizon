@@ -3,7 +3,7 @@
 <head>
 	<meta charset="utf-8" />
 	<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'none'" />
-	<title>Equinox Launcher</title>
+	<title>Shirasaya Launcher</title>
 	<link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -12,18 +12,15 @@
 			<svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
 				<defs>
 					<linearGradient id="metal" x1="14" y1="14" x2="50" y2="50" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffffff" /><stop offset="0.55" stop-color="#7d828d" /><stop offset="1" stop-color="#d9dbe1" /></linearGradient>
-					<linearGradient id="orb" x1="5" y1="0" x2="59" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity="0" /><stop offset="0.5" stop-color="#fff" stop-opacity="0.95" /><stop offset="1" stop-color="#fff" stop-opacity="0" /></linearGradient>
-					<clipPath id="front"><rect x="0" y="32" width="64" height="40" /></clipPath>
 					<radialGradient id="light"><stop offset="0" stop-color="#ffffff" /><stop offset="0.35" stop-color="#ffffff" stop-opacity="0.85" /><stop offset="1" stop-color="#ffffff" stop-opacity="0" /></radialGradient>
 				</defs>
-				<ellipse class="orbit" cx="32" cy="32" rx="27" ry="6.8" fill="none" stroke="url(#orb)" stroke-width="1.3" stroke-opacity="0.45" transform="rotate(-16 32 32)" />
 				<circle cx="32" cy="32" r="15.5" fill="#000" />
 				<circle class="ring" cx="32" cy="32" r="18" fill="none" stroke="url(#metal)" stroke-width="4.5" transform="rotate(-90 32 32)" />
-				<ellipse class="orbit" cx="32" cy="32" rx="27" ry="6.8" fill="none" stroke="url(#orb)" stroke-width="1.8" clip-path="url(#front)" transform="rotate(-16 32 32)" />
+				<path class="petal" transform="translate(30.5 33.5) rotate(36)" d="M0 8.6 C-8.4 4.6 -8.2 -4.8 -3.6 -8.4 L0 -4.6 L3.6 -8.4 C8.2 -4.8 8.4 4.6 0 8.6 Z" fill="#f2f2f4" />
 				<circle class="glow" cx="45.8" cy="20.4" r="9" fill="url(#light)" />
 				<circle class="spark" cx="45.8" cy="20.4" r="2.6" fill="#fff" />
 			</svg>
-			<span class="word" aria-label="Equinox"><span>E</span><span>q</span><span>u</span><span>i</span><span>n</span><span>o</span><span>x</span></span>
+			<span class="word" aria-label="Shirasaya"><span>E</span><span>q</span><span>u</span><span>i</span><span>n</span><span>o</span><span>x</span></span>
 			<span class="sub">Launcher</span>
 			<span class="ver" id="ver"></span>
 		</div>
@@ -32,11 +29,11 @@
 
 	<main>
 		<section id="welcome" class="welcome card" hidden>
-			<h2>Welcome to Equinox</h2>
-			<p>This launcher runs the Equinox server on this computer. Start it, then choose Open Equinox to use it in your browser. It keeps running in the tray when you close this window; quit from the tray icon.</p>
+			<h2>Welcome to Shirasaya</h2>
+			<p>This launcher runs the Shirasaya server on this computer. Start it, then choose Open Shirasaya to use it in your browser. It keeps running in the tray when you close this window; quit from the tray icon.</p>
 			<p>Anyone who can reach the server's address can use it, so it only listens on this computer until you turn on the local network in Settings.</p>
 			<div class="row">
-				<label class="inline"><input type="checkbox" id="welcomeOpen" /> Open Equinox in my browser whenever the server starts</label>
+				<label class="inline"><input type="checkbox" id="welcomeOpen" /> Open Shirasaya in my browser whenever the server starts</label>
 				<button id="welcomeDone" class="primary">Get started</button>
 			</div>
 		</section>
@@ -50,7 +47,7 @@
 			</div>
 			<div class="actions">
 				<select id="profile" aria-label="Profile" hidden></select>
-				<button id="open" class="primary" disabled>Open Equinox</button>
+				<button id="open" class="primary" disabled>Open Shirasaya</button>
 				<button id="toggle">Stop server</button>
 				<button id="restart">Restart</button>
 			</div>
@@ -66,14 +63,14 @@
 
 		<section class="remote card" aria-live="polite">
 			<div class="row">
-				<h2>Use Equinox anywhere</h2>
+				<h2>Use Shirasaya anywhere</h2>
 				<button id="remoteToggle" class="ghost" disabled>Turn on remote access</button>
 			</div>
-			<p id="remoteText" class="detail">Reach this Equinox from your phone or another computer on any network, through a free Cloudflare tunnel. The first time, the launcher downloads cloudflared (about 56 MB) from Cloudflare and checks its SHA-256.</p>
+			<p id="remoteText" class="detail">Reach this Shirasaya from your phone or another computer on any network, through a free Cloudflare tunnel. The first time, the launcher downloads cloudflared (about 56 MB) from Cloudflare and checks its SHA-256.</p>
 			<div id="remoteOn" class="pairing" hidden>
-				<p>Equinox is online at <code id="remoteUrl"></code> <button id="copyRemote" class="ghost">Copy address</button></p>
-				<p id="pairText">Only your paired devices get in. On each phone or computer, open the pairing link once (send it to yourself); after that it opens Equinox directly. A new random address means pairing again.</p>
-				<p id="publicText" class="warn-s" hidden>Public: anyone who has this address can use Equinox through your PC and your internet connection, and websites see your home IP address for everything they do. Your home network stays blocked, and each visitor is rate limited.</p>
+				<p>Shirasaya is online at <code id="remoteUrl"></code> <button id="copyRemote" class="ghost">Copy address</button></p>
+				<p id="pairText">Only your paired devices get in. On each phone or computer, open the pairing link once (send it to yourself); after that it opens Shirasaya directly. A new random address means pairing again.</p>
+				<p id="publicText" class="warn-s" hidden>Public: anyone who has this address can use Shirasaya through your PC and your internet connection, and websites see your home IP address for everything they do. Your home network stays blocked, and each visitor is rate limited.</p>
 				<div class="row" id="pairRow">
 					<button id="copyPair" class="ghost">Copy pairing link</button>
 					<button id="unpair" class="ghost">Unpair all devices</button>
@@ -106,7 +103,7 @@
 			<ul id="urls"><li class="empty">Available once the server is running.</li></ul>
 			<div class="token">
 				<span class="lbl">Dashboard token</span>
-				<span class="hint">Paste it in Equinox under Menu, Server dashboard. It changes every time the server starts.</span>
+				<span class="hint">Paste it in Shirasaya under Menu, Server dashboard. It changes every time the server starts.</span>
 				<button id="copyToken" class="ghost" disabled>Copy token</button>
 			</div>
 		</section>
@@ -132,16 +129,16 @@
 				<label>Port <input type="number" id="port" min="1024" max="65535" /></label>
 				<label class="inline"><input type="checkbox" id="lan" /> Listen on the local network</label>
 				<label>HTTPS address <input type="url" id="httpsUrl" placeholder="https://my-pc.example.ts.net" spellcheck="false" /></label>
-				<p class="hint">Phones and other computers run Equinox's proxy only over HTTPS. Tailscale gives this PC an HTTPS address that only your own devices can reach: install it on this PC and your devices, run <code>tailscale serve --bg 8080</code> here (use the port above), and paste the https address it prints. All browsing then goes through this PC. Anyone who can reach these addresses can use Equinox through this PC, so only share them with people you trust.</p>
+				<p class="hint">Phones and other computers run Shirasaya's proxy only over HTTPS. Tailscale gives this PC an HTTPS address that only your own devices can reach: install it on this PC and your devices, run <code>tailscale serve --bg 8080</code> here (use the port above), and paste the https address it prints. All browsing then goes through this PC. Anyone who can reach these addresses can use Shirasaya through this PC, so only share them with people you trust.</p>
 				<label class="inline"><input type="checkbox" id="autoStart" /> Start the server when the launcher opens</label>
 				<label class="inline"><input type="checkbox" id="autoRestart" /> Restart the server if it crashes</label>
-				<label class="inline"><input type="checkbox" id="openOnStart" /> Open Equinox in my browser after starting</label>
+				<label class="inline"><input type="checkbox" id="openOnStart" /> Open Shirasaya in my browser after starting</label>
 				<label class="inline"><input type="checkbox" id="closeToTray" /> Keep running in the tray when closed</label>
 				<label class="inline"><input type="checkbox" id="checkUpdates" /> Check GitHub for new releases</label>
 				<label>Updates <select id="channel" aria-label="Update channel"><option value="stable">Stable releases</option><option value="experimental">Experimental (includes pre-releases)</option></select></label>
 				<p id="settingsNote" class="hint" hidden></p>
 				<div class="row">
-					<p class="hint">Wallpapers: put MP4, WebM or image files in this folder and they appear in Equinox's Wallpaper Studio. Name one gargantua.mp4 to make it the default.</p>
+					<p class="hint">Wallpapers: put MP4, WebM or image files in this folder and they appear in Shirasaya's Wallpaper Studio. Name one gargantua.mp4 to make it the default.</p>
 					<button id="openWallpapers" class="ghost">Open wallpapers folder</button>
 				</div>
 
@@ -174,12 +171,12 @@
 				<button id="changelog" class="ghost">Full changelog</button>
 			</div>
 			<ul>
-				<li>Use Equinox anywhere: a Cloudflare Tunnel address for your devices on any network, with device pairing.</li>
+				<li>Use Shirasaya anywhere: a Cloudflare Tunnel address for your devices on any network, with device pairing.</li>
 				<li>Lite mode for weak devices, clear liquid glass panels, a new mark and a brighter opening.</li>
 				<li>Live video wallpapers with a seamless loop, plus your own videos, images and GIFs in Wallpaper Studio.</li>
-				<li>A new home: the EQUINOX wordmark, a dock that magnifies under the cursor, sets of shortcuts and an immersive view.</li>
-				<li>No more access code: Equinox opens directly. Anyone who can reach your server can use it.</li>
-				<li>Equinox AI asks before it shares a page, and can regenerate, edit, search and export chats.</li>
+				<li>A new home: the SHIRASAYA wordmark, a dock that magnifies under the cursor, sets of shortcuts and an immersive view.</li>
+				<li>No more access code: Shirasaya opens directly. Anyone who can reach your server can use it.</li>
+				<li>Shirasaya AI asks before it shares a page, and can regenerate, edit, search and export chats.</li>
 				<li>This launcher: update channels, a reset option, a first-launch welcome and a portable data folder.</li>
 			</ul>
 		</section>
@@ -187,7 +184,7 @@
 		<section class="help card">
 			<h2>Troubleshooting</h2>
 			<details>
-				<summary>Pages say "Equinox can't reach its server" or "The relay connection is blocked"</summary>
+				<summary>Pages say "Shirasaya can't reach its server" or "The relay connection is blocked"</summary>
 				<p>Security software or a browser extension is stopping WebSocket connections to <code>/wisp/</code>. Allow localhost in your antivirus web shield or turn off the extension for this page, then reload.</p>
 			</details>
 			<details>
@@ -196,7 +193,7 @@
 			</details>
 			<details>
 				<summary>Other devices can't use the proxy</summary>
-				<p>Browsers only allow the proxy's service worker over HTTPS or on localhost. For other devices, put Equinox behind HTTPS (see the deployment guide on GitHub).</p>
+				<p>Browsers only allow the proxy's service worker over HTTPS or on localhost. For other devices, put Shirasaya behind HTTPS (see the deployment guide on GitHub).</p>
 			</details>
 		</section>
 	</main>

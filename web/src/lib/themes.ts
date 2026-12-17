@@ -42,7 +42,7 @@ const dark = (p: Partial<Palette> = {}): Palette => ({
 export const DEFAULT_PALETTE = dark();
 
 export const PRESET_THEMES: ThemeDef[] = [
-	{ id: "original", name: "Equinox Original", builtIn: true, values: { palette: dark(), light: false, accentA: "#c9ccd4", accentB: "#ffffff", scene: "eventhorizon", font: "geist" } },
+	{ id: "original", name: "Shirasaya Original", builtIn: true, values: { palette: dark(), light: false, accentA: "#c9ccd4", accentB: "#ffffff", scene: "eventhorizon", font: "geist" } },
 	{
 		id: "obsidian",
 		name: "Obsidian",
@@ -188,7 +188,7 @@ export function sanitizeThemeValues(raw: unknown): Partial<ThemeValues> {
 
 /** Parses an exported theme file. Accepts at most 64 KB of JSON. */
 export function parseThemeFile(text: string): ThemeDef {
-	if (text.length > 65_536) throw new Error("The file is too large to be an Equinox theme.");
+	if (text.length > 65_536) throw new Error("The file is too large to be an Shirasaya theme.");
 	let data: unknown;
 	try {
 		data = JSON.parse(text);
@@ -196,7 +196,7 @@ export function parseThemeFile(text: string): ThemeDef {
 		throw new Error("The file isn't valid JSON.");
 	}
 	const d = data as { equinoxTheme?: unknown; name?: unknown; values?: unknown };
-	if (!d || d.equinoxTheme !== 1) throw new Error("This isn't an Equinox theme file.");
+	if (!d || d.equinoxTheme !== 1) throw new Error("This isn't an Shirasaya theme file.");
 	const name = typeof d.name === "string" && d.name.trim() ? d.name.trim().slice(0, 40) : "Imported theme";
 	return { id: `custom-${Math.random().toString(36).slice(2, 9)}`, name, values: sanitizeThemeValues(d.values) };
 }

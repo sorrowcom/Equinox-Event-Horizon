@@ -29,7 +29,7 @@ const SECTIONS = [
 ] as const;
 
 const ACCENTS = [
-	{ a: "#aab6cc", b: "#eadcc2", name: "Equinox" },
+	{ a: "#aab6cc", b: "#eadcc2", name: "Shirasaya" },
 	{ a: "#c9ccd3", b: "#f3f1ec", name: "Silver" },
 	{ a: "#8fb3d9", b: "#c9e2f5", name: "Glacier" },
 	{ a: "#b7a3e0", b: "#e6d6f2", name: "Twilight" },
@@ -208,7 +208,7 @@ function useRows(): Row[] {
 			: []),
 		{ id: "motion", section: "appearance", label: "Animation intensity", keys: "motion speed", reset: ["motionIntensity"], control: <Slider label="Animation intensity" value={st.motionIntensity} onChange={(v) => set({ motionIntensity: v })} format={(v) => `${Math.round(v * 100)}%`} /> },
 		{ id: "density", section: "appearance", label: "Interface density", keys: "compact spacing", reset: ["density"], control: <Segmented label="Density" value={st.density} onChange={(v) => set({ density: v })} options={[{ value: "compact", label: "Compact" }, { value: "comfortable", label: "Comfortable" }]} /> },
-		{ id: "zoom", section: "appearance", label: "Interface zoom", desc: "Scales Equinox itself, not the websites you visit.", keys: "size scale font typography", reset: ["uiScale"], control: <Slider label="Interface zoom" min={0.8} max={1.3} step={0.05} value={st.uiScale} onChange={(v) => set({ uiScale: v })} format={(v) => `${Math.round(v * 100)}%`} /> },
+		{ id: "zoom", section: "appearance", label: "Interface zoom", desc: "Scales Shirasaya itself, not the websites you visit.", keys: "size scale font typography", reset: ["uiScale"], control: <Slider label="Interface zoom" min={0.8} max={1.3} step={0.05} value={st.uiScale} onChange={(v) => set({ uiScale: v })} format={(v) => `${Math.round(v * 100)}%`} /> },
 		{ id: "tabwidth", section: "appearance", label: "Tab width", reset: ["tabWidth"], control: <Segmented label="Tab width" value={st.tabWidth} onChange={(v) => set({ tabWidth: v })} options={[{ value: "compact", label: "Compact" }, { value: "regular", label: "Regular" }, { value: "wide", label: "Wide" }]} /> },
 		{ id: "shortcutstyle", section: "appearance", label: "Shortcut style", reset: ["shortcutStyle"], control: <Segmented label="Shortcut style" value={st.shortcutStyle} onChange={(v) => set({ shortcutStyle: v })} options={[{ value: "tiles", label: "Tiles" }, { value: "minimal", label: "Minimal" }]} /> },
 		{ id: "transitions", section: "appearance", label: "Transition speed", keys: "animation duration", reset: ["transitionSpeed"], control: <Slider label="Transition speed" min={0.5} max={2} step={0.1} value={st.transitionSpeed} onChange={(v) => set({ transitionSpeed: v })} format={(v) => `${v.toFixed(1)}x`} /> },
@@ -218,8 +218,8 @@ function useRows(): Row[] {
 		{ id: "homestatus", section: "appearance", label: "Home: status line", keys: "layout server", control: <Switch label="Status line" checked={st.homeShowStatus} onChange={(v) => set({ homeShowStatus: v })} /> },
 
 		// Browsing
-		{ id: "engine", section: "browsing", label: "Search engine", desc: "Startpage and Bing returned results in Equinox's tests. Google, DuckDuckGo and Brave Search showed bot checks or errors.", keys: "default search", reset: ["searchEngine"], control: <Select label="Search engine" value={st.searchEngine} onChange={(v) => set({ searchEngine: v })} options={Object.entries(SEARCH_ENGINES).map(([k, v]) => ({ value: k as S["searchEngine"], label: v.name }))} /> },
-		{ id: "suggest", section: "browsing", label: "Search suggestions", desc: "Sends what you type to DuckDuckGo's suggestion service through the Equinox server.", reset: ["searchSuggestions"], control: <Switch label="Search suggestions" checked={st.searchSuggestions} onChange={(v) => set({ searchSuggestions: v })} /> },
+		{ id: "engine", section: "browsing", label: "Search engine", desc: "Startpage and Bing returned results in Shirasaya's tests. Google, DuckDuckGo and Brave Search showed bot checks or errors.", keys: "default search", reset: ["searchEngine"], control: <Select label="Search engine" value={st.searchEngine} onChange={(v) => set({ searchEngine: v })} options={Object.entries(SEARCH_ENGINES).map(([k, v]) => ({ value: k as S["searchEngine"], label: v.name }))} /> },
+		{ id: "suggest", section: "browsing", label: "Search suggestions", desc: "Sends what you type to DuckDuckGo's suggestion service through the Shirasaya server.", reset: ["searchSuggestions"], control: <Switch label="Search suggestions" checked={st.searchSuggestions} onChange={(v) => set({ searchSuggestions: v })} /> },
 		{ id: "startup", section: "browsing", label: "On startup", keys: "session restore homepage", reset: ["startup", "startupUrl"], control: <Select label="On startup" value={st.startup} onChange={(v) => set({ startup: v })} options={[{ value: "restore", label: "Restore last session" }, { value: "home", label: "Open the home page" }, { value: "url", label: "Open a page" }]} /> },
 		...(st.startup === "url" ? [{ id: "startupurl", section: "browsing", label: "Startup page", keys: "homepage", control: <input value={st.startupUrl} onChange={(e) => set({ startupUrl: e.target.value.slice(0, 2000) })} placeholder="https://en.wikipedia.org" aria-label="Startup page address" className="h-8 w-64 rounded-[var(--radius-sm)] bg-umbra-2 px-2.5 font-mono text-[12px] outline-none hairline focus:bg-penumbra" /> } as Row] : []),
 		{ id: "vtabs", section: "browsing", label: "Vertical tabs", keys: "sidebar", reset: ["verticalTabs"], control: <Switch label="Vertical tabs" checked={st.verticalTabs} onChange={(v) => set({ verticalTabs: v })} /> },
@@ -256,7 +256,7 @@ function useRows(): Row[] {
 		{ id: "clearsession", section: "privacy", label: "Clear site data", desc: "Removes cookies, caches and storage that proxied sites saved. You'll be signed out of sites.", keys: "cookies cache session", control: <button className={btn} onClick={async () => { await clearProxyData(); toast("Site data cleared", { kind: "success" }); }}><Trash2 size={13} /> Clear site data</button> },
 		{ id: "sessions", section: "privacy", label: "Saved session", desc: `${useStore.getState().tabs.filter((t) => !t.private).length} tabs will be restored next time. Private tabs are never saved.`, keys: "session management restore", control: <button className={btn} onClick={() => { useStore.setState({ closed: [] }); set({ startup: "home" }); toast("Session won't be restored"); }}>Forget session</button> },
 		{ id: "perms", section: "privacy", label: "Site permissions", desc: "Camera, microphone, location, USB and payment access are blocked for every proxied site.", keys: "camera microphone location", control: null },
-		{ id: "privacyinfo", section: "privacy", label: "What the server sees", desc: "The Equinox server relays your traffic, so it can see which sites you visit. It doesn't log page addresses. Your network and the sites themselves can still see your activity; Equinox isn't an anonymity tool.", control: null },
+		{ id: "privacyinfo", section: "privacy", label: "What the server sees", desc: "The Shirasaya server relays your traffic, so it can see which sites you visit. It doesn't log page addresses. Your network and the sites themselves can still see your activity; Shirasaya isn't an anonymity tool.", control: null },
 
 		// Performance
 		{ id: "lite", section: "performance", label: "Lite mode", desc: `For devices that can barely run anything: no blur, no video or 3D scenes (a still frame instead), minimal motion and no cursor trail. Automatic turns it on for weak devices${lowEndDevice() ? ", and this one qualifies, so it's on now" : "; this device doesn't need it"}, and again if frames stay slow.`, keys: "low end slow old phone chromebook battery fast", reset: ["lite"], control: <Segmented label="Lite mode" value={st.lite} onChange={(v) => set({ lite: v })} options={[{ value: "auto", label: "Automatic" }, { value: "on", label: "On" }, { value: "off", label: "Off" }]} /> },
@@ -272,10 +272,10 @@ function useRows(): Row[] {
 		{ id: "proxystatus", section: "advanced", label: "Proxy connection", desc: `Engine: ${engineState().state}. Server: ${status.online ? `online, ${status.latency} ms` : "unreachable"}. Transport: libcurl over Wisp.`, keys: "status network", control: null },
 		{ id: "swinfo", section: "advanced", label: "Service worker", desc: swInfo, control: <button className={btn} onClick={resetServiceWorker}><RotateCcw size={13} /> Reset</button> },
 		{ id: "diag", section: "advanced", label: "Network diagnostics", keys: "troubleshoot test", control: <DiagnosticsBlock /> },
-		{ id: "version", section: "advanced", label: "Version", desc: `Equinox ${__APP_VERSION__}, server ${status.version || "unknown"}`, keys: "about update", control: null },
+		{ id: "version", section: "advanced", label: "Version", desc: `Shirasaya ${__APP_VERSION__}, server ${status.version || "unknown"}`, keys: "about update", control: null },
 		{ id: "server", section: "advanced", label: "Server", desc: `${location.origin}${status.load ? `, load ${status.load}` : ""}`, control: null },
-		{ id: "standalone", section: "advanced", label: "Open in its own window", desc: "Opens Equinox in a minimal popup window. Your browser may block popups; allow them for this site if nothing happens.", keys: "standalone popup window", control: <button className={btn} onClick={openStandaloneWindow}><AppWindow size={13} /> Open window</button> },
-		{ id: "install", section: "advanced", label: "Install as an app", desc: canInstall() ? "Adds Equinox to your device like a regular app." : "Use your browser's Install or Add to Home Screen option. On iPhone and iPad: Share, then Add to Home Screen.", keys: "pwa", control: canInstall() ? <button className={btn} onClick={promptInstall}><MonitorDown size={13} /> Install</button> : null },
+		{ id: "standalone", section: "advanced", label: "Open in its own window", desc: "Opens Shirasaya in a minimal popup window. Your browser may block popups; allow them for this site if nothing happens.", keys: "standalone popup window", control: <button className={btn} onClick={openStandaloneWindow}><AppWindow size={13} /> Open window</button> },
+		{ id: "install", section: "advanced", label: "Install as an app", desc: canInstall() ? "Adds Shirasaya to your device like a regular app." : "Use your browser's Install or Add to Home Screen option. On iPhone and iPad: Share, then Add to Home Screen.", keys: "pwa", control: canInstall() ? <button className={btn} onClick={promptInstall}><MonitorDown size={13} /> Install</button> : null },
 		{ id: "fullscreen", section: "advanced", label: "Fullscreen", keys: "presentation", control: <button className={btn} onClick={toggleFullscreen}><Maximize2 size={13} /> Toggle fullscreen</button> },
 		{
 			id: "export",
@@ -313,7 +313,7 @@ function useRows(): Row[] {
 								if (Array.isArray(d.bookmarks)) s().setBookmarks(d.bookmarks.filter((x: { url?: string }) => typeof x.url === "string" && /^https?:/.test(x.url)));
 								toast("Settings imported", { kind: "success" });
 							} catch {
-								toast("That file isn't an Equinox settings export", { kind: "error" });
+								toast("That file isn't an Shirasaya settings export", { kind: "error" });
 							}
 						}}
 					/>
@@ -323,7 +323,7 @@ function useRows(): Row[] {
 		{ id: "autobackup", section: "advanced", label: "Automatic settings backup", desc: "Keeps the last 5 copies of your settings, shortcuts and bookmarks in this browser, saved once a day.", keys: "backup restore", reset: ["autoBackup"], control: <Switch label="Automatic backup" checked={st.autoBackup} onChange={(v) => set({ autoBackup: v })} /> },
 		{ id: "backups", section: "advanced", label: "Restore a backup", keys: "backup restore", control: <BackupList /> },
 		{ id: "resetall", section: "advanced", label: "Reset all settings", desc: "Keeps your history, bookmarks and shortcuts.", control: <button className={btn} onClick={() => confirm("Reset every setting to its default?") && (s().resetSettings(), toast("Settings reset"))}><RotateCcw size={13} /> Reset settings</button> },
-		{ id: "factory", section: "advanced", label: "Factory reset", desc: "Erases everything Equinox stores in this browser: tabs, history, bookmarks, shortcuts and settings.", control: <button className={`${btn} text-danger`} onClick={async () => { if (confirm("Erase all Equinox data in this browser? This can't be undone.")) { await clearProxyData(); s().factoryReset(); } }}><Trash2 size={13} /> Erase everything</button> },
+		{ id: "factory", section: "advanced", label: "Factory reset", desc: "Erases everything Shirasaya stores in this browser: tabs, history, bookmarks, shortcuts and settings.", control: <button className={`${btn} text-danger`} onClick={async () => { if (confirm("Erase all Shirasaya data in this browser? This can't be undone.")) { await clearProxyData(); s().factoryReset(); } }}><Trash2 size={13} /> Erase everything</button> },
 	];
 }
 

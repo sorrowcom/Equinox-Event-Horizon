@@ -55,8 +55,8 @@ button, input { font: inherit; }
 /* Opening, once per window: a point of light appears, the ring draws out of it, the letters rise. */
 .logo .spark, .logo .glow { transform-origin: 45.8px 20.4px; opacity: 0; animation: light 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.05s forwards; }
 .logo .glow { animation-name: bloom; animation-duration: 1.4s; }
-/* Opacity only: a CSS transform would replace the orbit's tilt. */
-.logo .orbit { opacity: 0; animation: fade 0.9s ease 1s forwards; }
+/* Opacity only: a CSS transform would replace the petal's own rotation. */
+.logo .petal { opacity: 0; animation: fade 0.9s ease 1s forwards; }
 @keyframes fade { to { opacity: 1; } }
 .logo .ring { stroke-dasharray: 114; stroke-dashoffset: 114; animation: draw 1s cubic-bezier(0.7, 0, 0.3, 1) 0.3s forwards; }
 @keyframes light { from { opacity: 0; transform: scale(0.2); } to { opacity: 1; transform: none; } }

@@ -155,7 +155,7 @@ export default function ThemeStudio({ open, onClose }: { open: boolean; onClose:
 					<div className="mt-6 flex items-center gap-4 rounded-[var(--radius-md)] bg-void p-4 hairline">
 						<Logo size={40} glow />
 						<div className="min-w-0 flex-1">
-							<p className="text-[15px] font-semibold tracking-[-0.02em] text-corona">Every change shows across Equinox right away</p>
+							<p className="text-[15px] font-semibold tracking-[-0.02em] text-corona">Every change shows across Shirasaya right away</p>
 							<p className="mt-1 text-[12.5px] leading-relaxed text-silver">Themes hold colours, scene, font, tab and toolbar style, and motion. Search, privacy and shortcuts are never part of a theme.</p>
 						</div>
 					</div>

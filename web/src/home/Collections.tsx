@@ -14,7 +14,7 @@ import { toast } from "../components/ui/toast";
 type Item = { key: string; title: string; url: string; icon?: string; favicon?: string };
 type Coll = "shortcuts" | "popular" | "recent" | "frequent";
 
-const STATUS_LABEL = { works: "Loads through Equinox", partial: "Partly works", blocked: "Doesn't work through the proxy", untested: "Not tested yet" } as const;
+const STATUS_LABEL = { works: "Loads through Shirasaya", partial: "Partly works", blocked: "Doesn't work through the proxy", untested: "Not tested yet" } as const;
 
 function SimpleTile({ it, onAdd }: { it: Item; onAdd?: () => void }) {
 	const site = siteForUrl(it.url);

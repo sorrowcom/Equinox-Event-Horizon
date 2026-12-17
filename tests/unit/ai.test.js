@@ -1,10 +1,10 @@
-// Equinox AI proxy tests. The upstream providers here are local stand-ins that speak each API's
-// documented streaming format, so these check Equinox's plumbing (validation, origin and rate
+// Shirasaya AI proxy tests. The upstream providers here are local stand-ins that speak each API's
+// documented streaming format, so these check Shirasaya's plumbing (validation, origin and rate
 // limits, streaming, refusals, keeping keys server-side), not any real model's answers.
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
-import { createEquinoxServer } from "../../server/index.js";
+import { createShirasayaServer } from "../../server/index.js";
 import { parseChat } from "../../server/ai.js";
 
 const KEY = "sk-test-not-a-real-key-0123456789";
@@ -44,7 +44,7 @@ const upstream = createServer((req, res) => {
 await new Promise((r) => upstream.listen(0, "127.0.0.1", r));
 const up = `http://127.0.0.1:${upstream.address().port}`;
 
-const app = await createEquinoxServer({
+const app = await createShirasayaServer({
 	host: "127.0.0.1",
 	port: 0,
 	logLevel: "silent",
@@ -121,7 +121,7 @@ test("other sites can't spend the quota, and the per-visitor rate limit holds", 
 });
 
 test("with no provider configured the feature is off", async () => {
-	const off = await createEquinoxServer({ host: "127.0.0.1", port: 0, logLevel: "silent", ai: { models: [], ratePerMin: 5, maxTokens: 1000, effort: "low" } });
+	const off = await createShirasayaServer({ host: "127.0.0.1", port: 0, logLevel: "silent", ai: { models: [], ratePerMin: 5, maxTokens: 1000, effort: "low" } });
 	const { port: p } = await off.start();
 	assert.deepEqual(await (await fetch(`http://127.0.0.1:${p}/api/ai/models`)).json(), { enabled: false, models: [] });
 	assert.equal((await fetch(`http://127.0.0.1:${p}/api/ai/chat`, { method: "POST", headers: { "Content-Type": "application/json", Origin: `http://127.0.0.1:${p}` }, body: "{}" })).status, 404);

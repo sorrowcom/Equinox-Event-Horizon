@@ -1,12 +1,12 @@
 # Handoff
 
-Where Equinox 1.0.0 stands, and what to know before changing it.
+Where Shirasaya 1.0.0 stands, and what to know before changing it.
 
 ## Layout
 
 ```
 server/          Fastify server, Wisp relay, security (config.js, security.js, index.js),
-                 ai.js (Equinox AI provider proxy)
+                 ai.js (Shirasaya AI provider proxy)
 web/             React app (Vite root). src/proxy/engine.ts is the only code that talks to Scramjet
   public/sw.js   Combined Scramjet + PWA service worker
 scripts/         dev runner, postbuild (runtime copy + precompression), icon generators, compat merge
@@ -26,7 +26,7 @@ npm run test:unit                             # server security tests
 npx playwright test --project=chromium --project=mobile
 npx playwright test compat.spec --project=compat --workers=3; node scripts/compat-merge.js
 cd launcher; npm ci; node node_modules/electron/install.js; npm run dist:win
-node launcher/test/smoke.mjs "<path to Equinox Launcher.exe>"
+node launcher/test/smoke.mjs "<path to Shirasaya Launcher.exe>"
 ```
 
 ## Things that will bite you
@@ -66,7 +66,7 @@ node launcher/test/smoke.mjs "<path to Equinox Launcher.exe>"
 
 - **Wallpaper videos are not in git.** `wallpapers/` is ignored because the supplied videos'
   redistribution rights weren't verified. The server lists whatever is in that folder (or
-  `EQUINOX_WALLPAPERS`); the launcher points it at its own data folder.
+  `SHIRASAYA_WALLPAPERS`); the launcher points it at its own data folder.
 - **The in-app browser pane of the Claude desktop app can't register the service worker**, so it
   shows "Proxy failed to start". Use Playwright's Chromium to check proxied pages.
 - **Python on Windows writes CRLF** unless you pass `newline=""`. The repository uses LF.

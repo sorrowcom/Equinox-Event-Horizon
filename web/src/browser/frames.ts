@@ -76,7 +76,7 @@ export type ReaderBlock = { tag: "h1" | "h2" | "h3" | "p" | "li" | "blockquote" 
 
 /**
  * Extracts readable content from the tab. Copies text only (never markup), so nothing from the page
- * can run inside Equinox; images keep their proxied same-origin URL.
+ * can run inside Shirasaya; images keep their proxied same-origin URL.
  */
 export function readerContent(id: string): { title: string; byline: string; blocks: ReaderBlock[] } | null {
 	const doc = frames.get(id)?.el.contentDocument;

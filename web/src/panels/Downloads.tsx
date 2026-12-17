@@ -31,7 +31,7 @@ export function statusLine(d: DL) {
 		case "cancelled":
 			return "Cancelled";
 		case "interrupted":
-			return "Interrupted when Equinox was closed or reloaded";
+			return "Interrupted when Shirasaya was closed or reloaded";
 	}
 }
 

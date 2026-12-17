@@ -2,7 +2,7 @@
   <img src="web/public/favicon.svg" width="72" height="72" alt="" />
 </p>
 
-<h1 align="center">Equinox</h1>
+<h1 align="center">Shirasaya</h1>
 
 <p align="center">A web proxy browser built on <a href="https://github.com/MercuryWorkshop/scramjet">Scramjet</a>. You get tabs, history and bookmarks, and every page loads through a server you run.</p>
 
@@ -12,15 +12,15 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-b9bdc7?labelColor=0e0f13" alt="License: AGPL-3.0" /></a>
 </p>
 
-![Equinox home page](docs/screenshots/home.png)
+![Shirasaya home page](docs/screenshots/home.png)
 
-Equinox runs as a small Node server. Websites load inside the Equinox interface. Their requests
+Shirasaya runs as a small Node server. Websites load inside the Shirasaya interface. Their requests
 are rewritten by Scramjet in a service worker, then tunnelled over a WebSocket (Wisp) to your
 server, which fetches them. This is a real proxy, not an iframe of the original site.
 
-> **What Equinox isn't:** it does not make you anonymous. Sites see the server's IP address. The
+> **What Shirasaya isn't:** it does not make you anonymous. Sites see the server's IP address. The
 > server's host can see connection metadata. Network administrators can see that you connect to
-> the Equinox server. Private tabs only stop Equinox from saving history and cookies on your device.
+> the Shirasaya server. Private tabs only stop Shirasaya from saving history and cookies on your device.
 
 ## Get it
 
@@ -38,24 +38,24 @@ token, and can download updates, keeping a file only if its SHA-256 matches the 
 | macOS (Apple silicon) | Not in 3.1.0 | GitHub had no macOS runner available for this release; build it from `launcher/` with `npm run dist:mac` |
 | Linux x64 | `…-linux-x86_64.AppImage` | Built on GitHub's Ubuntu runner, smoke-tested there unpacked; the AppImage and a Linux desktop weren't tested |
 
-Use Equinox anywhere: the launcher can give your PC a public HTTPS address through a Cloudflare
+Use Shirasaya anywhere: the launcher can give your PC a public HTTPS address through a Cloudflare
 Tunnel, so your other devices can use it from any network. Only devices you pair can use it,
 unless you choose to let anyone with the link in, and then everyone's browsing goes through your
 PC and internet connection. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#use-it-from-any-network-cloudflare-tunnel).
 
-Portable mode: create a folder named `Equinox Data` next to the portable exe and the launcher keeps
+Portable mode: create a folder named `Shirasaya Data` next to the portable exe and the launcher keeps
 its settings, logs and wallpapers there instead of in AppData.
 
 None of the builds are code-signed. On Windows, SmartScreen warns on first run (More info → Run
 anyway). On macOS, right-click the app and choose Open the first time. On Linux, run
 `chmod +x` on the AppImage first.
 
-![Equinox Launcher](docs/screenshots/launcher.png)
+![Shirasaya Launcher](docs/screenshots/launcher.png)
 
 ### Docker (for hosting)
 
 ```sh
-cp .env.example .env   # set EQUINOX_DOMAIN
+cp .env.example .env   # set SHIRASAYA_DOMAIN
 docker compose up -d --build
 ```
 
@@ -79,9 +79,9 @@ For development, `npm run dev` runs Vite with hot reload on port 5173, plus the 
 - **Prima Lux home:** live video wallpapers (bring your own, see docs/DEPLOYMENT.md), the Orbital
   Dock and constellations, and a ray-traced black hole as an alternative (four looks),
   and a new opening.
-- **Equinox AI:** a sidebar for chat, writing, code, translation, explanations and page
+- **Shirasaya AI:** a sidebar for chat, writing, code, translation, explanations and page
   summaries, using Claude or a local model server the server's operator sets up.
-- **Your devices, through your PC:** Equinox Launcher serves Equinox to your other devices. There
+- **Your devices, through your PC:** Shirasaya Launcher serves Shirasaya to your other devices. There
   is no password, so keep it on your own network or Tailscale. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#use-it-on-your-own-devices-served-from-your-pc).
 
 - **Home:** a video wallpaper, an animated scene (Event Horizon, Horizon, Orbit, Celestial, Minimal, Custom) or your own image. Also a search bar with an engine picker and grouped suggestions,
@@ -94,7 +94,7 @@ For development, `npm run dev` runs Vite with hot reload on port 5173, plus the 
   restore. Plus workspaces (optionally with separate cookies), resizable split view, reading
   mode, picture-in-picture, per-site zoom, snapshots, find in page and bangs (`!w`, `!g`, `!b`,
   `!d`, `!br`, `!s`).
-- **When a page won't load,** Equinox says whether the server, the relay connection or the site
+- **When a page won't load,** Shirasaya says whether the server, the relay connection or the site
   is the problem, and retries once by itself.
 - **Theme Studio:** nine themes, live colour editing, and save, duplicate, import and export.
 - **Private tabs:** a separate proxy controller whose cookies and history are never saved.
@@ -109,7 +109,7 @@ For development, `npm run dev` runs Vite with hot reload on port 5173, plus the 
 
 ### Keyboard shortcuts
 
-Browsers reserve `Ctrl T`, `Ctrl W` and `Ctrl N` for themselves, so Equinox defaults to `Alt`.
+Browsers reserve `Ctrl T`, `Ctrl W` and `Ctrl N` for themselves, so Shirasaya defaults to `Alt`.
 Every shortcut can be changed in Settings → Browsing.
 
 | Action | Keys | Action | Keys |
@@ -179,8 +179,8 @@ no browsing URLs are logged. These protections are covered by tests in `tests/un
   can't proxy anything.
 - Site-initiated downloads, DRM video (Netflix playback), WebRTC calls and pop-up sign-in flows are
   not supported or not tested.
-- The about:blank "cloaking" some proxies offer is deliberately not included. Equinox always
-  identifies itself as Equinox.
+- The about:blank "cloaking" some proxies offer is deliberately not included. Shirasaya always
+  identifies itself as Shirasaya.
 - The tab audio indicator updates when a page loads, not live.
 - Workspaces with separate cookies still share each site's local storage.
 - 2.0's animations were profiled in Chromium only.
@@ -193,5 +193,5 @@ Built on [Scramjet](https://github.com/MercuryWorkshop/scramjet),
 [Simple Icons](https://simpleicons.org) (CC0), and the typeface is
 [Geist](https://vercel.com/font) (OFL).
 
-Equinox is licensed under the [GNU AGPL-3.0](LICENSE). If you run a modified version as a public
+Shirasaya is licensed under the [GNU AGPL-3.0](LICENSE). If you run a modified version as a public
 service, you must offer its source to the people who use it.

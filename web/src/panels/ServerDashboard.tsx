@@ -65,7 +65,7 @@ export default function ServerDashboard({ open, onClose }: { open: boolean; onCl
 		const load = async () => {
 			try {
 				const r = await fetch("/api/admin/stats", { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
-				if (r.status === 404) throw new Error("The dashboard is turned off on this server. Set EQUINOX_ADMIN_TOKEN (at least 24 characters) and restart it. The desktop launcher sets one for you.");
+				if (r.status === 404) throw new Error("The dashboard is turned off on this server. Set SHIRASAYA_ADMIN_TOKEN (at least 24 characters) and restart it. The desktop launcher sets one for you.");
 				if (r.status === 401) throw new Error("That token isn't right. Copy it again from the launcher or the server's environment.");
 				if (!r.ok) throw new Error(`The server answered ${r.status}. Try again in a moment.`);
 				setStats(await r.json());
@@ -96,7 +96,7 @@ export default function ServerDashboard({ open, onClose }: { open: boolean; onCl
 					>
 						<KeyRound size={22} strokeWidth={1.5} className="mx-auto text-silver" />
 						<h3 className="mt-3 text-[15px] font-medium text-corona">Enter the admin token</h3>
-						<p className="mt-1.5 text-[12.5px] leading-relaxed text-mute">The launcher shows it under Server. Equinox keeps it only while this panel is open.</p>
+						<p className="mt-1.5 text-[12.5px] leading-relaxed text-mute">The launcher shows it under Server. Shirasaya keeps it only while this panel is open.</p>
 						<div className="mt-4 flex gap-2">
 							<input type="password" autoComplete="off" value={draft} onChange={(e) => setDraft(e.target.value)} aria-label="Admin token" className="h-9 flex-1 rounded-[var(--radius-sm)] bg-umbra-2 px-3 font-mono text-[12.5px] outline-none hairline focus:bg-penumbra" />
 							<button disabled={!draft.trim()} className="h-9 rounded-[var(--radius-sm)] bg-corona px-3.5 text-[13px] font-medium text-void disabled:opacity-40">
@@ -115,7 +115,7 @@ export default function ServerDashboard({ open, onClose }: { open: boolean; onCl
 							<span className="flex items-center gap-1.5">
 								<span className="size-1.5 rounded-full bg-ok" /> Running for {dur(stats.uptime)}
 							</span>
-							<span>Equinox {stats.version}</span>
+							<span>Shirasaya {stats.version}</span>
 							<span>Node {stats.node}</span>
 							<span>{stats.platform}</span>
 							<span className="ml-auto flex items-center gap-1.5 text-mute">

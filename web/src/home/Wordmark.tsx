@@ -1,4 +1,4 @@
-// The Equinox wordmark (Prima Lux): the first-light mark beside EQUINOX in light, widely tracked
+// The Shirasaya wordmark (Prima Lux): the first-light mark beside SHIRASAYA in light, widely tracked
 // capitals of Geist, cut in brushed metal.
 //
 // Entrance (one GSAP timeline): the mark turns in, the letters rise out of a mask one by one while
@@ -11,9 +11,9 @@ import gsap from "gsap";
 import { Logo } from "../components/ui/Logo";
 import { gsapEase, reducedMotion } from "../lib/motion";
 
-const WORD = "EQUINOX";
+const WORD = "SHIRASAYA";
 const BASE_WEIGHT = 300;
-const TRACK = "0.3em";
+const TRACK = "0.2em";
 
 export function Wordmark({ play = true, className = "", size = 76 }: { play?: boolean; className?: string; size?: number }) {
 	const root = useRef<HTMLDivElement>(null);
@@ -82,7 +82,7 @@ export function Wordmark({ play = true, className = "", size = 76 }: { play?: bo
 	}, []);
 
 	return (
-		<div ref={root} className={`relative flex select-none items-center ${className}`} style={{ fontSize: size }} role="img" aria-label="Equinox">
+		<div ref={root} className={`relative flex select-none items-center ${className}`} style={{ fontSize: size }} role="img" aria-label="Shirasaya">
 			<span data-mark className="mr-[0.42em] inline-block">
 				<Logo size={Math.round(size * 1.05)} glow />
 			</span>

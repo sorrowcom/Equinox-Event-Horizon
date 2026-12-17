@@ -143,7 +143,7 @@ function ProxyTab({ tab, active, box }: { tab: Tab; active: boolean; box?: CSSPr
 				{blocked && tab.query && <SearchBlocked key="sb" engine={blocked} onPick={(e) => searchWith(tab.id, e)} />}
 			</AnimatePresence>
 			<AnimatePresence>
-				{tab.error && <ErrorView key="err" title="Equinox couldn't start the proxy" detail={tab.error} onRetry={() => location.reload()} />}
+				{tab.error && <ErrorView key="err" title="Shirasaya couldn't start the proxy" detail={tab.error} onRetry={() => location.reload()} />}
 				{!tab.error && failure && (
 					<ErrorView
 						key="fail"

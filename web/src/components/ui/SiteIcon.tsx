@@ -1,5 +1,5 @@
 // Brand icons for shortcuts. simple-icons paths are drawn in the brand colour unless it is too dark
-// to read on Equinox's near-black, in which case they are drawn in corona white.
+// to read on Shirasaya's near-black, in which case they are drawn in corona white.
 import { Globe } from "lucide-react";
 import { useState } from "react";
 import icons from "../../data/brand-icons.json";

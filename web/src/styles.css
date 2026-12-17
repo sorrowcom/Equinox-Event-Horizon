@@ -2,7 +2,7 @@
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
 
-/* Equinox tokens. One signature: the equinox gradient (cool silver -> dawn), used sparingly. */
+/* Shirasaya tokens. One signature: the equinox gradient (cool silver -> dawn), used sparingly. */
 @theme {
 	--font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
 	--font-mono: "Geist Mono Variable", ui-monospace, monospace;
@@ -194,7 +194,7 @@ iframe.eqx-frame {
 	color-scheme: normal;
 }
 
-/* ---------- Interaction effects (Equinox motion system, CSS half) ---------- */
+/* ---------- Interaction effects (Shirasaya motion system, CSS half) ---------- */
 
 /* Cursor-following light: --mx/--my are written by installSpotlight() in lib/motion.ts. */
 .spot {
@@ -369,6 +369,9 @@ html[data-lite="true"] *::before,
 html[data-lite="true"] *::after {
 	-webkit-backdrop-filter: none !important;
 	backdrop-filter: none !important;
+}
+/* Decorative glows go too; the halo that keeps text readable on the wallpaper stays. */
+html[data-lite="true"] *:not(.legible) {
 	text-shadow: none !important;
 }
 html[data-lite="true"] .grain::after {
@@ -378,4 +381,21 @@ html[data-lite="true"] .lg,
 html[data-surface="solid"] .lg {
 	background: var(--color-umbra);
 	box-shadow: inset 0 0 0 1px var(--color-line);
+}
+
+/* ---- Legibility over any wallpaper ---- */
+.home-scrim {
+	background: radial-gradient(120% 55% at 50% 42%, rgb(0 0 0 / 0.55), rgb(0 0 0 / 0.2) 55%, transparent 80%);
+}
+@media (min-width: 768px) {
+	.home-scrim {
+		background: linear-gradient(to right, rgb(0 0 0 / 0.72), rgb(0 0 0 / 0.5) 30%, rgb(0 0 0 / 0.12) 52%, transparent 64%);
+	}
+}
+/* Small text that sits straight on the wallpaper: a soft dark halo, invisible on dark backgrounds. */
+.legible {
+	text-shadow: 0 1px 2px rgb(0 0 0 / 0.9), 0 0 14px rgb(0 0 0 / 0.85);
+}
+html[data-light] .legible {
+	text-shadow: 0 1px 2px rgb(255 255 255 / 0.9), 0 0 14px rgb(255 255 255 / 0.85);
 }

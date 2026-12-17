@@ -1,6 +1,6 @@
-// Equinox service worker. One worker does both jobs so they never compete for scope:
+// Shirasaya service worker. One worker does both jobs so they never compete for scope:
 //  1. Scramjet: proxied requests (under the controller's prefix) are routed through the proxy.
-//  2. PWA: the Equinox shell is cached so the app opens instantly and offline.
+//  2. PWA: the Shirasaya shell is cached so the app opens instantly and offline.
 importScripts("/controller/controller.sw.js");
 
 const SHELL_CACHE = "equinox-shell-v3";
@@ -53,7 +53,7 @@ async function shell(event) {
 
 // Download manager. A page navigation that answers with a file (Content-Disposition: attachment, or
 // a type the browser can't display) is handed to the browser's own downloader with a clean file
-// name, while the bytes are counted on the way through so Equinox can show progress and cancel.
+// name, while the bytes are counted on the way through so Shirasaya can show progress and cancel.
 const downloads = new BroadcastChannel("equinox:downloads");
 const active = new Map();
 const VIEWABLE = /^(text\/|image\/|video\/|audio\/|font\/)|^application\/(ogg|xhtml\+xml|xml|json|javascript|ecmascript|pdf|manifest\+json|ld\+json|rss\+xml|atom\+xml|wasm)$/;

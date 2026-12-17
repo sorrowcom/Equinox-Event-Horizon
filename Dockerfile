@@ -1,4 +1,4 @@
-# Equinox server image: builds the web app, then ships only the server, the built app and
+# Shirasaya server image: builds the web app, then ships only the server, the built app and
 # production dependencies on a slim Node runtime, running as the unprivileged "node" user.
 FROM node:24-bookworm-slim AS build
 WORKDIR /app

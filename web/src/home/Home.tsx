@@ -235,8 +235,10 @@ function Backdrop({ visible }: { visible: boolean }) {
 					{asStill ? <ImageWallpaper wp={{ ...wp, url: wp.poster! }} fx={fx} /> : wp.kind === "video" ? <VideoWallpaper wp={wp} fx={fx} paused={!visible || hidden} still={still} onFail={() => setFailed(wp.id)} /> : <ImageWallpaper wp={wp} fx={fx} />}
 				</motion.div>
 			</AnimatePresence>
-			{/* Legibility: darken the top for the toolbar and the bottom for the dock, leave the middle alone. */}
+			{/* Legibility on any wallpaper: darken the top for the toolbar, the bottom for the dock, and the
+			    text column (left on wide screens, centre on narrow ones). Invisible on dark wallpapers. */}
 			<div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(0,0,0,0.65),transparent_22%,transparent_62%,rgba(0,0,0,0.7))]" />
+			<div className="home-scrim absolute inset-0" />
 		</div>
 	);
 }
@@ -264,7 +266,7 @@ function Status() {
 	return (
 		<button
 			onClick={() => useStore.getState().setUI({ panel: "help" })}
-			className="group flex items-center gap-2 rounded-[10px] px-2.5 py-1.5 text-[12.5px] text-silver transition-colors hover:bg-umbra-2/80 hover:text-corona"
+			className="legible group flex items-center gap-2 rounded-[10px] px-2.5 py-1.5 text-[12.5px] text-silver transition-colors hover:bg-umbra-2/80 hover:text-corona"
 			aria-label={`${label}. Open connection help`}
 		>
 			<span className="relative grid size-2 place-items-center">
@@ -295,7 +297,7 @@ function Clock() {
 		return () => clearTimeout(t);
 	}, []);
 	return (
-		<time dateTime={now.toISOString()} className="hidden items-baseline gap-2 px-2.5 py-1.5 text-[12.5px] text-silver sm:flex">
+		<time dateTime={now.toISOString()} className="legible hidden items-baseline gap-2 px-2.5 py-1.5 text-[12.5px] text-silver sm:flex">
 			<span className="tabular-nums text-corona">{now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span>
 			<span className="text-mute">{now.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" })}</span>
 		</time>

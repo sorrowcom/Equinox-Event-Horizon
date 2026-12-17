@@ -1,6 +1,6 @@
 # Website compatibility
 
-Equinox shows a badge next to directory sites and in the toolbar. That badge comes from
+Shirasaya shows a badge next to directory sites and in the toolbar. That badge comes from
 `web/src/data/compat.json`, which is produced by an automated test run plus a manual review of its
 screenshots. This page explains what the labels mean, how they were measured and where the
 measurements fall short.
@@ -18,7 +18,7 @@ measurements fall short.
 
 - Run on 2026-12-16 (UTC), on Windows 11. The server was on localhost and the relay egressed from a residential connection.
 - Browser: Playwright's headless Chromium 160. Each site got a fresh browser context: no cookies and no sign-in.
-- Each site was opened by typing its URL into the Equinox address bar. The page loaded through Scramjet and the Wisp relay, exactly as a user's page would.
+- Each site was opened by typing its URL into the Shirasaya address bar. The page loaded through Scramjet and the Wisp relay, exactly as a user's page would.
 - After the frame's load event, the runner waited 10 seconds. It then read the page title and visible text, and saved a screenshot.
 - Every screenshot was reviewed by eye. Corrections live in `tests/compat-overrides.json`, so each change from the automated verdict is visible in version control.
 
@@ -168,9 +168,9 @@ label in the app.
 
 ## Sites outside the directory (Prima Lux)
 
-Equinox has no list of allowed sites: you can type any address. The relay only refuses ports
+Shirasaya has no list of allowed sites: you can type any address. The relay only refuses ports
 other than 80 and 443, private and local addresses, and any hosts an operator adds to
-`EQUINOX_BLOCKED_HOSTS` (empty by default).
+`SHIRASAYA_BLOCKED_HOSTS` (empty by default).
 
 To check that arbitrary addresses work, the same load test ran on 12 sites that aren't in the
 directory, on 2026-12-16 (headless Chromium, local server, home connection):

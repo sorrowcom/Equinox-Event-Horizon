@@ -289,7 +289,7 @@ export function TabSidebar() {
 		>
 			<div className="flex h-10 items-center gap-1 px-2">
 				<Logo size={18} className="ml-1" />
-				<span className="ml-1.5 flex-1 text-[12.5px] font-medium tracking-[0.18em] text-silver">EQUINOX</span>
+				<span className="ml-1.5 flex-1 text-[12.5px] font-medium tracking-[0.18em] text-silver">SHIRASAYA</span>
 				<IconButton icon={PanelLeftClose} label="Horizontal tabs" onClick={() => setSettings({ verticalTabs: false })} />
 			</div>
 			{pinned.length > 0 && (

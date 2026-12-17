@@ -1,6 +1,6 @@
 # Features that work, and how we know
 
-Baseline taken 2026-12-17 from commit `6615049` (tag `pre-shirasaya`, Equinox 3.1.0, unreleased), before
+Baseline taken 2026-12-17 from commit `6615049` (tag `pre-shirasaya`, Shirasaya 3.1.0, unreleased), before
 the Shirasaya upgrade. Roll back with `git checkout pre-shirasaya`. Every stage of the upgrade re-runs
 the checks at the end of this file and must keep every row working.
 
@@ -63,7 +63,7 @@ there and was used during earlier releases, with no automated check.
 | Settings export, import, automatic backups and restore | Code (Settings, Advanced) |
 | First-run setup (onboarding) | Code (`Onboarding.tsx`) |
 | Privacy and Security Center | Seen |
-| Equinox AI sidebar (needs a provider) | Unit: `ai.test.js` |
+| Shirasaya AI sidebar (needs a provider) | Unit: `ai.test.js` |
 | Install as an app (PWA), own window, fullscreen | Code |
 | Help and network diagnostics, What's new | Code |
 | Desktop launcher: start, stop, restart, crash recovery, welcome, channels, reset | `launcher/test/smoke.mjs` |
