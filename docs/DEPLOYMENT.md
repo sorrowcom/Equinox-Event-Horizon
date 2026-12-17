@@ -8,6 +8,35 @@ can host it.
 > exists. The Docker image is built and smoke-tested in CI (`.github/workflows/ci.yml`). The
 > compose and Caddy setup below has not been run end to end by the maintainers.
 
+## Use it from any network (Cloudflare Tunnel)
+
+Equinox Launcher, Use Equinox anywhere, turns on a Cloudflare Tunnel: an outbound connection from
+your PC to Cloudflare that gives it a public HTTPS address. No router, port forwarding or
+firewall changes are needed, and devices on any network can reach it.
+
+1. Turn on Use Equinox anywhere. The first time, the launcher downloads `cloudflared` (about
+   56 MB) from Cloudflare's GitHub releases and checks its SHA-256 against the release notes.
+2. A `https://<random-words>.trycloudflare.com` address appears. It changes each time the tunnel
+   starts. Quick tunnels are Cloudflare's free testing service with no uptime guarantee.
+3. **Paired devices only** (default): copy the pairing link and open it on each device. It sets a
+   cookie on that device; other visitors get a pairing page and cannot open the relay. The key is
+   in the link's `#fragment`, so it never appears in requests or logs. Unpair all devices
+   replaces the key.
+4. **Anyone with the link** (opt-in): no pairing. Anyone who has or guesses the address can use
+   Equinox, and all of their browsing goes through your PC and your internet connection; you are
+   responsible for it. Per-visitor rate and connection limits still apply.
+
+### Your own domain
+
+1. Buy a domain (for example at Cloudflare Registrar or Porkbun) and add it to Cloudflare.
+2. In the Cloudflare dashboard, Zero Trust, Networks, Tunnels, create a tunnel. Add a public
+   hostname (for example `equinox.example.org`) pointing to `http://localhost:PORT`, using the
+   launcher's port.
+3. In the launcher, Address, My own domain: paste the domain and the tunnel token. The token is
+   kept in the launcher's data folder, not in settings or backups.
+
+This mode was not tested for 3.1.0 (it needs a Cloudflare account and domain).
+
 ## Use it on your own devices, served from your PC
 
 Equinox Launcher can serve Equinox from your PC to your phone, tablet or other computers, so all
@@ -123,6 +152,8 @@ most:
 | `EQUINOX_ALLOWED_PORTS` | `80,443` | Destination ports the relay may connect to. |
 | `EQUINOX_BLOCKED_HOSTS` | empty | Extra destination hostnames to refuse. |
 | `EQUINOX_WALLPAPERS` | `./wallpapers` | Folder of wallpaper videos and images offered on the home page. |
+| `EQUINOX_REMOTE_KEY` | empty | Pairing key (32+ characters) for visitors arriving through a Cloudflare Tunnel. Set by the launcher. |
+| `EQUINOX_REMOTE_OPEN` | `false` | Lets tunnel visitors in without pairing. Per-visitor limits use `CF-Connecting-IP`. |
 
 ## Wallpapers
 

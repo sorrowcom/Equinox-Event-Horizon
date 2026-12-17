@@ -1,10 +1,12 @@
 // What's new: the release notes for this version, revealed one group at a time.
 import { motion } from "motion/react";
-import { Sparkles, Orbit, Rows3, Server, Wifi, Sunrise } from "lucide-react";
+import { Sparkles, Orbit, Rows3, Server, Wifi, Sunrise, Globe, Feather } from "lucide-react";
 import { Sheet } from "../components/ui/primitives";
 import { ease } from "../lib/motion";
 
 const NOTES: { icon: typeof Sparkles; title: string; items: string[] }[] = [
+	{ icon: Globe, title: "Use Equinox anywhere", items: ["Equinox Launcher can give your PC a public HTTPS address through a Cloudflare Tunnel, so your phone and other computers can use it from any network.", "Only devices you pair with the launcher's pairing link can use it, unless you choose to let anyone with the link in. Everyone's Equinox browsing goes through your PC and internet connection."] },
+	{ icon: Feather, title: "Lite mode and liquid glass", items: ["Lite mode for devices that can barely run anything: no blur, no video or 3D, minimal motion. It turns on by itself on weak devices.", "Clear liquid glass panels, menus and bars. Switch to solid in Settings, Appearance.", "A new mark with an orbit of light, and a brighter opening."] },
 	{ icon: Sunrise, title: "Prima Lux", items: ["Live video wallpapers that loop without a seam and pause while you browse. Add your own video or image in Wallpaper Studio, with blur, brightness, position and speed.", "A new home: the EQUINOX wordmark, a search bar that leaves the singularity in view, and the Orbital Dock, which magnifies sites under the cursor and groups them into constellations.", "A new mark, first light breaking over a horizon, and an opening that spreads the light outward from it.", "No more access code: Equinox opens directly."] },
 	{ icon: Orbit, title: "Rendered black hole", items: ["A ray-traced black hole on the home page: each pixel's light is bent by the hole's gravity, so the shadow, photon ring and lensed disk come from the physics.", "Four looks (Event Horizon, Singularity, Void, Accretion) and Singularity Studio to change the disk, camera, lensing, glow, dust and stars, with import and export.", "Still available as a wallpaper option in Wallpaper Studio."] },
 	{ icon: Sparkles, title: "Equinox AI", items: ["A sidebar (Alt+I) for chat, writing, code, translation and explanations, streamed from the models the server offers: Claude or a local model server.", "Summarize this page reads the current tab only when you click it. Chats stay in this browser.", "Off until the server's operator adds a provider; keys never reach the browser."] },

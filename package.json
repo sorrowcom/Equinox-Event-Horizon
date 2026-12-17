@@ -1,6 +1,6 @@
 {
   "name": "equinox",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "description": "Equinox — a fast, secure, beautifully designed web proxy browser powered by Scramjet.",
   "scripts": {
     "dev": "node scripts/dev.js",

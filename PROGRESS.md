@@ -1,8 +1,21 @@
 # Progress
 
-The status of each part of the 3.0 (Prima Lux) and 2.0 briefs. **Verified** means it was exercised by an automated
+The status of each part of the 3.1, 3.0 (Prima Lux) and 2.0 briefs. **Verified** means it was exercised by an automated
 test or an observed run on 2026-12-16. **Built, not verified** means the code exists but nobody
 has run it end to end.
+
+## 3.1
+
+| Area | Status | Evidence |
+| --- | --- | --- |
+| Remote access, paired devices only | Verified | Real `trycloudflare.com` tunnels from the launcher: an unpaired visitor got the pairing page (401) and the relay refused it; after the pairing link, example.com loaded through the proxy over the tunnel. Gate covered in `server.test.js` |
+| Remote access, anyone with the link | Verified | Same tunnel: an unpaired visitor loaded example.com through the proxy; switching back to paired only restored the gate. Per-visitor rate limit in `server.test.js` |
+| Remote access, own domain | Not verified | Needs a Cloudflare account and domain |
+| cloudflared download check | Verified | SHA-256 matched the hash in the v2026.12.1 release notes |
+| Lite mode | Verified (Chromium) | Forced on: no backdrop blur, no WebGL canvas, one video element holding a frame, no intro. The automatic detection's thresholds and the slow-frames switch weren't exercised on a weak device |
+| Liquid glass | Verified (Chromium) | Screenshots of the home, search suggestions and Settings at 1440×900 |
+| New mark and ignition intro | Verified (Chromium) | Icon rendered at 256 to 16 px on dark and light; intro frames captured at 0.5 to 1.1 s (short intro) |
+| about:blank mode | Not built, on purpose | Equinox never disguises itself |
 
 ## 3.0
 

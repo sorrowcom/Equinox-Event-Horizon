@@ -35,7 +35,7 @@ export function loadConfig(env = process.env) {
 	const production = env.NODE_ENV === "production";
 	const adminToken = env.EQUINOX_ADMIN_TOKEN || "";
 	return {
-		version: "3.0.0",
+		version: "3.1.0",
 		production,
 		host: env.HOST || "0.0.0.0",
 		port: int(env.PORT, 8080),

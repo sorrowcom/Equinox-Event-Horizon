@@ -1,5 +1,47 @@
 # Changelog
 
+## 3.1.0 (2026-12-16): Prima Lux II
+
+### Use Equinox anywhere
+- Equinox Launcher can give your PC a public HTTPS address through a Cloudflare Tunnel, so phones
+  and other computers can use Equinox from any network, with no router or firewall changes. The
+  launcher downloads `cloudflared` from Cloudflare's GitHub releases and checks its SHA-256
+  against the release notes before running it.
+- Paired devices only (the default): visitors through the tunnel see a pairing page until they
+  open the pairing link from the launcher, which sets a device cookie. The key travels in the
+  link's fragment, so it is not sent in requests or logged. Unpaired visitors cannot open the
+  relay. Unpair all devices replaces the key. Pairing attempts are limited to 10 a minute.
+- Anyone with the link (opt-in, with a warning): the pairing gate is off, and every visitor's
+  browsing goes through your PC and internet connection. Per-visitor rate and socket limits
+  still apply, using Cloudflare's visitor address.
+- Your own domain: paste a Cloudflare Tunnel token and domain to use a named tunnel instead of a
+  random `trycloudflare.com` address. The token is stored in the launcher's data folder, outside
+  settings and backups. Not tested in this release (it needs a Cloudflare account and domain).
+- Quick tunnels are Cloudflare's free testing service with no uptime guarantee; the address
+  changes each time the tunnel starts.
+
+### Lite mode and weak devices
+- Lite mode removes blur, holds video wallpapers on a single frame (loading one copy, metadata
+  only), replaces WebGL scenes with the plain background, skips the intro and minimises motion.
+- Automatic (the default) turns it on for devices with data saver, no usable WebGL, software
+  rendering, 2 or fewer cores, 2 GB or less memory, or both 4 or fewer cores and 4 GB or less.
+  It also turns on if frames stay slow at the lowest automatic graphics preset.
+
+### Liquid glass
+- Panels, menus, dialogs, the toolbar, search bar, toasts, Equinox AI, Singularity Studio and
+  the dock use clear liquid glass with a bright top edge. Settings, Appearance, Interface
+  surfaces switches back to solid; Lite mode always uses solid.
+
+### New mark and intro
+- A redrawn mark: the horizon ring with an orbit of light crossing behind and in front of it and
+  a flaring point of light. New favicon, app icons and launcher logo.
+- A new opening: a star field, the point of light charging into a four-point flare, then one
+  soft burst with a shockwave and orbit ring as the dark opens. Any key or click speeds it up.
+
+### Not added
+- about:blank mode is not included: it disguises Equinox as another page, which this project
+  does not do.
+
 ## 3.0.0 (2026-12-16): Prima Lux
 
 ### Prima Lux

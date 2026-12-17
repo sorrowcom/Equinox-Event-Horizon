@@ -73,6 +73,18 @@ node launcher/test/smoke.mjs "<path to Equinox Launcher.exe>"
 - **Testing any address:** `COMPAT_URLS=https://a,https://b npx playwright test compat.spec --project=compat`
   writes to `compat-results/adhoc/`, which never feeds `compat.json`.
 
+- **Remote access depends on the bundled server.** After changing anything in `server/`, run
+  `cd launcher && npm run prepare-server` before testing the launcher, or it runs a stale copy
+  (this once let unpaired tunnel visitors in during a test).
+- **Behind the tunnel, client IPs come from `CF-Connecting-IP`**, and only when the socket is
+  loopback (cloudflared runs on the same PC). Don't trust that header otherwise.
+- **Windows sets a `PUBLIC` environment variable.** Never use a bare `PUBLIC` name for a flag in
+  test scripts.
+- **Liquid glass is the unlayered `.lg` class** in `styles.css`, so it beats utility colours on
+  the same element. Lite mode and the Solid setting set `html[data-surface="solid"]`, and Lite
+  mode strips every `backdrop-filter`. Tailwind 4's `translate-*` classes use the `translate`
+  property, which stacks with an inline `transform`: don't use both for the same offset.
+
 ## Open issues
 
 - The black hole shader (`web/src/scenes/BlackHole.tsx`) works in linear colour and gamma-encodes

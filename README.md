@@ -35,8 +35,13 @@ token, and can download updates, keeping a file only if its SHA-256 matches the 
 | Platform | File | Tested |
 | --- | --- | --- |
 | Windows x64 | `…-portable-x64.exe` (no install) or `…-setup-x64.exe` | On Windows 11: portable run with the end-to-end suite against it, install, launcher smoke test, uninstall |
-| macOS (Apple silicon) | Not in 3.0.0 | GitHub had no macOS runner available for this release; build it from `launcher/` with `npm run dist:mac` |
+| macOS (Apple silicon) | Not in 3.1.0 | GitHub had no macOS runner available for this release; build it from `launcher/` with `npm run dist:mac` |
 | Linux x64 | `…-linux-x86_64.AppImage` | Built on GitHub's Ubuntu runner, smoke-tested there unpacked; the AppImage and a Linux desktop weren't tested |
+
+Use Equinox anywhere: the launcher can give your PC a public HTTPS address through a Cloudflare
+Tunnel, so your other devices can use it from any network. Only devices you pair can use it,
+unless you choose to let anyone with the link in, and then everyone's browsing goes through your
+PC and internet connection. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#use-it-from-any-network-cloudflare-tunnel).
 
 Portable mode: create a folder named `Equinox Data` next to the portable exe and the launcher keeps
 its settings, logs and wallpapers there instead of in AppData.
