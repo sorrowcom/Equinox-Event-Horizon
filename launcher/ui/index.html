@@ -59,6 +59,25 @@
 			<div class="card graph"><span class="k">Connections</span><span class="v" id="mConn">–</span><svg id="gConn" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"></svg></div>
 		</section>
 
+		<section class="remote card" aria-live="polite">
+			<div class="row">
+				<h2>Use Equinox anywhere</h2>
+				<button id="remoteToggle" class="ghost" disabled>Turn on remote access</button>
+			</div>
+			<p id="remoteText" class="detail">Reach this Equinox from your phone or another computer on any network, through a free Cloudflare tunnel. The first time, the launcher downloads cloudflared (about 56 MB) from Cloudflare and checks its SHA-256.</p>
+			<div id="remoteOn" class="pairing" hidden>
+				<img id="remoteQr" alt="QR code with the pairing link" />
+				<div>
+					<p>Scan the code with each device's camera, or send it the pairing link. Each device pairs once per address; after that it opens Equinox directly at <code id="remoteUrl"></code>.</p>
+					<p class="hint-s">Only paired devices get in. The address changes each time remote access starts. Traffic goes through Cloudflare and this computer's internet connection. Share the link only with your own devices.</p>
+					<div class="row">
+						<button id="copyPair" class="ghost">Copy pairing link</button>
+						<button id="unpair" class="ghost">Unpair all devices</button>
+					</div>
+				</div>
+			</div>
+		</section>
+
 		<section class="urls card">
 			<h2>Addresses</h2>
 			<ul id="urls"><li class="empty">Available once the server is running.</li></ul>

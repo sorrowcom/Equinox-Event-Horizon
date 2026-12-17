@@ -7,6 +7,8 @@ const fs = require("node:fs");
 const net = require("node:net");
 const os = require("node:os");
 const path = require("node:path");
+const qrcode = require("qrcode-generator");
+const { createTunnel } = require("./tunnel");
 
 const REPO = "sorrowcom/Equinox-Event-Horizon";
 const VERSION = app.getVersion();
@@ -111,16 +113,45 @@ let crashes = [];
 let restartTimer = null;
 let adminToken = randomBytes(24).toString("base64url");
 
+// ---- remote access: a Cloudflare quick tunnel plus device pairing ----
+// The pairing key lives in its own file so settings backups and profiles never carry it.
+const remoteKeyFile = path.join(userDir, "remote-key");
+function loadRemoteKey(fresh = false) {
+	try {
+		if (!fresh) {
+			const k = fs.readFileSync(remoteKeyFile, "utf8").trim();
+			if (/^[0-9a-f]{64}$/.test(k)) return k;
+		}
+	} catch {}
+	const k = randomBytes(32).toString("hex");
+	fs.mkdirSync(userDir, { recursive: true });
+	fs.writeFileSync(remoteKeyFile, k, { mode: 0o600 });
+	return k;
+}
+let remoteKey = loadRemoteKey();
+const tunnel = createTunnel({ binDir: path.join(userDir, "bin"), log: (l, lvl) => log(l, lvl), onChange: () => (send("state", snapshot()), updateTray()) });
+function remoteInfo() {
+	const t = tunnel.status();
+	if (t.state !== "online") return { state: t.state, error: t.error };
+	const pairUrl = `${t.url}/pair#${remoteKey}`;
+	const qr = qrcode(0, "M");
+	qr.addData(pairUrl);
+	qr.make();
+	return { state: t.state, url: t.url, pairUrl, qr: qr.createDataURL(5, 2) };
+}
+
 function setState(s, err = "") {
 	state = s;
 	if (err) lastError = err;
 	if (s === "running") lastError = "";
+	// Keep the tunnel pointed at the server if it came back on another port.
+	if (s === "running" && tunnel.running() && tunnel.status().port !== port) tunnel.stop(), setTimeout(() => tunnel.start(port), 500);
 	send("state", snapshot());
 	updateTray();
 }
 
 function snapshot() {
-	return { state, port, pid: child?.pid ?? null, startedAt, lastError, settings, urls: urls(), version: VERSION, serverPresent: fs.existsSync(serverEntry), firstRun, portable: !!portableDir && userDir === portableDir, dataDir: userDir };
+	return { state, port, pid: child?.pid ?? null, startedAt, lastError, settings, urls: urls(), version: VERSION, serverPresent: fs.existsSync(serverEntry), firstRun, portable: !!portableDir && userDir === portableDir, dataDir: userDir, remote: remoteInfo() };
 }
 
 function urls() {
@@ -180,7 +211,7 @@ async function start() {
 	child = fork(serverEntry, [], {
 		cwd: serverRoot,
 		stdio: ["ignore", "pipe", "pipe", "ipc"],
-		env: { ...process.env, ELECTRON_RUN_AS_NODE: "1", NODE_ENV: "production", PORT: String(p), HOST: host, EQUINOX_ADMIN_TOKEN: adminToken, EQUINOX_LOG_LEVEL: "warn", EQUINOX_FORCE_HTTPS: "false", EQUINOX_WALLPAPERS: wallDir, ...access },
+		env: { ...process.env, ELECTRON_RUN_AS_NODE: "1", NODE_ENV: "production", PORT: String(p), HOST: host, EQUINOX_ADMIN_TOKEN: adminToken, EQUINOX_LOG_LEVEL: "warn", EQUINOX_FORCE_HTTPS: "false", EQUINOX_WALLPAPERS: wallDir, EQUINOX_REMOTE_KEY: remoteKey, ...access },
 	});
 	const proc = child;
 	proc.stdout.on("data", (d) => String(d).split("\n").forEach((l) => log(l)));
@@ -220,9 +251,11 @@ async function start() {
 }
 let openedOnce = false;
 
-function stop() {
+/** Stops the server. A restart keeps the tunnel (and so its address) open. */
+function stop(keepTunnel = false) {
 	wantRunning = false;
 	clearTimeout(restartTimer);
+	if (keepTunnel !== true) tunnel.stop();
 	if (!child) return Promise.resolve(setState("stopped"));
 	setState("stopping");
 	const proc = child;
@@ -241,7 +274,7 @@ function stop() {
 }
 
 async function restart() {
-	await stop();
+	await stop(true);
 	crashes = [];
 	await start();
 }
@@ -370,6 +403,7 @@ function updateTray() {
 		{ label: "Show launcher", click: () => (win ? win.show() : createWindow()) },
 		{ label: running ? "Stop server" : "Start server", click: () => (running ? stop() : start()) },
 		{ label: "Restart server", enabled: running, click: restart },
+		{ label: tunnel.status().state === "online" ? "Turn off remote access" : "Turn on remote access", enabled: running || tunnel.running(), click: () => (tunnel.running() ? tunnel.stop() : tunnel.start(port)) },
 		{ type: "separator" },
 		{ label: "Quit", click: () => app.quit() },
 	]));
@@ -447,6 +481,24 @@ ipcMain.handle("resetSettings", async () => {
 	return { needsRestart: restartNeeded && state === "running" };
 });
 ipcMain.handle("openData", () => shell.openPath(userDir));
+ipcMain.handle("remoteOn", async () => {
+	if (state !== "running" || !port) return { ok: false, error: "Start the server first." };
+	await tunnel.start(port);
+	return { ok: true };
+});
+ipcMain.handle("remoteOff", () => tunnel.stop());
+ipcMain.handle("copyPairLink", () => {
+	const r = remoteInfo();
+	if (r.pairUrl) clipboard.writeText(r.pairUrl);
+	return !!r.pairUrl;
+});
+// A new key signs every paired device out. The server reads the key at start, so it restarts.
+ipcMain.handle("unpairAll", async () => {
+	remoteKey = loadRemoteKey(true);
+	log("All remote devices were unpaired.");
+	if (state === "running") await restart();
+	else send("state", snapshot());
+});
 ipcMain.handle("setSettings", async (_e, patch) => {
 	const clean = cleanSettings(patch);
 	delete clean.profiles;

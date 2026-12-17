@@ -10,6 +10,7 @@ import { server as wisp, logging } from "@mercuryworkshop/wisp-js/server";
 import { loadConfig } from "./config.js";
 import { loadAiConfig, registerAi } from "./ai.js";
 import { RateLimiter, SocketTracker, tokenMatches, originAllowed, SECURITY_HEADERS } from "./security.js";
+import { createRemoteGate } from "./remote.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 // Each Scramjet package's main entry sits in its dist/ folder, which holds the browser bundles.
@@ -44,7 +45,13 @@ export async function createEquinoxServer(overrides = {}) {
 	let draining = false;
 	const counters = { requests: 0, rateLimited: 0, rejected: {} };
 
+	const remote = createRemoteGate(cfg.remoteKey);
+	const loopback = (a) => a === "127.0.0.1" || a === "::1" || a === "::ffff:127.0.0.1";
 	const clientIp = (req) => {
+		// Through the launcher's tunnel every visitor arrives from cloudflared on this computer, so the
+		// visitor's own address (set by Cloudflare) keeps per-device limits per device.
+		const cf = req.headers["cf-connecting-ip"];
+		if (remote && typeof cf === "string" && cf && loopback(req.socket.remoteAddress)) return `cf:${cf.slice(0, 64)}`;
 		if (cfg.trustProxy) {
 			const xf = req.headers["x-forwarded-for"];
 			// The trusted proxy appends the address it saw; earlier entries are client-supplied and spoofable.
@@ -77,6 +84,7 @@ export async function createEquinoxServer(overrides = {}) {
 					return;
 				}
 				for (const [k, v] of Object.entries(SECURITY_HEADERS)) res.setHeader(k, v);
+				if (remote?.guard(req, res, (req.url || "").split("?")[0])) return;
 				if (isHttps(req)) res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
 				handler(req, res);
 			});
@@ -90,6 +98,7 @@ export async function createEquinoxServer(overrides = {}) {
 				if (draining) return reject(503, "Service Unavailable");
 				if (path !== "/wisp/") return reject(404, "Not Found");
 				if (!originAllowed(req, cfg.publicUrl, cfg.allowedOrigins)) return reject(403, "Forbidden");
+				if (remote && remote.viaTunnel(req) && !remote.paired(req)) return reject(401, "Unauthorized");
 				if (!sockets.canOpen(ip)) return reject(429, "Too Many Requests");
 				sockets.add(ip, socket);
 				socket.setTimeout(cfg.idleSocketTimeoutMs, () => socket.destroy());
@@ -164,6 +173,7 @@ export async function createEquinoxServer(overrides = {}) {
 	}));
 
 	registerAi(fastify, { cfg, ai: overrides.ai || loadAiConfig(), clientIp });
+	remote?.register(fastify, clientIp);
 
 	// Search suggestions from a fixed upstream (no user-controlled destination, so no SSRF surface).
 	const suggestCache = new Map();

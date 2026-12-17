@@ -102,11 +102,53 @@ function renderState(s) {
 	$("httpsUrl").onchange = () => saveSetting({ httpsUrl: $("httpsUrl").value.trim() });
 	for (const k of ["lan", "autoStart", "openOnStart", "closeToTray", "checkUpdates", "autoRestart"]) $(k).checked = st[k];
 	$("channel").value = st.channel;
+	renderRemote(s);
 	$("welcome").hidden = !s.firstRun;
 	$("welcomeOpen").checked = st.openOnStart;
 	$("dataHint").textContent = `${s.portable ? "Portable mode: everything is kept in" : "Settings, logs and wallpapers are kept in"} ${s.dataDir}. Resetting keeps a backup of your current settings.`;
 	loadBackups();
 }
+
+const REMOTE_TEXT = {
+	off: "Reach this Equinox from your phone or another computer on any network, through a free Cloudflare tunnel. The first time, the launcher downloads cloudflared (about 56 MB) from Cloudflare and checks its SHA-256.",
+	downloading: "Downloading and verifying cloudflared…",
+	starting: "Opening the tunnel…",
+	stopping: "Turning off remote access…",
+};
+function renderRemote(s) {
+	const r = s.remote || { state: "off" };
+	const on = r.state === "online";
+	const busy = r.state === "downloading" || r.state === "starting" || r.state === "stopping";
+	const t = $("remoteToggle");
+	t.textContent = on || busy ? "Turn off remote access" : "Turn on remote access";
+	t.disabled = r.state === "stopping" || (!on && !busy && s.state !== "running");
+	const text = $("remoteText");
+	text.classList.toggle("err", r.state === "error");
+	text.hidden = on;
+	text.textContent = r.state === "error" ? r.error : s.state !== "running" && !busy ? `${REMOTE_TEXT.off} Start the server first.` : REMOTE_TEXT[r.state] || REMOTE_TEXT.off;
+	$("remoteOn").hidden = !on;
+	if (on) {
+		$("remoteQr").src = r.qr;
+		$("remoteUrl").textContent = r.url;
+	}
+}
+$("remoteToggle").onclick = () => {
+	const r = snap?.remote?.state;
+	return r === "online" || r === "starting" || r === "downloading" ? api.remoteOff() : api.remoteOn();
+};
+$("copyPair").onclick = async () => (await api.copyPairLink()) && flash($("copyPair"), "Copied");
+$("unpair").onclick = async () => {
+	const b = $("unpair");
+	if (b.dataset.armed !== "1") {
+		b.dataset.armed = "1";
+		b.textContent = "Click again: every device must pair again";
+		setTimeout(() => ((b.dataset.armed = ""), (b.textContent = "Unpair all devices")), 4000);
+		return;
+	}
+	b.dataset.armed = "";
+	b.textContent = "Unpair all devices";
+	await api.unpairAll();
+};
 
 async function loadBackups() {
 	const b = await api.listBackups();

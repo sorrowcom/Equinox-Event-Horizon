@@ -229,3 +229,56 @@ test("wallpapers: lists media in the folder, streams with range requests, and se
 	assert.equal((await fetch(`${at}/wallpapers/..%2Fpackage.json`)).status, 404);
 	await w.stop(100);
 });
+
+test("remote access: tunnel requests need pairing; local requests don't; the key is checked and rate limited", async () => {
+	const KEY = "k".repeat(16) + "0123456789abcdef0123";
+	const srv = await createEquinoxServer({ host: "127.0.0.1", port: 0, remoteKey: KEY, logLevel: "silent" });
+	const { port: p } = await srv.start();
+	const url = `http://127.0.0.1:${p}`;
+	const cf = { "CF-Connecting-IP": "198.51.100.4" };
+	// Local use is unchanged.
+	assert.equal((await fetch(`${url}/api/health`)).status, 200);
+	// Through the tunnel without pairing: everything but the pairing page is locked.
+	assert.equal((await fetch(`${url}/api/health`, { headers: cf })).status, 401);
+	const locked = await fetch(`${url}/`, { headers: { ...cf, Accept: "text/html" } });
+	assert.equal(locked.status, 401);
+	assert.match(await locked.text(), /pairing link/);
+	assert.equal((await fetch(`${url}/pair`, { headers: cf })).status, 200);
+	assert.equal((await fetch(`${url}/pair.js`, { headers: cf })).status, 200);
+	const pair = (key, ip = "198.51.100.4") => fetch(`${url}/api/pair`, { method: "POST", headers: { "CF-Connecting-IP": ip, "Content-Type": "application/json" }, body: JSON.stringify({ key }) });
+	assert.equal((await pair("wrong-key")).status, 403);
+	const ok = await pair(KEY);
+	assert.equal(ok.status, 200);
+	const cookie = ok.headers.get("set-cookie");
+	assert.match(cookie, /^eqx_pair=[0-9a-f]{64}; Path=\/; Max-Age=\d+; HttpOnly; Secure; SameSite=Lax$/);
+	assert.ok(!cookie.includes(KEY), "the cookie never contains the key itself");
+	const jar = cookie.split(";")[0];
+	assert.equal((await fetch(`${url}/api/health`, { headers: { ...cf, Cookie: jar } })).status, 200);
+	assert.equal((await fetch(`${url}/api/health`, { headers: { ...cf, Cookie: "eqx_pair=" + "0".repeat(64) } })).status, 401);
+	// The relay needs pairing too.
+	const upgrade = (headers) =>
+		new Promise((resolve) => {
+			const ws = new WS(`ws://127.0.0.1:${p}/wisp/`, { origin: url, headers });
+			ws.on("open", () => (ws.close(), resolve("open")));
+			ws.on("unexpected-response", (_q, res) => resolve(res.statusCode));
+			ws.on("error", () => resolve("error"));
+		});
+	assert.equal(await upgrade(cf), 401);
+	assert.equal(await upgrade({ ...cf, Cookie: jar }), "open");
+	assert.equal(await upgrade({}), "open");
+	// Guessing is rate limited per remote device (10 a minute).
+	const codes = [];
+	for (let i = 0; i < 12; i++) codes.push((await pair("guess" + i, "203.0.113.9")).status);
+	assert.ok(codes.slice(0, 10).every((c) => c === 403) && codes.slice(10).every((c) => c === 429), `got ${codes}`);
+	await srv.stop(100);
+});
+
+test("remote access stays off without a long enough key", async () => {
+	const { loadConfig } = await import("../../server/config.js");
+	assert.equal(loadConfig({ EQUINOX_REMOTE_KEY: "short" }).remoteKey, "");
+	const srv = await createEquinoxServer({ host: "127.0.0.1", port: 0, logLevel: "silent" });
+	const { port: p } = await srv.start();
+	assert.equal((await fetch(`http://127.0.0.1:${p}/api/health`, { headers: { "CF-Connecting-IP": "198.51.100.4" } })).status, 200);
+	assert.equal((await fetch(`http://127.0.0.1:${p}/pair`)).status === 401, false);
+	await srv.stop(100);
+});

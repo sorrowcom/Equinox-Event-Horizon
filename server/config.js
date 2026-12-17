@@ -51,6 +51,9 @@ export function loadConfig(env = process.env) {
 		// Admin endpoints are disabled entirely unless a token of 24+ chars is configured.
 		adminToken: adminToken.length >= 24 ? adminToken : "",
 		adminTokenTooShort: adminToken.length > 0 && adminToken.length < 24,
+		// Remote access: when set (32+ chars, from the launcher), requests that arrive through a
+		// Cloudflare tunnel need a pairing cookie. See server/remote.js.
+		remoteKey: (env.EQUINOX_REMOTE_KEY || "").length >= 32 ? env.EQUINOX_REMOTE_KEY : "",
 		// Per-IP limits.
 		maxSocketsPerIp: int(env.EQUINOX_MAX_SOCKETS_PER_IP, 12),
 		maxSocketsTotal: int(env.EQUINOX_MAX_SOCKETS_TOTAL, 2000),
