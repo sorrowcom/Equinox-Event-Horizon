@@ -7,8 +7,8 @@
 <p align="center">A web proxy browser built on <a href="https://github.com/MercuryWorkshop/scramjet">Scramjet</a>. You get tabs, history and bookmarks, and every page loads through a server you run.</p>
 
 <p align="center">
-  <a href="https://github.com/sorrowcom/Equinox/actions/workflows/ci.yml"><img src="https://github.com/sorrowcom/Equinox/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
-  <a href="https://github.com/sorrowcom/Equinox/releases/latest"><img src="https://img.shields.io/github/v/release/sorrowcom/Equinox?color=b9bdc7&labelColor=0e0f13" alt="Latest release" /></a>
+  <a href="https://github.com/sorrowcom/Equinox-Event-Horizon/actions/workflows/ci.yml"><img src="https://github.com/sorrowcom/Equinox-Event-Horizon/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/sorrowcom/Equinox-Event-Horizon/releases/latest"><img src="https://img.shields.io/github/v/release/sorrowcom/Equinox-Event-Horizon?color=b9bdc7&labelColor=0e0f13" alt="Latest release" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-b9bdc7?labelColor=0e0f13" alt="License: AGPL-3.0" /></a>
 </p>
 
@@ -26,7 +26,7 @@ server, which fetches them. This is a real proxy, not an iframe of the original 
 
 ### Desktop launcher
 
-Download from the [latest release](https://github.com/sorrowcom/Equinox/releases/latest) and
+Download from the [latest release](https://github.com/sorrowcom/Equinox-Event-Horizon/releases/latest) and
 check the file against `SHA256SUMS.txt`. The launcher includes everything it needs: no Node.js
 required. It starts, stops and restarts the server, recovers from crashes, and shows health and
 live graphs. It also has searchable logs, profiles and settings backups, copies the dashboard

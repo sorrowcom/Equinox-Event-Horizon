@@ -8,7 +8,7 @@ const net = require("node:net");
 const os = require("node:os");
 const path = require("node:path");
 
-const REPO = "sorrowcom/Equinox";
+const REPO = "sorrowcom/Equinox-Event-Horizon";
 const VERSION = app.getVersion();
 
 if (!app.requestSingleInstanceLock()) app.quit();

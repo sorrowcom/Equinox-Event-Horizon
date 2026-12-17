@@ -37,7 +37,7 @@ that token in memory only, while its panel is open. The dashboard's history hold
 loopback addresses never appear in the stats.
 
 The launcher's "Download and verify" only accepts files under
-`https://github.com/sorrowcom/Equinox/releases/download/`. It keeps a file only when its SHA-256
+`https://github.com/sorrowcom/Equinox-Event-Horizon/releases/download/`. It keeps a file only when its SHA-256
 matches the release's `SHA256SUMS`, and it never runs what it downloads.
 
 ## What Equinox does not protect against
