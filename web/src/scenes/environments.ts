@@ -41,7 +41,7 @@ export const ENVIRONMENTS: Record<HoleEnvironment, { name: string; blurb: string
 	accretion: {
 		name: "Accretion",
 		blurb: "Close in and steep, a bright turbulent disk with dust spiralling inward.",
-		s: { diskA: "#fff6e8", diskB: "#ff7a30", rotation: 1.5, tilt: 22, distance: 0.78, lensing: 1, bloom: 1.25, particles: 1, stars: 0.7, starTint: "#a7a2b8", exposure: 1.15, doppler: 0.9, diskSize: 1.3, turbulence: 1.4, disk: 1.15, speed: 1.15 },
+		s: { diskA: "#fff6e8", diskB: "#ff7a30", rotation: 1.5, tilt: 17, distance: 1.05, lensing: 1, bloom: 1.2, particles: 1, stars: 0.7, starTint: "#a7a2b8", exposure: 1, doppler: 0.9, diskSize: 1.05, turbulence: 1.4, disk: 1, speed: 1.15 },
 	},
 };
 

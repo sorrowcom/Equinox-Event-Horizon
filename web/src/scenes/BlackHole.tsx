@@ -1,12 +1,12 @@
 // EVENT HORIZON: a ray-traced Schwarzschild black hole.
 //
-// Every pixel's light ray is integrated backwards through the hole's gravity (the photon equation
-// a = -1.5 h² r / |r|⁵, in units where the Schwarzschild radius is 1). Rays that fall below r = 1 are
-// captured (the shadow); rays that cross the disk plane pick up the accretion disk, which rotates at
-// Keplerian speed with differential turbulence, relativistic Doppler beaming and gravitational
-// redshift; rays that escape sample a procedural starfield in their bent direction, which is what
-// lenses the stars. Rays that pass far from the hole skip the integration and use the weak-field
-// deflection instead, which keeps most of the screen cheap.
+// Light in Schwarzschild spacetime moves in a plane, so each pixel's ray is solved exactly as a 2D
+// orbit: the Binet equation u'' = -u + 1.5u² (u = 1/r, Schwarzschild radius 1), integrated with RK4.
+// Rays that reach r = 1 are captured (the shadow, whose edge is the critical impact parameter
+// 3√3/2); rays that cross the disk plane pick up the accretion disk (thin-disk flux profile, Keplerian
+// shear, Doppler beaming, gravitational redshift); rays that escape sample a starfield in their bent
+// direction. Rays far from the hole use the weak-field deflection, which keeps most of the screen cheap.
+// Colour uniforms are linear; the output is ACES tone mapped and gamma encoded.
 //
 // Infalling dust is drawn as points with the same camera, so it lines up with the traced image.
 import { useFrame, useThree } from "@react-three/fiber";
@@ -74,103 +74,128 @@ vec3 sky(vec3 d){
   vec3 s = starLayer(d, 90.0, 1.0-0.02*uStars) + starLayer(d, 190.0, 1.0-0.014*uStars)*0.7 + starLayer(d, 36.0, 1.0-0.006*uStars)*1.6;
   float band = exp(-pow((d.y*0.9 + d.x*0.35)*3.2, 2.0));
   float neb = fbm(d*3.2 + 4.0) * band;
-  s += uStarTint * neb * neb * 0.3 * uStars;
+  s += uStarTint * neb * neb * 0.035 * uStars;
   return s * uStarFade;
+}
+
+// Thin-disk flux (Novikov-Thorne shape): zero at the inner edge, peaking just outside it. Normalised to 1.
+float flux(float r){
+  float x = uIn / max(r, 1e-3);
+  float f = x*x*x * max(1.0 - sqrt(x), 0.0) / 0.0568;
+  return f * smoothstep(uIn*0.98, uIn*1.06, r) * (1.0 - smoothstep(uOut*0.4, uOut, r));
 }
 
 // Accretion disk at point q (on the y = 0 plane) seen along ray direction v.
 vec4 disk(vec3 q, vec3 v){
   float r = length(q.xz);
   float ang = atan(q.z, q.x);
-  float x = uIn / r;
-  float edgeIn = smoothstep(uIn*0.96, uIn*1.18, r);
-  float edgeOut = 1.0 - smoothstep(uOut*0.55, uOut, r);
   float form = smoothstep(0.0, 1.0, uForm*1.6 - (r-uIn)/(uOut-uIn)*0.6);
   // Keplerian shear, without winding forever: two phases half a period apart, crossfaded.
   float om = 1.8 * pow(r, -1.5);
   const float P = 24.0;
   float t1 = mod(uDiskTime, P), t2 = mod(uDiskTime + P*0.5, P);
   float w = abs(t1/P*2.0 - 1.0);
-  float a1 = ang + om*t1, a2 = ang + om*t2;
-  vec3 c1 = vec3(cos(a1)*r, sin(a1)*r, r*0.0);
-  vec3 c2 = vec3(cos(a2)*r, sin(a2)*r, r*0.0);
-  // Stretched along the orbit: slow variation in angle, fast in radius.
-  float n1 = fbm(vec3(c1.xy*0.55, r*2.3));
-  float n2 = fbm(vec3(c2.xy*0.55 + 17.0, r*2.3));
-  float n = mix(n1, n2, w);
-  float streak = 0.55 + 0.9*(n - 0.45)*uTurb;
-  float rings = 0.94 + 0.06*sin(r*9.0 + n*5.0);
-  float bright = pow(x, 2.3) * edgeIn * edgeOut * max(streak, 0.05) * rings * form;
+  float a1 = ang + om*t1, a2 = ang + om*t2 + 1.7;
+  // Fine arcs: fast variation across radius, slow along the orbit; plus large clumps.
+  float n = mix(fbm(vec3(r*4.2, cos(a1)*1.3, sin(a1)*1.3)), fbm(vec3(r*4.2, cos(a2)*1.3, sin(a2)*1.3) + 9.0), w);
+  float clump = mix(fbm(vec3(cos(a1)*r*0.35, sin(a1)*r*0.35, 3.0)), fbm(vec3(cos(a2)*r*0.35, sin(a2)*r*0.35, 7.0)), w);
+  float detail = max(0.04, 1.0 + uTurb*((n - 0.5)*1.9 + (clump - 0.5)*0.9));
+  float F = flux(r);
+  float I = F * detail * form;
   // Doppler beaming: the disk orbits anticlockwise seen from above.
   vec3 vt = normalize(vec3(-q.z, 0.0, q.x));
   float beta = clamp(sqrt(0.5 / max(r - 0.5, 0.6)), 0.0, 0.75);
-  float cosT = dot(vt, -normalize(v));
-  float g = sqrt(1.0 - beta*beta) / (1.0 - beta*cosT);
+  float g = sqrt(1.0 - beta*beta) / (1.0 - beta*dot(vt, -normalize(v)));
+  float gd = mix(1.0, g, uDoppler);
   float grav = sqrt(max(1.0 - 1.0/r, 0.05));
-  float boost = pow(mix(1.0, g, uDoppler), 3.0) * grav;
-  vec3 col = mix(uDiskB, uDiskA, smoothstep(0.15, 0.95, x));
-  col = mix(col, vec3(1.0, 0.97, 0.92), smoothstep(0.75, 1.0, x)*0.45);
-  // Approaching side shifts toward white-blue, receding toward deep red.
-  col *= mix(vec3(1.0), g > 1.0 ? vec3(0.92, 0.97, 1.12) : vec3(1.12, 0.78, 0.6), clamp(abs(g-1.0)*1.6*uDoppler, 0.0, 1.0));
-  float alpha = clamp(bright * 2.6, 0.0, 0.97);
-  return vec4(col * bright * boost * 6.0 * uDiskGain, alpha * min(uDiskGain, 1.0));
+  // Colour follows temperature (T ~ F^1/4), shifted by the same Doppler factor.
+  float temp = pow(F, 0.25) * mix(1.0, gd, 0.6) * mix(0.8, 1.0, detail);
+  vec3 col = mix(uDiskB*0.35, uDiskB, smoothstep(0.35, 0.7, temp));
+  col = mix(col, uDiskA, smoothstep(0.62, 0.98, temp));
+  col = mix(col, vec3(1.0, 0.97, 0.93), smoothstep(1.0, 1.25, temp)*0.6);
+  float alpha = clamp(I * 2.2, 0.0, 0.985);
+  return vec4(col * I * gd*gd*gd * mix(1.0, grav, 0.7) * 1.7 * uDiskGain, alpha * min(uDiskGain, 1.0));
 }
+
+#define PI 3.14159265
+// Binet equation for light in Schwarzschild spacetime (r_s = 1): u'' = -u + 1.5 u^2, u = 1/r.
+vec2 binet(vec2 s, float k){ return vec2(s.y, -s.x + 1.5*k*s.x*s.x); }
 
 void main(){
   vec2 ndc = vUv*2.0 - 1.0;
   vec4 view = uProjInv * vec4(ndc, 1.0, 1.0);
-  vec3 dir = normalize((uCamWorld * vec4(view.xyz / view.w, 0.0)).xyz);
+  vec3 v = normalize((uCamWorld * vec4(view.xyz / view.w, 0.0)).xyz);
   vec3 p = uCamPos;
-  vec3 v = dir;
-  vec3 L = cross(p, v);
-  float h2 = dot(L, L);
-  float b = sqrt(h2);
+  // Every ray stays in the plane through the hole that holds p and v, so it is a 2D problem:
+  // e1 points from the hole to the camera, e2 along the ray's sideways motion.
+  float r0 = length(p);
+  vec3 e1 = p / r0;
+  float ca = dot(v, e1);
+  vec3 vt = v - ca*e1;
+  float bt = max(length(vt), 1e-6);
+  vec3 e2 = vt / bt;
+  float b = r0 * bt; // impact parameter
+  float k = uLens;
+  float bc = max(2.598 * k, 1.0); // rays with b below this fall in: the shadow's exact edge
+  float fw = max(fwidth(b), 1e-4);
+  vec3 warm = mix(uDiskB, uDiskA, 0.4);
   vec3 col = vec3(0.0);
   float T = 1.0;
-  float glow = 0.0, haze = 0.0;
 
-  if (b > uOut * 1.25 + 6.0 || uLens < 0.01) {
-    // Weak field: one analytic crossing of the disk plane, and the bent sky direction.
-    if (abs(v.y) > 1e-4) {
-      float t = -p.y / v.y;
-      if (t > 0.0) {
-        vec3 q = p + v*t;
-        float rq = length(q.xz);
-        if (rq > uIn && rq < uOut) { vec4 d = disk(q, v); col += d.rgb*d.a; T *= 1.0 - d.a; }
-      }
-    }
+  if (b > uOut * 1.3 + 5.0 || k < 0.01) {
+    // Weak field: rays this far out miss the disk; bend the sky direction analytically.
     vec3 toHole = normalize(-p - v*dot(-p, v));
-    vec3 bent = normalize(v + toHole * (2.0/b) * uLens);
-    col += T * sky(bent);
+    col += sky(normalize(v + toHole * (2.0/b) * k));
   } else {
+    vec2 st = vec2(1.0/r0, -ca / (r0*bt)); // (u, du/dphi)
+    float phi = 0.0;
+    float s = e1.y; // sign of the height above the disk plane
+    float base = 1.25 * PI / float(uSteps);
+    float glow = 0.0;
     bool escaped = false;
-    for (int i = 0; i < 400; i++) {
-      if (i >= uSteps) break;
-      float r = length(p);
-      float dt = clamp(0.09*(r - 0.8), 0.02, 1.6);
-      vec3 acc = -1.5 * h2 * p / pow(r, 5.0) * uLens;
-      vec3 vn = v + acc*dt;
-      vec3 pn = p + vn*dt;
-      glow += exp(-pow((r - 1.5)*3.2, 2.0)) * dt;
-      float rr = length(p.xz);
-      haze += exp(-abs(p.y)*3.0) * smoothstep(uOut, uIn, rr) * smoothstep(uIn*0.8, uIn*1.6, rr) * dt;
-      if (p.y * pn.y < 0.0) {
-        float f = p.y / (p.y - pn.y);
-        vec3 q = mix(p, pn, f);
-        float rq = length(q.xz);
-        if (rq > uIn && rq < uOut) { vec4 d = disk(q, vn); col += T*d.rgb*d.a; T *= 1.0 - d.a; }
+    for (int i = 0; i < 900; i++) {
+      if (i >= uSteps*3) break;
+      float h = st.x < 0.08 ? base*2.0 : base;
+      vec2 k1 = binet(st, k), k2 = binet(st + 0.5*h*k1, k), k3 = binet(st + 0.5*h*k2, k), k4 = binet(st + h*k3, k);
+      vec2 sn = st + h/6.0*(k1 + 2.0*k2 + 2.0*k3 + k4);
+      float pn = phi + h;
+      vec3 er = cos(pn)*e1 + sin(pn)*e2;
+      float ss = er.y;
+      float rr = 1.0 / max(sn.x, 1e-4);
+      // Light scattered by gas around the disk: the soft glow lensed with everything else.
+      glow += exp(-abs(ss*rr)*1.6) * flux(rr*length(er.xz)) * h * rr;
+      if (s * ss < 0.0) {
+        float f = s / (s - ss);
+        vec2 sc = mix(st, sn, f);
+        float pc = phi + f*h;
+        vec3 erc = cos(pc)*e1 + sin(pc)*e2;
+        float rq = 1.0 / sc.x;
+        if (rq > uIn*0.97 && rq < uOut) {
+          vec3 vd = normalize(-sc.y/sc.x*erc + (-sin(pc)*e1 + cos(pc)*e2));
+          vec4 d = disk(erc*rq, vd);
+          col += T*d.rgb*d.a; T *= 1.0 - d.a;
+        }
       }
-      p = pn; v = vn;
-      if (length(p) < 1.0) { T = 0.0; break; }
-      if (length(p) > 70.0 && dot(p, v) > 0.0) { escaped = true; break; }
-      if (T < 0.015) break;
+      st = sn; phi = pn; s = ss;
+      if (st.x > 1.0) { T = 0.0; break; }
+      if (st.x < 1.0/90.0 && st.y < 0.0) { escaped = true; break; }
+      if (T < 0.01) break;
     }
-    // Only rays that get away carry the photon-ring glow: the ones that fall in stay black.
-    if (escaped) col += T * (sky(normalize(v)) + vec3(1.0, 0.95, 0.88) * pow(glow, 1.25) * 0.42 * uBloom * uForm);
-    col += mix(uDiskB, uDiskA, 0.45) * haze * 0.03 * uBloom * uForm * (escaped ? 1.0 : 0.35);
+    if (escaped) {
+      vec3 er = cos(phi)*e1 + sin(phi)*e2;
+      vec3 vo = normalize(-st.y/st.x*er + (-sin(phi)*e1 + cos(phi)*e2));
+      col += T * sky(vo) * smoothstep(bc - fw, bc + 2.0*fw, b);
+    }
+    col += warm * glow * 0.004 * uBloom * uForm * uDiskGain;
   }
-  col = 1.0 - exp(-col * uExposure);
-  col = pow(col, vec3(0.9));
+  // Photon ring: light that circled the hole, a thin bright line hugging the shadow.
+  float ring = exp(-max(b - bc, 0.0) / (0.035 + 1.5*fw)) * smoothstep(bc - 1.5*fw, bc + 0.5*fw, b);
+  col += mix(uDiskA, vec3(1.0), 0.35) * ring * 2.2 * uBloom * uForm * min(uDiskGain + 0.25, 1.0);
+  // Halo: the wide, faint bloom a camera lens adds around anything this bright.
+  col += warm * exp(-max(b - bc, 0.0) / 3.0) * 0.03 * uBloom * uForm * uDiskGain * step(bc, b);
+  col *= uExposure;
+  col = clamp((col*(2.51*col + 0.03)) / (col*(2.43*col + 0.59) + 0.14), 0.0, 1.0); // ACES filmic
+  col = pow(col, vec3(1.0/2.2));
   // Fine grain hides banding in the dark gradients.
   col += (hash3(vec3(gl_FragCoord.xy, uTime)) - 0.5) / 255.0;
   gl_FragColor = vec4(col, 1.0);
@@ -330,7 +355,8 @@ export function BlackHole({ p, staticFrame }: { p: BlackHoleParams; staticFrame?
 		ptr.sx += (ptr.x - ptr.sx) * Math.min(1, dt * 1.5);
 		ptr.sy += (ptr.y - ptr.sy) * Math.min(1, dt * 1.5);
 		const ease = 1 - Math.pow(1 - ic, 3);
-		const dist = BASE_DISTANCE * p.distance * (1 + (1 - ease) * 5.5);
+		const narrow = size.width / size.height < 0.8;
+		const dist = BASE_DISTANCE * p.distance * (narrow ? 1.3 : 1) * (1 + (1 - ease) * 5.5);
 		const yaw = Math.sin(time.current.t * 0.035) * 0.12 + ptr.sx * 0.09 - (1 - ease) * 0.6;
 		const pitch = THREE.MathUtils.degToRad(p.tilt) + ptr.sy * 0.035 + (1 - ease) * 0.12;
 		const cam = camera as THREE.PerspectiveCamera;
@@ -338,8 +364,7 @@ export function BlackHole({ p, staticFrame }: { p: BlackHoleParams; staticFrame?
 		cam.up.set(Math.sin(time.current.t * 0.02) * 0.03, 1, 0);
 		cam.lookAt(0, 0, 0);
 		// Narrow screens pull the camera back so the shadow and disk still fit.
-		const aspect = size.width / size.height;
-		cam.fov = aspect < 0.8 ? 58 : 38;
+		cam.fov = narrow ? 58 : 38;
 		// Shift the projection so the hole sits at p.focus on screen, not the centre.
 		const fullW = size.width, fullH = size.height;
 		cam.setViewOffset(fullW, fullH, (0.5 - p.focus[0]) * fullW, (0.5 - p.focus[1]) * fullH, fullW, fullH);
