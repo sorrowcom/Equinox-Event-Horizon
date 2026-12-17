@@ -66,14 +66,32 @@
 			</div>
 			<p id="remoteText" class="detail">Reach this Equinox from your phone or another computer on any network, through a free Cloudflare tunnel. The first time, the launcher downloads cloudflared (about 56 MB) from Cloudflare and checks its SHA-256.</p>
 			<div id="remoteOn" class="pairing" hidden>
-				<img id="remoteQr" alt="QR code with the pairing link" />
-				<div>
-					<p>Scan the code with each device's camera, or send it the pairing link. Each device pairs once per address; after that it opens Equinox directly at <code id="remoteUrl"></code>.</p>
-					<p class="hint-s">Only paired devices get in. The address changes each time remote access starts. Traffic goes through Cloudflare and this computer's internet connection. Share the link only with your own devices.</p>
-					<div class="row">
-						<button id="copyPair" class="ghost">Copy pairing link</button>
-						<button id="unpair" class="ghost">Unpair all devices</button>
-					</div>
+				<p>Equinox is online at <code id="remoteUrl"></code> <button id="copyRemote" class="ghost">Copy address</button></p>
+				<p id="pairText">Only your paired devices get in. On each phone or computer, open the pairing link once (send it to yourself); after that it opens Equinox directly. A new random address means pairing again.</p>
+				<p id="publicText" class="warn-s" hidden>Public: anyone who has this address can use Equinox through your PC and your internet connection, and websites see your home IP address for everything they do. Your home network stays blocked, and each visitor is rate limited.</p>
+				<div class="row" id="pairRow">
+					<button id="copyPair" class="ghost">Copy pairing link</button>
+					<button id="unpair" class="ghost">Unpair all devices</button>
+				</div>
+			</div>
+			<div class="remote-opts">
+				<label>Who can use it
+					<select id="remotePublic" aria-label="Who can use remote access">
+						<option value="false">Only my paired devices</option>
+						<option value="true">Anyone with the address (public)</option>
+					</select>
+				</label>
+				<label>Address
+					<select id="addrMode" aria-label="Remote address">
+						<option value="quick">A random trycloudflare.com address</option>
+						<option value="own">My own domain</option>
+					</select>
+				</label>
+				<div id="ownBox" hidden>
+					<p class="hint-s">In your Cloudflare account, go to Zero Trust, Networks, Tunnels, create a tunnel and add a public hostname for your domain with the service <code id="svcUrl">http://localhost:8080</code>. Then paste the domain and the tunnel's token (the long text after --token in its install command) here.</p>
+					<label>Domain <input id="ownDomain" placeholder="equinox.example.net" spellcheck="false" /></label>
+					<label>Tunnel token <input id="tunnelToken" type="password" placeholder="Paste to replace" spellcheck="false" autocomplete="off" /></label>
+					<p id="tokenNote" class="hint-s"></p>
 				</div>
 			</div>
 		</section>

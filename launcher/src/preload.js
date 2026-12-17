@@ -35,6 +35,7 @@ contextBridge.exposeInMainWorld("launcher", {
 	remoteOff: () => ipcRenderer.invoke("remoteOff"),
 	copyPairLink: () => ipcRenderer.invoke("copyPairLink"),
 	unpairAll: () => ipcRenderer.invoke("unpairAll"),
+	setTunnelToken: (t) => ipcRenderer.invoke("setTunnelToken", t),
 	onState: on("state"),
 	onStats: on("stats"),
 	onLog: on("log"),

@@ -127,11 +127,38 @@ function renderRemote(s) {
 	text.hidden = on;
 	text.textContent = r.state === "error" ? r.error : s.state !== "running" && !busy ? `${REMOTE_TEXT.off} Start the server first.` : REMOTE_TEXT[r.state] || REMOTE_TEXT.off;
 	$("remoteOn").hidden = !on;
-	if (on) {
-		$("remoteQr").src = r.qr;
-		$("remoteUrl").textContent = r.url;
-	}
+	if (on) $("remoteUrl").textContent = r.url;
+	$("pairText").hidden = $("pairRow").hidden = !!r.public;
+	$("publicText").hidden = !r.public;
+	$("remotePublic").value = String(!!s.settings.remotePublic);
+	const own = s.settings.ownDomain || addrOwn;
+	$("addrMode").value = own ? "own" : "quick";
+	$("ownBox").hidden = !own;
+	if (document.activeElement !== $("ownDomain")) $("ownDomain").value = (s.settings.ownDomain || "").replace(/^https:\/\//, "");
+	$("svcUrl").textContent = `http://localhost:${s.port || s.settings.port}`;
+	if (!tokenMsg) $("tokenNote").textContent = r.hasToken ? "A token is saved on this computer. It's never shown again or included in settings backups." : "No token saved yet.";
+	$("remotePublic").disabled = $("addrMode").disabled = busy || on;
 }
+let addrOwn = false;
+let tokenMsg = "";
+$("remotePublic").onchange = async () => {
+	if ($("remotePublic").value === "true" && !confirm("Make remote access public?\n\nAnyone who finds the address can use Equinox through your PC and internet connection, and websites will see your home IP address for what they do. You can switch back at any time.")) return ($("remotePublic").value = "false");
+	await saveSetting({ remotePublic: $("remotePublic").value === "true" });
+};
+$("addrMode").onchange = () => {
+	addrOwn = $("addrMode").value === "own";
+	if (!addrOwn) saveSetting({ ownDomain: "" });
+	renderState(snap);
+};
+$("ownDomain").onchange = () => saveSetting({ ownDomain: $("ownDomain").value.trim() });
+$("tunnelToken").onchange = async () => {
+	const r = await api.setTunnelToken($("tunnelToken").value);
+	$("tunnelToken").value = "";
+	tokenMsg = r.ok ? "" : r.error;
+	if (!r.ok) $("tokenNote").textContent = r.error;
+	renderState(await api.snapshot());
+};
+$("copyRemote").onclick = async () => (await api.copy(snap.remote.url), flash($("copyRemote"), "Copied"));
 $("remoteToggle").onclick = () => {
 	const r = snap?.remote?.state;
 	return r === "online" || r === "starting" || r === "downloading" ? api.remoteOff() : api.remoteOn();

@@ -54,6 +54,9 @@ export function loadConfig(env = process.env) {
 		// Remote access: when set (32+ chars, from the launcher), requests that arrive through a
 		// Cloudflare tunnel need a pairing cookie. See server/remote.js.
 		remoteKey: (env.EQUINOX_REMOTE_KEY || "").length >= 32 ? env.EQUINOX_REMOTE_KEY : "",
+		// Public remote access: the operator chose to let anyone with the tunnel address in, without
+		// pairing. The relay's other limits (ports, private addresses, rates) still apply.
+		remoteOpen: bool(env.EQUINOX_REMOTE_OPEN, false),
 		// Per-IP limits.
 		maxSocketsPerIp: int(env.EQUINOX_MAX_SOCKETS_PER_IP, 12),
 		maxSocketsTotal: int(env.EQUINOX_MAX_SOCKETS_TOTAL, 2000),

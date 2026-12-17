@@ -7,7 +7,6 @@ const fs = require("node:fs");
 const net = require("node:net");
 const os = require("node:os");
 const path = require("node:path");
-const qrcode = require("qrcode-generator");
 const { createTunnel } = require("./tunnel");
 
 const REPO = "sorrowcom/Equinox-Event-Horizon";
@@ -24,7 +23,7 @@ const userDir = app.getPath("userData");
 const settingsFile = path.join(userDir, "settings.json");
 const logDir = path.join(userDir, "logs");
 const wallDir = path.join(userDir, "wallpapers");
-const DEFAULTS = { port: 8080, lan: false, httpsUrl: "", autoStart: true, openOnStart: false, closeToTray: true, checkUpdates: true, autoRestart: true, channel: "stable", profiles: [] };
+const DEFAULTS = { port: 8080, lan: false, httpsUrl: "", autoStart: true, openOnStart: false, closeToTray: true, checkUpdates: true, autoRestart: true, channel: "stable", remotePublic: false, ownDomain: "", profiles: [] };
 const backupDir = path.join(userDir, "config-backups");
 
 function loadSettings() {
@@ -65,6 +64,14 @@ function cleanSettings(patch) {
 	if (Number.isInteger(patch.port) && patch.port >= 1024 && patch.port <= 65535) clean.port = patch.port;
 	for (const k of ["lan", "autoStart", "openOnStart", "closeToTray", "checkUpdates", "autoRestart"]) if (typeof patch[k] === "boolean") clean[k] = patch[k];
 	if (patch.channel === "stable" || patch.channel === "experimental") clean.channel = patch.channel;
+	if (typeof patch.remotePublic === "boolean") clean.remotePublic = patch.remotePublic;
+	if (patch.ownDomain === "") clean.ownDomain = "";
+	else if (typeof patch.ownDomain === "string") {
+		try {
+			const u = new URL(/^https?:\/\//.test(patch.ownDomain.trim()) ? patch.ownDomain.trim() : `https://${patch.ownDomain.trim()}`);
+			if (u.hostname.includes(".")) clean.ownDomain = `https://${u.hostname}`;
+		} catch {}
+	}
 	if (patch.httpsUrl === "") clean.httpsUrl = "";
 	else if (typeof patch.httpsUrl === "string") {
 		try {
@@ -129,15 +136,22 @@ function loadRemoteKey(fresh = false) {
 	return k;
 }
 let remoteKey = loadRemoteKey();
+// The token for the user's own Cloudflare tunnel is a secret: its own file, never in settings or backups.
+const tunnelTokenFile = path.join(userDir, "tunnel-token");
+const readToken = () => {
+	try {
+		return fs.readFileSync(tunnelTokenFile, "utf8").trim();
+	} catch {
+		return "";
+	}
+};
+const ownTunnel = () => (settings.ownDomain && readToken() ? { token: readToken(), host: settings.ownDomain } : null);
 const tunnel = createTunnel({ binDir: path.join(userDir, "bin"), log: (l, lvl) => log(l, lvl), onChange: () => (send("state", snapshot()), updateTray()) });
 function remoteInfo() {
 	const t = tunnel.status();
-	if (t.state !== "online") return { state: t.state, error: t.error };
-	const pairUrl = `${t.url}/pair#${remoteKey}`;
-	const qr = qrcode(0, "M");
-	qr.addData(pairUrl);
-	qr.make();
-	return { state: t.state, url: t.url, pairUrl, qr: qr.createDataURL(5, 2) };
+	const base = { state: t.state, error: t.error, public: settings.remotePublic, hasToken: !!readToken() };
+	if (t.state !== "online") return base;
+	return { ...base, url: t.url, pairUrl: settings.remotePublic ? "" : `${t.url}/pair#${remoteKey}` };
 }
 
 function setState(s, err = "") {
@@ -145,7 +159,7 @@ function setState(s, err = "") {
 	if (err) lastError = err;
 	if (s === "running") lastError = "";
 	// Keep the tunnel pointed at the server if it came back on another port.
-	if (s === "running" && tunnel.running() && tunnel.status().port !== port) tunnel.stop(), setTimeout(() => tunnel.start(port), 500);
+	if (s === "running" && tunnel.running() && tunnel.status().port !== port) tunnel.stop(), setTimeout(() => tunnel.start(port, ownTunnel()), 500);
 	send("state", snapshot());
 	updateTray();
 }
@@ -211,7 +225,7 @@ async function start() {
 	child = fork(serverEntry, [], {
 		cwd: serverRoot,
 		stdio: ["ignore", "pipe", "pipe", "ipc"],
-		env: { ...process.env, ELECTRON_RUN_AS_NODE: "1", NODE_ENV: "production", PORT: String(p), HOST: host, EQUINOX_ADMIN_TOKEN: adminToken, EQUINOX_LOG_LEVEL: "warn", EQUINOX_FORCE_HTTPS: "false", EQUINOX_WALLPAPERS: wallDir, EQUINOX_REMOTE_KEY: remoteKey, ...access },
+		env: { ...process.env, ELECTRON_RUN_AS_NODE: "1", NODE_ENV: "production", PORT: String(p), HOST: host, EQUINOX_ADMIN_TOKEN: adminToken, EQUINOX_LOG_LEVEL: "warn", EQUINOX_FORCE_HTTPS: "false", EQUINOX_WALLPAPERS: wallDir, EQUINOX_REMOTE_KEY: remoteKey, EQUINOX_REMOTE_OPEN: String(settings.remotePublic), ...access },
 	});
 	const proc = child;
 	proc.stdout.on("data", (d) => String(d).split("\n").forEach((l) => log(l)));
@@ -403,7 +417,7 @@ function updateTray() {
 		{ label: "Show launcher", click: () => (win ? win.show() : createWindow()) },
 		{ label: running ? "Stop server" : "Start server", click: () => (running ? stop() : start()) },
 		{ label: "Restart server", enabled: running, click: restart },
-		{ label: tunnel.status().state === "online" ? "Turn off remote access" : "Turn on remote access", enabled: running || tunnel.running(), click: () => (tunnel.running() ? tunnel.stop() : tunnel.start(port)) },
+		{ label: tunnel.status().state === "online" ? "Turn off remote access" : "Turn on remote access", enabled: running || tunnel.running(), click: () => (tunnel.running() ? tunnel.stop() : tunnel.start(port, ownTunnel())) },
 		{ type: "separator" },
 		{ label: "Quit", click: () => app.quit() },
 	]));
@@ -483,10 +497,19 @@ ipcMain.handle("resetSettings", async () => {
 ipcMain.handle("openData", () => shell.openPath(userDir));
 ipcMain.handle("remoteOn", async () => {
 	if (state !== "running" || !port) return { ok: false, error: "Start the server first." };
-	await tunnel.start(port);
+	await tunnel.start(port, ownTunnel());
 	return { ok: true };
 });
 ipcMain.handle("remoteOff", () => tunnel.stop());
+ipcMain.handle("setTunnelToken", (_e, token) => {
+	const t = String(token || "").trim();
+	// Cloudflare tunnel tokens are long base64 strings; refuse anything else.
+	if (t && !/^[A-Za-z0-9+/=_-]{60,4096}$/.test(t)) return { ok: false, error: "That doesn't look like a Cloudflare tunnel token. Copy it again from the tunnel's install command (the long text after --token)." };
+	if (t) fs.writeFileSync(tunnelTokenFile, t, { mode: 0o600 });
+	else fs.rmSync(tunnelTokenFile, { force: true });
+	send("state", snapshot());
+	return { ok: true };
+});
 ipcMain.handle("copyPairLink", () => {
 	const r = remoteInfo();
 	if (r.pairUrl) clipboard.writeText(r.pairUrl);
@@ -503,9 +526,12 @@ ipcMain.handle("setSettings", async (_e, patch) => {
 	const clean = cleanSettings(patch);
 	delete clean.profiles;
 	const needsRestart = ("port" in clean && clean.port !== settings.port) || ("lan" in clean && clean.lan !== settings.lan) || ("httpsUrl" in clean && clean.httpsUrl !== settings.httpsUrl);
+	const accessChanged = "remotePublic" in clean && clean.remotePublic !== settings.remotePublic;
 	settings = { ...settings, ...clean };
 	saveSettings();
 	send("state", snapshot());
+	// Who may use the tunnel is decided when the server starts, so apply it now (the tunnel stays up).
+	if (accessChanged && state === "running") await restart();
 	return { needsRestart: needsRestart && state === "running" };
 });
 

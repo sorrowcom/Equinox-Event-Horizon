@@ -45,13 +45,14 @@ export async function createEquinoxServer(overrides = {}) {
 	let draining = false;
 	const counters = { requests: 0, rateLimited: 0, rejected: {} };
 
-	const remote = createRemoteGate(cfg.remoteKey);
+	const remote = cfg.remoteOpen ? null : createRemoteGate(cfg.remoteKey);
+	const behindTunnel = !!remote || cfg.remoteOpen;
 	const loopback = (a) => a === "127.0.0.1" || a === "::1" || a === "::ffff:127.0.0.1";
 	const clientIp = (req) => {
 		// Through the launcher's tunnel every visitor arrives from cloudflared on this computer, so the
 		// visitor's own address (set by Cloudflare) keeps per-device limits per device.
 		const cf = req.headers["cf-connecting-ip"];
-		if (remote && typeof cf === "string" && cf && loopback(req.socket.remoteAddress)) return `cf:${cf.slice(0, 64)}`;
+		if (behindTunnel && typeof cf === "string" && cf && loopback(req.socket.remoteAddress)) return `cf:${cf.slice(0, 64)}`;
 		if (cfg.trustProxy) {
 			const xf = req.headers["x-forwarded-for"];
 			// The trusted proxy appends the address it saw; earlier entries are client-supplied and spoofable.

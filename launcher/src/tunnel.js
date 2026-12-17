@@ -1,6 +1,7 @@
-// Remote access: runs Cloudflare's cloudflared as a "quick tunnel", which gives this computer's
-// Equinox server a public https://<random>.trycloudflare.com address with no account. The server
-// only lets paired devices through it (server/remote.js).
+// Remote access: runs Cloudflare's cloudflared. Either a "quick tunnel", which gives this computer's
+// Equinox server a public https://<random>.trycloudflare.com address with no account, or a named
+// tunnel the user created in their Cloudflare account for their own domain (they paste its token).
+// Unless the user chose public access, the server only lets paired devices in (server/remote.js).
 //
 // cloudflared is downloaded on first use from Cloudflare's GitHub releases and kept only if its
 // SHA-256 matches the one Cloudflare publishes in that release's notes.
@@ -57,16 +58,20 @@ function createTunnel({ binDir, log, onChange }) {
 		return dest;
 	}
 
-	async function start(port) {
+	/** own: { token, host } to run the user's named tunnel for their domain; otherwise a quick tunnel. */
+	async function start(port, own = null) {
 		if (proc) return;
 		try {
 			const bin = await binary();
 			set({ state: "starting", url: "", error: "", port });
-			const p = spawn(bin, ["tunnel", "--no-autoupdate", "--url", `http://127.0.0.1:${port}`], { stdio: ["ignore", "pipe", "pipe"], windowsHide: true });
+			// The token goes in the environment, not the command line, so other programs can't read it from the process list.
+			const p = own
+				? spawn(bin, ["tunnel", "--no-autoupdate", "run"], { stdio: ["ignore", "pipe", "pipe"], windowsHide: true, env: { ...process.env, TUNNEL_TOKEN: own.token } })
+				: spawn(bin, ["tunnel", "--no-autoupdate", "--url", `http://127.0.0.1:${port}`], { stdio: ["ignore", "pipe", "pipe"], windowsHide: true });
 			proc = p;
 			const read = (d) => {
 				for (const line of String(d).split("\n")) {
-					const m = URL_RE.exec(line);
+					const m = own ? (/Registered tunnel connection/.test(line) ? [own.host] : null) : URL_RE.exec(line);
 					if (m && status.url !== m[0]) {
 						set({ state: "online", url: m[0] });
 						log(`Remote access is on at ${m[0]}`);

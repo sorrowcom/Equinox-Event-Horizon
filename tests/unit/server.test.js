@@ -282,3 +282,12 @@ test("remote access stays off without a long enough key", async () => {
 	assert.equal((await fetch(`http://127.0.0.1:${p}/pair`)).status === 401, false);
 	await srv.stop(100);
 });
+
+test("public remote access: no pairing, but each remote visitor still gets their own rate limit", async () => {
+	const srv = await createEquinoxServer({ host: "127.0.0.1", port: 0, remoteOpen: true, remoteKey: "x".repeat(40), httpRatePerMin: 2, logLevel: "silent" });
+	const { port: p } = await srv.start();
+	const get = (ip) => fetch(`http://127.0.0.1:${p}/api/health`, { headers: { "CF-Connecting-IP": ip } }).then((r) => r.status);
+	assert.deepEqual([await get("198.51.100.1"), await get("198.51.100.1"), await get("198.51.100.1")], [200, 200, 429]);
+	assert.equal(await get("198.51.100.2"), 200, "another visitor has their own budget");
+	await srv.stop(100);
+});
