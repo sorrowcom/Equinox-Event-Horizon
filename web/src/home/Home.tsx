@@ -4,7 +4,7 @@
 import { ENVIRONMENTS, HOLE_STEPS, isHoleEnv } from "../scenes/environments";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { EyeOff, SlidersHorizontal } from "lucide-react";
+import { EyeOff, SlidersHorizontal, Scan } from "lucide-react";
 import { useStore, GRAPHICS_PRESETS, PRESET_ORDER, type Settings, type SceneBase } from "../state/store";
 import { Wordmark } from "./Wordmark";
 import { Omnibox } from "../browser/Omnibox";
@@ -271,6 +271,45 @@ function Status() {
 	);
 }
 
+/** Local time and date; updates on the minute. */
+function Clock() {
+	const [now, setNow] = useState(() => new Date());
+	useEffect(() => {
+		let t = setTimeout(
+			function tick() {
+				setNow(new Date());
+				t = setTimeout(tick, 60_000 - (Date.now() % 60_000));
+			},
+			60_000 - (Date.now() % 60_000),
+		);
+		return () => clearTimeout(t);
+	}, []);
+	return (
+		<time dateTime={now.toISOString()} className="hidden items-baseline gap-2 px-2.5 py-1.5 text-[12.5px] text-silver sm:flex">
+			<span className="tabular-nums text-corona">{now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span>
+			<span className="text-mute">{now.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" })}</span>
+		</time>
+	);
+}
+
+/** While immersive view is on, the next click, tap or key brings the interface back. */
+function useImmersiveExit(on: boolean) {
+	useEffect(() => {
+		if (!on) return;
+		const off = () => useStore.getState().setUI({ immersive: false });
+		// Attach after this click finishes, or it would end immersive view straight away.
+		const t = setTimeout(() => {
+			addEventListener("pointerdown", off, { once: true });
+			addEventListener("keydown", off, { once: true });
+		});
+		return () => {
+			clearTimeout(t);
+			removeEventListener("pointerdown", off);
+			removeEventListener("keydown", off);
+		};
+	}, [on]);
+}
+
 function useWordmarkSize() {
 	const calc = () => Math.round(Math.max(30, Math.min(64, innerWidth * 0.062)));
 	const [size, setSize] = useState(calc);
@@ -285,6 +324,8 @@ function useWordmarkSize() {
 export function Home({ visible, isPrivate, introDone }: { visible: boolean; isPrivate: boolean; introDone: boolean }) {
 	const st = useStore((s) => s.settings);
 	const setUI = useStore((s) => s.setUI);
+	const immersive = useStore((s) => s.immersive) && visible;
+	useImmersiveExit(immersive);
 	const size = useWordmarkSize();
 	const play = introDone && visible;
 	const show = introDone ? "show" : "hidden";
@@ -303,7 +344,7 @@ export function Home({ visible, isPrivate, introDone }: { visible: boolean; isPr
 		<div className={`absolute inset-0 overflow-hidden bg-void ${visible ? "" : "invisible"}`}>
 			{/* The scene runs under the intro: the black hole intro is the scene itself, approached. */}
 			<Backdrop visible={visible} />
-			<div className="relative h-full overflow-y-auto">
+			<div className={`relative h-full overflow-y-auto transition-opacity duration-700 ${immersive ? "pointer-events-none opacity-0" : ""}`} aria-hidden={immersive || undefined}>
 				{/* Prima Lux composition: the singularity in both wallpapers sits right of centre, so the
 				    wordmark and search hold a left column and leave it the space. Centred on narrow screens. */}
 				<motion.div variants={stagger(0.1, 0.3)} initial="hidden" animate={show} className="flex min-h-full flex-col px-5 pb-16 pt-[86px] md:px-[7vw]">
@@ -333,19 +374,32 @@ export function Home({ visible, isPrivate, introDone }: { visible: boolean; isPr
 					)}
 				</motion.div>
 				<motion.div initial="hidden" animate={show} variants={corner} className="pointer-events-none fixed inset-x-0 bottom-0 flex items-end justify-between px-3 pb-3">
-					<div className="pointer-events-auto">{st.homeShowStatus && <Status />}</div>
-					<motion.button
-						onClick={() => setUI({ panel: "studio" })}
-						whileHover="hover"
-						whileTap={{ scale: 0.95 }}
-						transition={spring.snappy}
-						className="spot ring-sweep pointer-events-auto flex items-center gap-2 rounded-[10px] bg-umbra/70 px-3 py-2 text-[12.5px] font-medium text-silver shadow-[inset_0_0_0_1px_var(--color-line)] backdrop-blur-md transition-colors hover:text-corona"
-					>
-						<motion.span variants={{ hover: { rotate: 180 } }} transition={spring.soft} className="grid place-items-center">
-							<SlidersHorizontal size={13} />
-						</motion.span>
-						Customize
-					</motion.button>
+					<div className="pointer-events-auto flex items-center gap-1">
+						{st.homeShowStatus && <Status />}
+						<Clock />
+					</div>
+					<div className="pointer-events-auto flex items-center gap-2">
+						<button
+							onClick={() => setUI({ immersive: true })}
+							aria-label="Immersive view: hide everything but the wallpaper"
+							title="Immersive view. Click or press any key to come back."
+							className="grid size-[34px] place-items-center rounded-[10px] bg-umbra/70 text-silver shadow-[inset_0_0_0_1px_var(--color-line)] backdrop-blur-md transition-colors hover:text-corona"
+						>
+							<Scan size={14} />
+						</button>
+						<motion.button
+							onClick={() => setUI({ panel: "studio" })}
+							whileHover="hover"
+							whileTap={{ scale: 0.95 }}
+							transition={spring.snappy}
+							className="spot ring-sweep pointer-events-auto flex items-center gap-2 rounded-[10px] bg-umbra/70 px-3 py-2 text-[12.5px] font-medium text-silver shadow-[inset_0_0_0_1px_var(--color-line)] backdrop-blur-md transition-colors hover:text-corona"
+						>
+							<motion.span variants={{ hover: { rotate: 180 } }} transition={spring.soft} className="grid place-items-center">
+								<SlidersHorizontal size={13} />
+							</motion.span>
+							Customize
+						</motion.button>
+					</div>
 				</motion.div>
 			</div>
 		</div>

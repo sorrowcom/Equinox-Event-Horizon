@@ -165,3 +165,32 @@ label in the app.
 | Bing | Search results | Works |
 | Google, DuckDuckGo, Brave, Startpage, Mojeek, Ecosia | Search results | Bot check or block for this IP after heavy automated testing |
 | BBC article, Wikimedia Commons player | Article click; video player | Not verified (timed out; needs a click) |
+
+## Sites outside the directory (Prima Lux)
+
+Equinox has no list of allowed sites: you can type any address. The relay only refuses ports
+other than 80 and 443, private and local addresses, and any hosts an operator adds to
+`EQUINOX_BLOCKED_HOSTS` (empty by default).
+
+To check that arbitrary addresses work, the same load test ran on 12 sites that aren't in the
+directory, on 2026-12-16 (headless Chromium, local server, home connection):
+
+```powershell
+$env:COMPAT_URLS = "https://www.bbc.com/news,https://www.nytimes.com"
+npx playwright test compat.spec --project=compat
+```
+
+| Result | Sites |
+| --- | --- |
+| Loaded and rendered | bbc.com/news, britannica.com, cnn.com, coolmathgames.com, espn.com, geoguessr.com, nasa.gov, poki.com, twitch.tv/directory, weather.gov |
+| Rendered little or no content | nytimes.com |
+| Error page | ebay.com ("Something went wrong") |
+
+"Loaded and rendered" has the same meaning as above: sign-in, playback and interaction weren't
+checked. These results are written to `compat-results/adhoc/` and never change a label in the app.
+
+### Ultraviolet
+
+Ultraviolet was considered as a fallback engine and not added. It rewrites pages the same way Scramjet does (so the sites that fail above would most
+likely fail there too), and a second service worker would double the code that intercepts every
+request. Scramjet remains the only engine.

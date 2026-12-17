@@ -263,7 +263,8 @@ export default function App() {
 	}, [active.url, active.title]);
 
 	const onHome = active.url === HOME && !splitOn;
-	const chromeVisible = !toolbarHidden || peek;
+	const immersive = useStore((s) => s.immersive) && onHome;
+	const chromeVisible = (!toolbarHidden || peek) && !immersive;
 	const boxFor = (id: string): React.CSSProperties | undefined => {
 		if (!splitOn) return undefined;
 		const left = id === split!.a;

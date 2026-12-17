@@ -4,15 +4,16 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { Sparkles, X, Plus, Square, ArrowUp, Copy, FileText, History, Trash2 } from "lucide-react";
+import { Sparkles, X, Plus, Square, ArrowUp, Copy, FileText, History, Trash2, RotateCcw, Pencil, Download, Search } from "lucide-react";
 import { useStore } from "../state/store";
 import { getFrame } from "../browser/frames";
 import { openUrl } from "../browser/actions";
-import { IconButton, openMenu } from "../components/ui/primitives";
+import { HOME, hostOf } from "../lib/url";
+import { IconButton } from "../components/ui/primitives";
 import { toast } from "../components/ui/toast";
 import { spring } from "../lib/motion";
 
-type Msg = { role: "user" | "assistant"; content: string; label?: string; note?: string };
+type Msg = { role: "user" | "assistant"; content: string; label?: string; note?: string; task?: Task | "summarize" };
 type Chat = { id: string; title: string; model: string; at: number; messages: Msg[] };
 type Task = "chat" | "write" | "code" | "translate" | "explain";
 const TASKS: { value: Task; label: string }[] = [
@@ -24,16 +25,19 @@ const TASKS: { value: Task; label: string }[] = [
 ];
 const PAGE_LIMIT = 60_000;
 
-const useChats = create<{ chats: Chat[]; currentId: string | null; model: string; save: (c: Chat) => void; remove: (id: string) => void; select: (id: string | null) => void; setModel: (m: string) => void }>()(
+const useChats = create<{ chats: Chat[]; currentId: string | null; model: string; pageOk: boolean; save: (c: Chat) => void; remove: (id: string) => void; select: (id: string | null) => void; setModel: (m: string) => void; allowPages: () => void }>()(
 	persist(
 		(set) => ({
 			chats: [],
 			currentId: null,
 			model: "",
+			// Set once the user ticks "Don't ask again" when sharing a page's text.
+			pageOk: false,
 			save: (c) => set((s) => ({ chats: [c, ...s.chats.filter((x) => x.id !== c.id)].slice(0, 30), currentId: c.id })),
 			remove: (id) => set((s) => ({ chats: s.chats.filter((c) => c.id !== id), currentId: s.currentId === id ? null : s.currentId })),
 			select: (id) => set({ currentId: id }),
 			setModel: (model) => set({ model }),
+			allowPages: () => set({ pageOk: true }),
 		}),
 		{ name: "equinox:ai" },
 	),
@@ -42,7 +46,7 @@ const useChats = create<{ chats: Chat[]; currentId: string | null; model: string
 type Models = { enabled: boolean; models: { id: string; provider: string }[] } | "error" | null;
 
 export default function Assistant({ open, onClose }: { open: boolean; onClose: () => void }) {
-	const { chats, currentId, model, save, remove, select, setModel } = useChats();
+	const { chats, currentId, model, pageOk, save, remove, select, setModel, allowPages } = useChats();
 	const chat = chats.find((c) => c.id === currentId) || null;
 	const [models, setModels] = useState<Models>(null);
 	const [task, setTask] = useState<Task>("chat");
@@ -50,6 +54,8 @@ export default function Assistant({ open, onClose }: { open: boolean; onClose: (
 	const [input, setInput] = useState("");
 	const [live, setLive] = useState<Msg | null>(null);
 	const [busy, setBusy] = useState(false);
+	const [askPage, setAskPage] = useState<{ host: string; always: boolean } | null>(null);
+	const [history, setHistory] = useState<string | null>(null);
 	const ctl = useRef<AbortController | null>(null);
 	const scroller = useRef<HTMLDivElement>(null);
 
@@ -73,9 +79,10 @@ export default function Assistant({ open, onClose }: { open: boolean; onClose: (
 		return () => removeEventListener("keydown", k);
 	}, [open, busy, onClose]);
 
-	async function send(msg: Msg, sendTask: Task | "summarize" = task) {
+	async function send(msg: Msg, sendTask: Task | "summarize" = task, from: Chat | null = chat) {
 		if (busy || !model) return;
-		const base: Chat = chat || { id: crypto.randomUUID(), title: (msg.label || msg.content).slice(0, 60), model, at: Date.now(), messages: [] };
+		msg = { ...msg, task: sendTask };
+		const base: Chat = from || { id: crypto.randomUUID(), title: (msg.label || msg.content).slice(0, 60), model, at: Date.now(), messages: [] };
 		const withUser = { ...base, model, at: Date.now(), messages: [...base.messages, msg] };
 		save(withUser);
 		setBusy(true);
@@ -133,7 +140,43 @@ export default function Assistant({ open, onClose }: { open: boolean; onClose: (
 		void send({ role: "user", content: text, label: task !== "chat" ? `${TASKS.find((t) => t.value === task)!.label}${task === "translate" ? ` into ${lang}` : ""}` : undefined });
 	}
 
+	/** Sends the last question again in place of the last reply. */
+	function regenerate() {
+		if (!chat || busy) return;
+		const i = chat.messages.length - 2;
+		const q = chat.messages[i];
+		if (q?.role !== "user") return;
+		void send(q, q.task || "chat", { ...chat, messages: chat.messages.slice(0, i) });
+	}
+
+	/** Puts a question back in the box and drops it and everything after it. */
+	function edit(i: number) {
+		if (!chat || busy) return;
+		const q = chat.messages[i];
+		save({ ...chat, messages: chat.messages.slice(0, i) });
+		if (q.task && q.task !== "summarize") setTask(q.task);
+		setInput(q.content);
+	}
+
+	function exportChat() {
+		if (!chat) return;
+		const md = [`# ${chat.title || "Equinox AI chat"}`, `Model: ${chat.model}. Exported ${new Date().toLocaleString()}.`, ...chat.messages.map((m) => `## ${m.role === "user" ? "You" : "Equinox AI"}${m.label ? ` (${m.label})` : ""}\n\n${m.label?.startsWith("Summarize") ? "(page text not included)" : m.content}`)].join("\n\n");
+		const a = document.createElement("a");
+		a.href = URL.createObjectURL(new Blob([md + "\n"], { type: "text/markdown" }));
+		a.download = `${(chat.title || "chat").replace(/[^\w -]+/g, "").trim().slice(0, 60) || "chat"}.md`;
+		a.click();
+		setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+	}
+
 	function summarize() {
+		const s = useStore.getState();
+		const tab = s.tabs.find((t) => t.id === s.activeId);
+		if (!tab || tab.url === HOME) return toast("Open a page in a tab first, then ask for a summary.");
+		if (!pageOk) return setAskPage({ host: hostOf(tab.url) || tab.url, always: false });
+		sharePage();
+	}
+
+	function sharePage() {
 		const s = useStore.getState();
 		const tab = s.tabs.find((t) => t.id === s.activeId);
 		const doc = tab ? getFrame(tab.id)?.el.contentDocument : null;
@@ -150,6 +193,8 @@ export default function Assistant({ open, onClose }: { open: boolean; onClose: (
 	}
 
 	const list = models && models !== "error" ? models.models : [];
+	const provider = list.find((m) => m.id === model)?.provider || "the AI provider";
+	const found = history === null ? [] : chats.filter((c) => !history || (c.title + " " + c.messages.map((m) => (m.label?.startsWith("Summarize") ? m.label : m.content)).join(" ")).toLowerCase().includes(history.toLowerCase()));
 	const ready = models && models !== "error" && models.enabled;
 	const messages = [...(chat?.messages || []), ...(live ? [live] : [])];
 
@@ -170,18 +215,33 @@ export default function Assistant({ open, onClose }: { open: boolean; onClose: (
 							icon={History}
 							label="Past chats"
 							disabled={!chats.length}
-							onClick={(e) =>
-								openMenu(
-									e,
-									chats.slice(0, 15).map((c) => ({ label: c.title || "Untitled chat", onSelect: () => select(c.id) })),
-								)
-							}
+							onClick={() => setHistory(history === null ? "" : null)}
 						/>
-						<IconButton icon={Plus} label="New chat" onClick={() => !busy && select(null)} />
+						{chat && <IconButton icon={Download} label="Export this chat as Markdown" onClick={exportChat} />}
+						<IconButton icon={Plus} label="New chat" onClick={() => !busy && (select(null), setHistory(null))} />
 						{chat && <IconButton icon={Trash2} label="Delete this chat" onClick={() => !busy && remove(chat.id)} />}
 						<IconButton icon={X} label="Close" hint="Esc" onClick={onClose} />
 					</header>
 
+					{history !== null && (
+						<div className="flex max-h-[50%] shrink-0 flex-col border-b border-line">
+							<label className="m-3 flex h-8 items-center gap-2 rounded-[10px] bg-umbra-2 px-2.5 hairline">
+								<Search size={13} className="text-mute" />
+								<input autoFocus value={history} onChange={(e) => setHistory(e.target.value)} placeholder="Search past chats" aria-label="Search past chats" className="flex-1 bg-transparent text-[13px] outline-none placeholder:text-mute" />
+							</label>
+							<ul className="min-h-0 overflow-y-auto px-2 pb-2">
+								{found.map((c) => (
+									<li key={c.id}>
+										<button onClick={() => (select(c.id), setHistory(null))} className={`flex w-full items-baseline gap-2 rounded-[8px] px-2 py-1.5 text-left text-[13px] hover:bg-umbra-2 ${c.id === currentId ? "text-corona" : "text-silver"}`}>
+											<span className="flex-1 truncate">{c.title || "Untitled chat"}</span>
+											<span className="shrink-0 text-[11px] text-mute">{new Date(c.at).toLocaleDateString()}</span>
+										</button>
+									</li>
+								))}
+								{!found.length && <li className="px-2 py-1.5 text-[13px] text-mute">No chats match.</li>}
+							</ul>
+						</div>
+					)}
 					<div ref={scroller} className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
 						{models === null && <p className="text-[13px] text-mute">Checking which models this server offers…</p>}
 						{models === "error" && <p className="text-[13px] text-silver">Couldn't reach the server to list models. Check the connection, then close and reopen Equinox AI.</p>}
@@ -194,7 +254,7 @@ export default function Assistant({ open, onClose }: { open: boolean; onClose: (
 						{ready && !messages.length && (
 							<div className="space-y-3 text-[13px] leading-relaxed text-silver">
 								<p>Ask anything, or have it write, fix code, translate or explain. Replies come from {list.find((m) => m.id === model)?.provider || "the model you pick"} through this server.</p>
-								<p className="text-mute">Equinox only reads a page when you choose Summarize this page. Messages go to the server's AI provider; check with the server's operator how they handle them.</p>
+								<p className="text-mute">Equinox only reads a page when you choose Summarize this page, and asks before sending it. Messages go to the server's AI provider; check with the server's operator how they handle them.</p>
 							</div>
 						)}
 						<ul className="space-y-4">
@@ -205,15 +265,27 @@ export default function Assistant({ open, onClose }: { open: boolean; onClose: (
 											{m.label && <div className="mb-0.5 text-[11.5px] text-mute">{m.label}</div>}
 											{m.label?.startsWith("Summarize") ? null : m.content}
 											{m.note && <div className="mt-1 text-[11.5px] text-mute">{m.note}</div>}
+											{!busy && !m.label?.startsWith("Summarize") && (
+												<button onClick={() => edit(i)} className="mt-1 flex items-center gap-1 text-[11.5px] text-mute hover:text-corona">
+													<Pencil size={11} /> Edit
+												</button>
+											)}
 										</div>
 									) : (
 										<div className="group text-[13.5px] leading-relaxed text-corona">
 											{m.content ? <Markdown text={m.content} /> : !m.note && <span className="inline-block h-3 w-1.5 animate-pulse bg-silver" aria-label="Writing" />}
 											{m.note && <p className="mt-1 text-[12px] text-warn">{m.note}</p>}
 											{m.content && m !== live && (
-												<button onClick={() => navigator.clipboard.writeText(m.content).then(() => toast("Copied"))} className="mt-1 flex items-center gap-1 text-[11.5px] text-mute opacity-0 hover:text-corona focus:opacity-100 group-hover:opacity-100">
-													<Copy size={11} /> Copy
-												</button>
+												<div className="mt-1 flex gap-3 text-[11.5px] text-mute">
+													<button onClick={() => navigator.clipboard.writeText(m.content).then(() => toast("Copied"))} className="flex items-center gap-1 hover:text-corona">
+														<Copy size={11} /> Copy
+													</button>
+													{!busy && i === messages.length - 1 && (
+														<button onClick={regenerate} className="flex items-center gap-1 hover:text-corona">
+															<RotateCcw size={11} /> Regenerate
+														</button>
+													)}
+												</div>
 											)}
 										</div>
 									)}
@@ -222,6 +294,30 @@ export default function Assistant({ open, onClose }: { open: boolean; onClose: (
 						</ul>
 					</div>
 
+					{ready && askPage && (
+						<div role="dialog" aria-label="Share this page with Equinox AI?" className="mx-3 mb-2 space-y-2 rounded-[14px] bg-umbra-2 p-3 text-[13px] leading-relaxed text-silver hairline">
+							<p className="text-corona">Send this page's text to {provider}?</p>
+							<p>Equinox will read the visible text of {askPage.host} (up to {PAGE_LIMIT.toLocaleString()} characters) and send it through this server to {provider} to summarize. Don't share pages with private information you wouldn't paste yourself.</p>
+							<label className="flex items-center gap-2 text-[12px]">
+								<input type="checkbox" checked={askPage.always} onChange={(e) => setAskPage({ ...askPage, always: e.target.checked })} /> Don't ask again
+							</label>
+							<div className="flex justify-end gap-2">
+								<button onClick={() => setAskPage(null)} className="h-7 rounded-full px-3 text-[12px] hairline hover:bg-penumbra">
+									Cancel
+								</button>
+								<button
+									onClick={() => {
+										if (askPage.always) allowPages();
+										setAskPage(null);
+										sharePage();
+									}}
+									className="h-7 rounded-full bg-corona px-3 text-[12px] text-void"
+								>
+									Send page text
+								</button>
+							</div>
+						</div>
+					)}
 					{ready && (
 						<footer className="shrink-0 space-y-2 border-t border-line p-3">
 							<div className="flex flex-wrap items-center gap-1.5">

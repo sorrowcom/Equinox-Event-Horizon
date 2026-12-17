@@ -7,7 +7,10 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { SITES } from "../../web/src/lib/sites";
 import { skipIntro, omnibox } from "./helpers";
 
-const OUT = "compat-results/sites";
+// COMPAT_URLS=https://a.example,https://b.example tests arbitrary addresses instead of the directory.
+// Those results go to compat-results/adhoc, which compat-merge.js does not read.
+const adhoc = process.env.COMPAT_URLS?.split(",").map((url) => ({ id: new URL(url).hostname.replace(/^www\./, ""), url }));
+const OUT = adhoc ? "compat-results/adhoc" : "compat-results/sites";
 mkdirSync(OUT, { recursive: true });
 
 const BOT_CHECK = /unusual traffic|verify (that )?you are (a )?human|are you a robot|complete the captcha|confirm (that )?you are (a )?human|just a moment|attention required|access denied|request blocked|checking your browser|pardon our interruption|unsupported browser|browser is not supported|something went wrong/i;
@@ -16,7 +19,7 @@ test.describe.configure({ mode: "parallel" });
 
 const only = process.env.COMPAT_ONLY?.split(",");
 const settle = Number(process.env.COMPAT_SETTLE_MS || 10000);
-for (const site of SITES.filter((s) => !only || only.includes(s.id))) {
+for (const site of adhoc || SITES.filter((s) => !only || only.includes(s.id))) {
 	test(site.id, async ({ page }) => {
 		test.setTimeout(75_000);
 		await skipIntro(page);

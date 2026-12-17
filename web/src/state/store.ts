@@ -225,6 +225,8 @@ type State = {
 	findOpen: boolean;
 	toolbarHidden: boolean;
 	fullscreen: boolean;
+	/** Immersive view: everything but the home wallpaper is hidden until the next click or key. */
+	immersive: boolean;
 	focusAddressSeq: number;
 	reader: boolean;
 };
@@ -261,7 +263,7 @@ type Actions = {
 	removeShortcut: (id: string) => void;
 	setSettings: (patch: Partial<Settings>) => void;
 	resetSettings: (keys?: (keyof Settings)[]) => void;
-	setUI: (patch: Partial<Pick<State, "panel" | "settingsSection" | "paletteOpen" | "findOpen" | "toolbarHidden" | "fullscreen" | "reader">>) => void;
+	setUI: (patch: Partial<Pick<State, "panel" | "settingsSection" | "paletteOpen" | "findOpen" | "toolbarHidden" | "fullscreen" | "immersive" | "reader">>) => void;
 	focusAddress: () => void;
 	factoryReset: () => void;
 	createWorkspace: (w?: Partial<Workspace>) => string;
@@ -308,6 +310,7 @@ export const useStore = create<State & Actions>()(
 			findOpen: false,
 			toolbarHidden: false,
 			fullscreen: false,
+			immersive: false,
 			focusAddressSeq: 0,
 			reader: false,
 
