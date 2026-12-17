@@ -25,6 +25,7 @@
 * { box-sizing: border-box; }
 body {
 	margin: 0;
+	overflow-x: hidden; /* sub-pixel rounding left a 1px horizontal scrollbar */
 	background: var(--void);
 	color: var(--silver);
 	font: 13px/1.5 "Geist", system-ui, sans-serif;
@@ -42,7 +43,7 @@ button, input { font: inherit; }
 }
 .brand { display: flex; align-items: center; gap: 10px; }
 .logo { width: 28px; height: 28px; overflow: visible; }
-.word { display: inline-flex; overflow: hidden; font-size: 21px; font-weight: 640; letter-spacing: -0.04em; line-height: 1.1; padding-bottom: 2px; }
+.word { display: inline-flex; overflow: hidden; font-size: 19px; font-weight: 380; letter-spacing: 0.3em; text-transform: uppercase; line-height: 1.1; padding-bottom: 2px; }
 .word span {
 	display: inline-block;
 	background: linear-gradient(180deg, #fff 10%, #c9ccd4 55%, #7d818b 100%);
@@ -51,11 +52,13 @@ button, input { font: inherit; }
 }
 .word span { animation-delay: calc(0.35s + var(--d, 0s)); }
 .sub { color: var(--silver); font-size: 13px; padding-left: 10px; border-left: 1px solid var(--line); }
-/* Opening: the ring draws, the blade cuts in, the letters rise. Once per window, under a second. */
-.logo .ring { stroke-dasharray: 132; stroke-dashoffset: 132; animation: draw 0.9s cubic-bezier(0.7, 0, 0.3, 1) 0.05s forwards; }
-.logo .blade { transform-origin: 32px 32px; opacity: 0; animation: cut 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.55s forwards; }
+/* Opening, once per window: a point of light appears, the ring draws out of it, the letters rise. */
+.logo .spark, .logo .glow { transform-origin: 45.8px 20.4px; opacity: 0; animation: light 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.05s forwards; }
+.logo .glow { animation-name: bloom; animation-duration: 1.4s; }
+.logo .ring { stroke-dasharray: 114; stroke-dashoffset: 114; animation: draw 1s cubic-bezier(0.7, 0, 0.3, 1) 0.3s forwards; }
+@keyframes light { from { opacity: 0; transform: scale(0.2); } to { opacity: 1; transform: none; } }
+@keyframes bloom { 0% { opacity: 0; transform: scale(0.2); } 40% { opacity: 1; transform: scale(1.6); } 100% { opacity: 0.8; transform: none; } }
 @keyframes draw { to { stroke-dashoffset: 0; } }
-@keyframes cut { from { opacity: 0; transform: scale(0.6) rotate(-12deg); } to { opacity: 1; transform: none; } }
 @keyframes rise { from { opacity: 0; transform: translateY(110%); } to { opacity: 1; transform: none; } }
 .card { background: var(--umbra); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
 main > .card, .split > .card { animation: enter 0.6s cubic-bezier(0.16, 1, 0.3, 1) both; }
@@ -151,6 +154,12 @@ input[type="checkbox"] { accent-color: var(--silver); width: 14px; height: 14px;
 	.split { grid-template-columns: 1fr; }
 	.metrics { grid-template-columns: repeat(3, 1fr); }
 }
+
+.welcome { display: grid; gap: 8px; border-color: #3a3c46; }
+.welcome p { margin: 0; max-width: 72ch; }
+.welcome .row { justify-content: space-between; margin-top: 4px; }
+.news ul { margin: 10px 0 0; padding-left: 18px; display: grid; gap: 4px; max-width: 80ch; }
+.settings select { height: 28px; }
 
 [hidden] {
 	display: none !important;

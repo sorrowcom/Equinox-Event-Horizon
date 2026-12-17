@@ -100,7 +100,11 @@ function renderState(s) {
 	if (document.activeElement !== $("port")) $("port").value = st.port;
 	if (document.activeElement !== $("httpsUrl")) $("httpsUrl").value = st.httpsUrl || "";
 	$("httpsUrl").onchange = () => saveSetting({ httpsUrl: $("httpsUrl").value.trim() });
-for (const k of ["lan", "autoStart", "openOnStart", "closeToTray", "checkUpdates", "autoRestart"]) $(k).checked = st[k];
+	for (const k of ["lan", "autoStart", "openOnStart", "closeToTray", "checkUpdates", "autoRestart"]) $(k).checked = st[k];
+	$("channel").value = st.channel;
+	$("welcome").hidden = !s.firstRun;
+	$("welcomeOpen").checked = st.openOnStart;
+	$("dataHint").textContent = `${s.portable ? "Portable mode: everything is kept in" : "Settings, logs and wallpapers are kept in"} ${s.dataDir}. Resetting keeps a backup of your current settings.`;
 	loadBackups();
 }
 
@@ -199,12 +203,34 @@ $("port").onchange = () => {
 };
 for (const k of ["lan", "autoStart", "openOnStart", "closeToTray", "checkUpdates", "autoRestart"]) $(k).onchange = () => saveSetting({ [k]: $(k).checked });
 
+$("channel").onchange = () => saveSetting({ channel: $("channel").value }).then(checkUpdate);
+$("welcomeOpen").onchange = () => saveSetting({ openOnStart: $("welcomeOpen").checked });
+$("welcomeDone").onclick = () => api.dismissWelcome();
+$("openData").onclick = () => api.openData();
+$("changelog").onclick = () => api.openUrl("https://github.com/sorrowcom/Equinox-Event-Horizon/blob/main/CHANGELOG.md");
+$("resetSettings").onclick = async () => {
+	const b = $("resetSettings");
+	if (b.dataset.armed !== "1") {
+		b.dataset.armed = "1";
+		b.textContent = "Click again to reset";
+		setTimeout(() => ((b.dataset.armed = ""), (b.textContent = "Reset settings to defaults")), 4000);
+		return;
+	}
+	b.dataset.armed = "";
+	b.textContent = "Reset settings to defaults";
+	const r = await api.resetSettings();
+	const note = $("settingsNote");
+	note.hidden = false;
+	note.textContent = r.needsRestart ? "Settings reset. Restart the server to apply the default port and network setting." : "Settings reset. Your previous settings are in Settings backups.";
+	loadBackups();
+};
+
 async function checkUpdate() {
 	const r = await api.checkUpdate();
-	if (!r.ok || !r.newer) return;
 	const el = $("update");
-	el.hidden = false;
-	el.textContent = `Version ${r.latest} is available.`;
+	el.hidden = !r.ok || !r.newer;
+	if (el.hidden) return;
+	el.textContent = `${r.prerelease ? "Experimental version" : "Version"} ${r.latest} is available.`;
 	const b = document.createElement("button");
 	b.className = "ghost";
 	b.textContent = "View release";

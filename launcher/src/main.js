@@ -11,13 +11,18 @@ const path = require("node:path");
 const REPO = "sorrowcom/Equinox-Event-Horizon";
 const VERSION = app.getVersion();
 
+// Portable mode: a folder named "Equinox Data" next to the portable exe holds all settings, logs and
+// wallpapers, so the launcher leaves nothing behind on the computer. Without it, AppData is used.
+const portableDir = process.env.PORTABLE_EXECUTABLE_DIR ? path.join(process.env.PORTABLE_EXECUTABLE_DIR, "Equinox Data") : "";
+if (portableDir && fs.existsSync(portableDir)) app.setPath("userData", portableDir);
+
 if (!app.requestSingleInstanceLock()) app.quit();
 
 const userDir = app.getPath("userData");
 const settingsFile = path.join(userDir, "settings.json");
 const logDir = path.join(userDir, "logs");
 const wallDir = path.join(userDir, "wallpapers");
-const DEFAULTS = { port: 8080, lan: false, httpsUrl: "", autoStart: true, openOnStart: false, closeToTray: true, checkUpdates: true, autoRestart: true, profiles: [] };
+const DEFAULTS = { port: 8080, lan: false, httpsUrl: "", autoStart: true, openOnStart: false, closeToTray: true, checkUpdates: true, autoRestart: true, channel: "stable", profiles: [] };
 const backupDir = path.join(userDir, "config-backups");
 
 function loadSettings() {
@@ -27,6 +32,8 @@ function loadSettings() {
 		return { ...DEFAULTS };
 	}
 }
+// No settings file yet means this is the first launch: the UI shows a short welcome.
+let firstRun = !fs.existsSync(settingsFile);
 let settings = loadSettings();
 settings = { ...DEFAULTS, ...cleanSettings(settings) };
 // Every save keeps a timestamped copy (the last 10), so a bad change can be undone.
@@ -55,6 +62,7 @@ function cleanSettings(patch) {
 	const clean = {};
 	if (Number.isInteger(patch.port) && patch.port >= 1024 && patch.port <= 65535) clean.port = patch.port;
 	for (const k of ["lan", "autoStart", "openOnStart", "closeToTray", "checkUpdates", "autoRestart"]) if (typeof patch[k] === "boolean") clean[k] = patch[k];
+	if (patch.channel === "stable" || patch.channel === "experimental") clean.channel = patch.channel;
 	if (patch.httpsUrl === "") clean.httpsUrl = "";
 	else if (typeof patch.httpsUrl === "string") {
 		try {
@@ -112,7 +120,7 @@ function setState(s, err = "") {
 }
 
 function snapshot() {
-	return { state, port, pid: child?.pid ?? null, startedAt, lastError, settings, urls: urls(), version: VERSION, serverPresent: fs.existsSync(serverEntry) };
+	return { state, port, pid: child?.pid ?? null, startedAt, lastError, settings, urls: urls(), version: VERSION, serverPresent: fs.existsSync(serverEntry), firstRun, portable: !!portableDir && userDir === portableDir, dataDir: userDir };
 }
 
 function urls() {
@@ -259,14 +267,22 @@ async function pollStats() {
 	}
 }
 
-// ---- updates: compares against the latest GitHub release; never downloads anything itself ----
+// ---- updates: compares against GitHub Releases. Stable sees full releases only; experimental
+// also sees pre-releases. Nothing is downloaded until the user asks. ----
+async function latestRelease() {
+	const exp = settings.channel === "experimental";
+	const r = await fetch(`https://api.github.com/repos/${REPO}/releases${exp ? "?per_page=10" : "/latest"}`, { headers: { Accept: "application/vnd.github+json", "User-Agent": "Equinox-Launcher" }, signal: AbortSignal.timeout(10000) });
+	if (!r.ok) throw new Error(`GitHub returned ${r.status}`);
+	const body = await r.json();
+	const rel = exp ? body.find((x) => !x.draft) : body;
+	if (!rel) throw new Error("No releases were found.");
+	return rel;
+}
 async function checkUpdate() {
 	try {
-		const r = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: { Accept: "application/vnd.github+json", "User-Agent": "Equinox-Launcher" }, signal: AbortSignal.timeout(8000) });
-		if (!r.ok) return { ok: false, error: `GitHub returned ${r.status}` };
-		const rel = await r.json();
+		const rel = await latestRelease();
 		const latest = String(rel.tag_name || "").replace(/^v/, "");
-		return { ok: true, current: VERSION, latest, newer: newer(latest, VERSION), url: rel.html_url };
+		return { ok: true, current: VERSION, latest, newer: newer(latest, VERSION), url: rel.html_url, prerelease: !!rel.prerelease };
 	} catch (e) {
 		return { ok: false, error: String(e.message || e) };
 	}
@@ -274,9 +290,7 @@ async function checkUpdate() {
 // Downloads the release file for this platform and its SHA256SUMS, and keeps the file only if the
 // hash matches. It is shown in its folder; the launcher never runs it.
 async function downloadUpdate() {
-	const r = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: { Accept: "application/vnd.github+json", "User-Agent": "Equinox-Launcher" }, signal: AbortSignal.timeout(10000) });
-	if (!r.ok) throw new Error(`GitHub returned ${r.status}`);
-	const rel = await r.json();
+	const rel = await latestRelease();
 	const pattern = process.platform === "win32" ? (process.env.PORTABLE_EXECUTABLE_DIR ? /-portable-x64\.exe$/ : /-setup-x64\.exe$/) : process.platform === "darwin" ? /\.dmg$/ : /\.AppImage$/;
 	const assets = rel.assets || [];
 	const asset = assets.find((a) => pattern.test(a.name));
@@ -418,6 +432,21 @@ ipcMain.handle("applyProfile", async (_e, name) => {
 	if (changed && state === "running") await restart();
 	return true;
 });
+ipcMain.handle("dismissWelcome", () => {
+	firstRun = false;
+	saveSettings();
+	send("state", snapshot());
+});
+// Puts every setting back to its default. The current settings are kept as a backup first.
+ipcMain.handle("resetSettings", async () => {
+	saveSettings();
+	const restartNeeded = settings.port !== DEFAULTS.port || settings.lan !== DEFAULTS.lan || settings.httpsUrl !== DEFAULTS.httpsUrl;
+	settings = { ...DEFAULTS, profiles: [] };
+	saveSettings();
+	send("state", snapshot());
+	return { needsRestart: restartNeeded && state === "running" };
+});
+ipcMain.handle("openData", () => shell.openPath(userDir));
 ipcMain.handle("setSettings", async (_e, patch) => {
 	const clean = cleanSettings(patch);
 	delete clean.profiles;

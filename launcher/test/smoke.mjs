@@ -38,6 +38,22 @@ try {
 	assert.match(metrics.mMem, /MB$/);
 	await win.screenshot({ path: "launcher/test/launcher-running.png" });
 
+	// First launch (fresh data folder): the welcome shows once and goes away for good.
+	assert.ok(await win.locator("#welcome").isVisible(), "welcome shows on first launch");
+	await win.locator("#welcomeDone").click();
+	await win.waitForTimeout(300);
+	assert.ok(!(await win.locator("#welcome").isVisible()), "welcome hides after Get started");
+	// Reset asks for a second click, then restores defaults and keeps a backup.
+	await win.locator("#channel").selectOption("experimental");
+	await win.waitForTimeout(300);
+	await win.locator("#resetSettings").click();
+	assert.equal(await win.locator("#resetSettings").innerText(), "Click again to reset");
+	await win.locator("#resetSettings").click();
+	await win.waitForTimeout(300);
+	assert.equal(await win.locator("#channel").inputValue(), "stable", "reset restores the stable channel");
+	assert.match(await win.locator("#settingsNote").innerText(), /Settings reset/);
+	console.log("welcome, channel and reset: ok");
+
 	await win.click("#toggle"); // stop
 	await until("stopped");
 	assert.equal(await health(port), false, "server is gone after Stop");
