@@ -35,7 +35,7 @@ token, and can download updates, keeping a file only if its SHA-256 matches the 
 | Platform | File | Tested |
 | --- | --- | --- |
 | Windows x64 | `…-portable-x64.exe` (no install) or `…-setup-x64.exe` | On Windows 11: portable run with the end-to-end suite against it, install, launcher smoke test, uninstall |
-| macOS (Apple silicon) | Not in 3.1.0 | GitHub had no macOS runner available for this release; build it from `launcher/` with `npm run dist:mac` |
+| macOS (Apple silicon) | Not in 4.0.0 | GitHub had no macOS runner available for this release; build it from `launcher/` with `npm run dist:mac` |
 | Linux x64 | `…-linux-x86_64.AppImage` | Built on GitHub's Ubuntu runner, smoke-tested there unpacked; the AppImage and a Linux desktop weren't tested |
 
 Use Shirasaya anywhere: the launcher can give your PC a public HTTPS address through a Cloudflare
@@ -96,7 +96,12 @@ For development, `npm run dev` runs Vite with hot reload on port 5173, plus the 
   `!d`, `!br`, `!s`).
 - **When a page won't load,** Shirasaya says whether the server, the relay connection or the site
   is the problem, and retries once by itself.
-- **Theme Studio:** nine themes, live colour editing, and save, duplicate, import and export.
+- **Workshop:** wallpapers and themes in one place. Add your own images and videos with crop,
+  trim, blur, dim and speed; edit colours, font, corners, glass, cursor and sounds with a live
+  preview; make a theme from a wallpaper; share themes as a file or a code. Fifteen starter themes.
+- **Widgets and tools:** clock, weather, notes, to-do, timer, calendar and music on the home page,
+  and a calculator, unit converter and translator in the Tools panel.
+- **Comfort:** first-run setup, profiles, text size, high contrast, data saver and undo for deletes.
 - **Private tabs:** a separate proxy controller whose cookies and history are never saved.
 - **Privacy and Security Center**, a server dashboard (admin token), a command palette
   (`Ctrl K`), searchable settings with daily backups, rebindable shortcuts, and bookmarks import
@@ -105,7 +110,9 @@ For development, `npm run dev` runs Vite with hot reload on port 5173, plus the 
   when frames slow down.
 - **Installable PWA** that works alongside Scramjet's service worker.
 
-![Theme Studio](docs/screenshots/themes.png)
+![Workshop, themes](docs/screenshots/themes.png)
+
+![Home widgets](docs/screenshots/widgets.png)
 
 ### Keyboard shortcuts
 

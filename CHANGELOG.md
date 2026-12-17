@@ -1,6 +1,61 @@
 # Changelog
 
+## 4.0.0 (2026-12-17): Shirasaya
+
+Equinox is now Shirasaya, after the plain white scabbard that holds a blade at rest. 3.1.0 was
+never published; everything in it is part of this release.
+
+### Name, look and opening
+- New name everywhere: the app, the launcher, the wordmark, files and settings. Settings, tabs,
+  history, bookmarks and the launcher's data folder carry over; `EQUINOX_*` environment variables
+  still work, and `SHIRASAYA_*` wins when both are set.
+- A new mark: a tsuba ring, a white petal and the glint of a blade.
+- The opening is the blade's glint and a burst of petals, then the home page with whatever
+  wallpaper you chose, image or video. Skipped with reduced motion and in Lite mode.
+- Wallpapers can come as a set: WebM, MP4 and a still with the same name. The still is used for
+  data saver, Lite mode, reduced motion, and any video the browser can't decode.
+- A darker scrim and a text halo keep the home page readable on bright wallpapers, and panels and
+  widget cards use denser glass.
+
+### Workshop
+- Wallpapers and themes in one place, replacing Theme Studio and the wallpaper part of Wallpaper
+  Studio (which is Singularity Studio again). Browse, search, preview and favourite both.
+- Your own images and videos, with crop (zoom, position, fit), trim, blur, dim and speed.
+- Theme editor: colours, font, corner roundness, glass blur and tint, cursor effect, interface
+  sounds (made by the browser, off by default) and motion, with a live preview.
+- Make a theme from any wallpaper's colours. Share themes as a file or as a code (`SHR1.`); both
+  go through the same validation. Fifteen starter themes, six of them new.
+
+### Browsing
+- Bookmark folders: create, rename, move and delete, all with undo.
+- Take a screenshot of a page: the browser asks to share the tab, one frame is cropped to the page
+  and saved as a PNG. Desktop Chrome and Edge only; other browsers say so.
+
+### Home and tools
+- Widgets on the home page, off until you open them: clock with a second time zone, weather,
+  notes, to-do, timer, calendar and music. Drag or use the arrows to reorder. The timer rings
+  anywhere in Shirasaya.
+- Weather is looked up by place name through the server (Open-Meteo); Shirasaya never asks for
+  your location. The music widget controls media playing in your tabs (some site players ignore
+  outside controls) and plays audio files from your device.
+- Tools panel: calculator, unit converter and translator. The translator uses the browser's
+  on-device translator when there is one, else the server's AI if its operator set one up, else
+  opens Google Translate, and says which before any text leaves.
+
+### Comfort
+- First-run setup covers look, wallpaper, widgets, text size and contrast.
+- Profiles: separate settings, tabs, history, bookmarks, shortcuts, widgets and AI chats in one
+  browser. Site cookies and sign-ins are shared between profiles.
+- Text size for all of Shirasaya's text, high contrast, and data saver.
+- Undo for deletes across the app. Export and import carry your themes and widgets.
+
+### Server
+- `/api/weather` (place names only, cached). The server's outbound requests are listed in
+  SECURITY.md.
+
 ## 3.1.0 (2026-12-16): Prima Lux II
+
+Not published on its own; released as part of 4.0.0.
 
 ### Use Equinox anywhere
 - Equinox Launcher can give your PC a public HTTPS address through a Cloudflare Tunnel, so phones

@@ -35,7 +35,7 @@ firewall changes are needed, and devices on any network can reach it.
 3. In the launcher, Address, My own domain: paste the domain and the tunnel token. The token is
    kept in the launcher's data folder, not in settings or backups.
 
-This mode was not tested for 3.1.0 (it needs a Cloudflare account and domain).
+This mode has not been tested (it needs a Cloudflare account and domain).
 
 ## Use it on your own devices, served from your PC
 
@@ -159,9 +159,13 @@ most:
 
 The home page plays any MP4, WebM or image file in the wallpapers folder (`./wallpapers` next to
 the server, or `SHIRASAYA_WALLPAPERS`; Shirasaya Launcher uses a `wallpapers` folder in its data
-folder and has a button that opens it). Name the files `gargantua.mp4` and
-`blue-singularity.mp4` to get those names in Wallpaper Studio; other files are named after
-their file name. `gargantua` is the default.
+folder and has a button that opens it). Files with the same name and different extensions
+become one wallpaper: `shirasaya.webm`, `shirasaya.mp4` and `shirasaya.jpg` give a WebM and an
+MP4 to pick from, with the JPEG as the still used for data saver, Lite mode, reduced motion and
+videos the browser can't decode. `shirasaya`, `gargantua` and `blue-singularity` get those names
+in the Workshop; other files are named after their file name. `shirasaya` is the default; when the
+server doesn't have it, the home page shows the rendered black hole. H.265 (HEVC) MP4s don't play
+in Chrome or Edge on many PCs: use H.264 or VP9.
 
 No videos ship with Shirasaya. Only add files you have the right to use, and remember everyone
 who can reach your server can download them. H.264 1080p at a few Mbit/s loops smoothly in

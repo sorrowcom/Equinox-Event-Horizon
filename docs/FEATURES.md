@@ -1,6 +1,6 @@
 # Features that work, and how we know
 
-Baseline taken 2026-12-17 from commit `6615049` (tag `pre-shirasaya`, Shirasaya 3.1.0, unreleased), before
+Baseline taken 2026-12-17 from commit `6615049` (tag `pre-shirasaya`, Equinox 3.1.0, unreleased), before
 the Shirasaya upgrade. Roll back with `git checkout pre-shirasaya`. Every stage of the upgrade re-runs
 the checks at the end of this file and must keep every row working.
 

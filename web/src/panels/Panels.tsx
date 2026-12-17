@@ -175,7 +175,7 @@ export function BookmarksPanel({ open, onClose }: { open: boolean; onClose: () =
 				</>
 			}
 		>
-			<div className="grid min-h-full sm:grid-cols-[200px_1fr]">
+			<div className="grid min-h-full grid-rows-[auto_1fr] sm:grid-cols-[200px_1fr] sm:grid-rows-1">
 				<nav aria-label="Bookmark folders" className="flex flex-col gap-0.5 border-line p-3 sm:border-r">
 					<button className={chip(folder === null)} onClick={() => setFolder(null)} aria-pressed={folder === null}>
 						<Bookmark size={13} /> <span className="flex-1">All bookmarks</span> <span className="text-[length:calc(11px*var(--text,1))] text-mute">{bookmarks.length}</span>
