@@ -1,15 +1,31 @@
-﻿// Opening sequence (Prima Lux, "first light"). Darkness; a single point of light breaks where the
-// mark's light sits on the home page, flaring into a thin horizontal streak; then the dark opens
-// outward from that point like dawn spreading, uncovering the wallpaper while the home wordmark
-// assembles itself underneath. One continuous movement: the home page is mounted and working the
-// whole time, and any key or click fast-forwards it.
-import { useLayoutEffect, useRef } from "react";
+﻿// Opening sequence (Prima Lux II, "ignition"). Darkness and a field of faint stars; a single point
+// of light kindles where the mark's light sits on the home page, charges, and flares into a
+// four-point star with a long anamorphic streak. It ignites: one bright burst, a shockwave and a
+// tilted orbit ring sweep outward, and the dark opens from that point, uncovering the wallpaper
+// while the home wordmark assembles underneath. The home page is mounted and working the whole
+// time, and any key or click fast-forwards it. Skipped entirely with reduced motion or Lite mode;
+// the burst is a single soft radial flash, never a strobe.
+import { useLayoutEffect, useMemo, useRef } from "react";
 import gsap from "gsap";
 import { MARK } from "../components/ui/Logo";
+
+/** One element, many box-shadows: a whole star field for the cost of a single paint. */
+function starField(n: number) {
+	const out: string[] = [];
+	for (let i = 0; i < n; i++) {
+		const x = Math.round(Math.random() * 100);
+		const y = Math.round(Math.random() * 100);
+		const a = (0.25 + Math.random() * 0.6).toFixed(2);
+		const s = Math.random() < 0.12 ? 1 : 0;
+		out.push(`${x}vw ${y}vh 0 ${s}px rgba(255,255,255,${a})`);
+	}
+	return out.join(",");
+}
 
 export function Intro({ short, onReveal, onDone }: { short: boolean; onReveal: () => void; onDone: () => void }) {
 	const root = useRef<HTMLDivElement>(null);
 	const flags = useRef({ revealed: false, done: false });
+	const stars = useMemo(() => starField(140), []);
 	const reveal = () => {
 		if (flags.current.revealed) return;
 		flags.current.revealed = true;
@@ -33,14 +49,29 @@ export function Intro({ short, onReveal, onDone }: { short: boolean; onReveal: (
 		el.style.setProperty("--x", `${x}px`);
 		el.style.setProperty("--y", `${y}px`);
 		const d = short ? 0.5 : 1;
+		const ignite = 1.15 * d;
 		let tl: gsap.core.Timeline;
 		const ctx = gsap.context(() => {
 			tl = gsap.timeline({ onComplete: finish });
-			tl.fromTo(q("[data-point]"), { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.9 * d, ease: "power2.out" }, 0.25 * d)
-				.fromTo(q("[data-streak]"), { scaleX: 0, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 1.1 * d, ease: "expo.out" }, 0.55 * d)
-				.call(reveal, [], 1.05 * d)
-				.fromTo(el, { "--r": "0px" }, { "--r": `${far}px`, duration: 1.9 * d, ease: "expo.inOut" }, 1.0 * d)
-				.to(q("[data-point], [data-streak]"), { opacity: 0, duration: 0.9 * d, ease: "power2.in" }, 1.6 * d);
+			tl.fromTo(q("[data-stars]"), { opacity: 0, scale: 1.06 }, { opacity: 1, scale: 1, duration: 1.4 * d, ease: "power2.out" }, 0)
+				// Kindle, then charge: the point swells and its halo breathes once.
+				.fromTo(q("[data-point]"), { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.7 * d, ease: "power2.out" }, 0.2 * d)
+				.fromTo(q("[data-halo]"), { scale: 0.2, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.8 * d, ease: "power2.out" }, 0.3 * d)
+				.to(q("[data-halo]"), { scale: 1.5, duration: 0.35 * d, ease: "sine.inOut", yoyo: true, repeat: 1 }, 0.75 * d)
+				// Flare: a four-point star and a long, faint anamorphic streak.
+				.fromTo(q("[data-streak]"), { scaleX: 0, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 0.9 * d, ease: "expo.out" }, 0.5 * d)
+				.fromTo(q("[data-spike]"), { scaleY: 0, opacity: 0 }, { scaleY: 1, opacity: 1, duration: 0.7 * d, ease: "expo.out" }, 0.62 * d)
+				.fromTo(q("[data-ana]"), { scaleX: 0.2, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 1.2 * d, ease: "expo.out" }, 0.6 * d)
+				.to(q("[data-point]"), { scale: 2.4, duration: 0.18 * d, ease: "power3.in" }, ignite - 0.18 * d)
+				// Ignition: one soft radial burst, a shockwave and the orbit ring, and the dark opens.
+				.fromTo(q("[data-burst]"), { opacity: 0 }, { opacity: 1, duration: 0.07 * d, ease: "none" }, ignite)
+				.to(q("[data-burst]"), { opacity: 0, duration: 0.9 * d, ease: "power2.out" }, ignite + 0.07 * d)
+				// Sized, not scaled, so their lines stay hairline-thin as they grow (two elements: cheap layout).
+				.fromTo(q("[data-wave]"), { width: 0, height: 0, opacity: 1 }, { width: far * 2.2, height: far * 2.2, opacity: 0, duration: 1.3 * d, ease: "expo.out" }, ignite)
+				.fromTo(q("[data-orbit]"), { width: 0, height: 0, opacity: 1 }, { width: far * 2.6, height: far * 0.65, opacity: 0, duration: 1.6 * d, ease: "expo.out" }, ignite + 0.05 * d)
+				.call(reveal, [], ignite)
+				.fromTo(el, { "--r": "0px" }, { "--r": `${far}px`, duration: 1.7 * d, ease: "expo.inOut" }, ignite - 0.1 * d)
+				.to(q("[data-point], [data-halo], [data-streak], [data-spike], [data-ana], [data-stars]"), { opacity: 0, duration: 0.8 * d, ease: "power2.in" }, ignite + 0.45 * d);
 		}, el);
 		const skip = (e: Event) => {
 			if (e instanceof KeyboardEvent && ["Shift", "Control", "Alt", "Meta"].includes(e.key)) return;
@@ -58,6 +89,7 @@ export function Intro({ short, onReveal, onDone }: { short: boolean; onReveal: (
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
 
+	const at = { left: "var(--x)", top: "var(--y)" };
 	return (
 		<div ref={root} className="fixed inset-0 z-[200] cursor-pointer overflow-hidden" role="presentation" style={{ "--r": "0px" } as React.CSSProperties}>
 			{/* The dark: a mask with a soft-edged hole that grows from the point of light. */}
@@ -67,9 +99,19 @@ export function Intro({ short, onReveal, onDone }: { short: boolean; onReveal: (
 					maskImage: "radial-gradient(circle at var(--x) var(--y), transparent var(--r), #000 calc(var(--r) * 1.5 + 1px))",
 					WebkitMaskImage: "radial-gradient(circle at var(--x) var(--y), transparent var(--r), #000 calc(var(--r) * 1.5 + 1px))",
 				}}
-			/>
-			<div data-streak className="pointer-events-none absolute h-px w-[70vw] -translate-x-1/2 opacity-0" style={{ left: "var(--x)", top: "var(--y)", background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.85) 50%, transparent)", boxShadow: "0 0 12px 1px rgba(255,255,255,0.35)" }} />
-			<div data-point className="pointer-events-none absolute size-[7px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white opacity-0" style={{ left: "var(--x)", top: "var(--y)", boxShadow: "0 0 18px 6px rgba(255,255,255,0.75), 0 0 90px 30px rgba(255,255,255,0.18)" }} />
+			>
+				<div data-stars className="absolute left-0 top-0 size-px opacity-0" style={{ boxShadow: stars }} />
+			</div>
+			<div data-ana className="pointer-events-none absolute h-[3px] w-[150vw] -translate-x-1/2 -translate-y-1/2 opacity-0" style={{ ...at, background: "linear-gradient(90deg, transparent, rgba(170,190,255,0.18) 30%, rgba(220,230,255,0.45) 50%, rgba(170,190,255,0.18) 70%, transparent)", filter: "blur(1.5px)" }} />
+			<div data-streak className="pointer-events-none absolute h-px w-[70vw] -translate-x-1/2 opacity-0" style={{ ...at, background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.9) 50%, transparent)", boxShadow: "0 0 12px 1px rgba(255,255,255,0.35)" }} />
+			<div data-spike className="pointer-events-none absolute h-[22vh] w-px -translate-x-1/2 -translate-y-1/2 opacity-0" style={{ ...at, background: "linear-gradient(180deg, transparent, rgba(255,255,255,0.85) 50%, transparent)" }} />
+			<div data-halo className="pointer-events-none absolute size-[120px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-0" style={{ ...at, background: "radial-gradient(circle, rgba(255,255,255,0.35), rgba(255,255,255,0.08) 40%, transparent 70%)" }} />
+			<div data-wave className="pointer-events-none absolute size-0 -translate-x-1/2 -translate-y-1/2 rounded-full opacity-0" style={{ ...at, boxShadow: "0 0 0 1.5px rgba(255,255,255,0.7), 0 0 24px 2px rgba(255,255,255,0.35), inset 0 0 18px rgba(255,255,255,0.25)" }} />
+			<div className="pointer-events-none absolute" style={{ ...at, transform: "translate(-50%, -50%) rotate(-16deg)" }}>
+				<div data-orbit className="size-0 rounded-[50%] opacity-0" style={{ border: "1px solid rgba(255,255,255,0.75)", boxShadow: "0 0 14px rgba(255,255,255,0.3)" }} />
+			</div>
+			<div data-point className="pointer-events-none absolute size-[7px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white opacity-0" style={{ ...at, boxShadow: "0 0 18px 6px rgba(255,255,255,0.75), 0 0 90px 30px rgba(255,255,255,0.18)" }} />
+			<div data-burst className="pointer-events-none absolute inset-0 opacity-0" style={{ background: "radial-gradient(circle at var(--x) var(--y), rgba(255,255,255,0.95), rgba(255,255,255,0.55) 12%, rgba(220,228,255,0.18) 38%, transparent 70%)" }} />
 			<button onClick={finish} className="absolute bottom-6 right-6 rounded-[8px] px-2.5 py-1.5 text-[12px] text-mute transition-colors hover:text-corona">
 				Skip intro
 			</button>

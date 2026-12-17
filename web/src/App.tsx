@@ -214,7 +214,8 @@ export default function App() {
 	const splitOn = !!split && (activeId === split.a || activeId === split.b) && tabs.some((t) => t.id === split.a) && tabs.some((t) => t.id === split.b);
 	useFramePaneFocus(splitOn ? [split!.a, split!.b] : null);
 
-	const reduce = document.documentElement.dataset.reducedMotion === "true" || prefersReducedMotion();
+	// Read before the settings effect has run, so check Lite mode directly too: weak devices skip the intro.
+	const reduce = document.documentElement.dataset.reducedMotion === "true" || prefersReducedMotion() || st.lite === "on" || (st.lite === "auto" && lowEndDevice());
 	const [showIntro, setShowIntro] = useState(() => !reduce && (st.intro === "always" || (st.intro === "first" && !st.introSeen)));
 	const [introDone, setIntroDone] = useState(!showIntro);
 	const [peek, setPeek] = useState(false);
