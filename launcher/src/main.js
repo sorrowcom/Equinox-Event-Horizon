@@ -21,7 +21,7 @@ const portableDir = exeDir ? [path.join(exeDir, "Shirasaya Data"), path.join(exe
 const legacyDir = path.join(app.getPath("appData"), "Equinox Launcher");
 if (portableDir) app.setPath("userData", portableDir);
 // Electron creates the new folder by itself at startup, so check for our settings file, not the folder.
-else if (!fs.existsSync(path.join(app.getPath("userData"), "settings.json")) && fs.existsSync(path.join(legacyDir, "settings.json"))) app.setPath("userData", legacyDir);
+else if (!app.commandLine.hasSwitch("user-data-dir") && !fs.existsSync(path.join(app.getPath("userData"), "settings.json")) && fs.existsSync(path.join(legacyDir, "settings.json"))) app.setPath("userData", legacyDir);
 
 if (!app.requestSingleInstanceLock()) app.quit();
 
