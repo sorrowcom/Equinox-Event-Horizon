@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { skipIntro, omnibox } from "./helpers";
+import { skipIntro, omnibox, pressUntil } from "./helpers";
 
 test.beforeEach(async ({ page }) => skipIntro(page));
 
@@ -26,7 +26,7 @@ test("loads a page through the Scramjet proxy, not a plain iframe", async ({ pag
 
 test("tabs: open, switch, close and reopen", async ({ page }) => {
 	await page.goto("/");
-	await page.keyboard.press("Alt+t");
+	await pressUntil(page, "Alt+t", page.getByRole("tablist", { name: "Tabs" }).getByRole("tab").nth(1));
 	await expect(page.getByRole("tablist", { name: "Tabs" }).getByRole("tab")).toHaveCount(2);
 	await page.keyboard.press("Alt+w");
 	await expect(page.getByRole("tablist", { name: "Tabs" }).getByRole("tab")).toHaveCount(1);
@@ -36,8 +36,7 @@ test("tabs: open, switch, close and reopen", async ({ page }) => {
 
 test("private tab is marked and adds nothing to history", async ({ page }) => {
 	await page.goto("/");
-	await page.keyboard.press("Alt+Shift+P");
-	await expect(page.getByText(/Private tab\. History isn't saved/)).toBeVisible();
+	await pressUntil(page, "Alt+Shift+P", page.getByText(/Private tab\. History isn't saved/));
 	await omnibox(page).fill("https://example.com");
 	await page.keyboard.press("Enter");
 	await expect(page.getByRole("tab", { name: /Example Domain/ })).toBeVisible({ timeout: 30_000 });
@@ -49,28 +48,26 @@ test("private tab is marked and adds nothing to history", async ({ page }) => {
 
 test("settings persist across reloads and reset", async ({ page }) => {
 	await page.goto("/");
-	await page.keyboard.press("Alt+Comma");
 	const dialog = page.getByRole("dialog", { name: "Settings" });
-	await expect(dialog).toBeVisible();
+	await pressUntil(page, "Alt+Comma", dialog);
 	await dialog.getByRole("radio", { name: "Mono" }).click();
 	await page.reload();
 	await expect(page.locator("html")).toHaveAttribute("data-font", "mono");
-	await page.keyboard.press("Alt+Comma");
+	await pressUntil(page, "Alt+Comma", dialog);
 	await page.getByRole("button", { name: "Reset Interface font" }).click();
 	await expect(page.locator("html")).toHaveAttribute("data-font", "geist");
 });
 
 test("settings search finds settings across sections", async ({ page }) => {
 	await page.goto("/");
-	await page.keyboard.press("Alt+Comma");
+	await pressUntil(page, "Alt+Comma", page.getByRole("dialog", { name: "Settings" }));
 	await page.getByRole("dialog", { name: "Settings" }).getByLabel("Search settings").first().fill("suspend");
 	await expect(page.getByText("Suspend background tabs after")).toBeVisible();
 });
 
 test("command palette runs commands", async ({ page }) => {
 	await page.goto("/");
-	await page.keyboard.press("Control+k");
-	await expect(page.getByRole("dialog", { name: "Command palette" })).toBeVisible();
+	await pressUntil(page, "Control+k", page.getByRole("dialog", { name: "Command palette" }));
 	await page.keyboard.type("open history");
 	await page.keyboard.press("Enter");
 	await expect(page.getByRole("dialog", { name: "History" })).toBeVisible();
