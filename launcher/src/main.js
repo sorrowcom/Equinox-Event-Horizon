@@ -350,8 +350,9 @@ async function downloadUpdate() {
 	const sums = assets.find((a) => /^SHA256SUMS/.test(a.name));
 	if (!asset) throw new Error("This release has no file for your system.");
 	if (!sums) throw new Error("This release has no SHA256SUMS file, so the download can't be verified.");
-	const prefix = `https://github.com/${REPO}/releases/download/`;
-	if (!asset.browser_download_url.startsWith(prefix) || !sums.browser_download_url.startsWith(prefix)) throw new Error("Unexpected download address. Nothing was downloaded.");
+	// Both names, so the repository can be renamed to Shirasaya once most people run 5.0 or later.
+	const ours = (u) => [REPO, "sorrowcom/Shirasaya"].some((r) => u.startsWith(`https://github.com/${r}/releases/download/`));
+	if (!ours(asset.browser_download_url) || !ours(sums.browser_download_url)) throw new Error("Unexpected download address. Nothing was downloaded.");
 	if (!/^[\w.-]+$/.test(asset.name)) throw new Error("Unexpected file name. Nothing was downloaded.");
 	const sumText = await (await fetch(sums.browser_download_url, { signal: AbortSignal.timeout(15000) })).text();
 	const line = sumText.split(/\r?\n/).find((l) => l.trim().endsWith(asset.name));
