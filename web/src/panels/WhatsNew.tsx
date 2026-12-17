@@ -1,13 +1,14 @@
 // What's new: the release notes for this version, revealed one group at a time.
 import { motion } from "motion/react";
-import { Sparkles, Orbit, Rows3, Server, Wifi } from "lucide-react";
+import { Sparkles, Orbit, Rows3, Server, Wifi, Sunrise } from "lucide-react";
 import { Sheet } from "../components/ui/primitives";
 import { ease } from "../lib/motion";
 
 const NOTES: { icon: typeof Sparkles; title: string; items: string[] }[] = [
-	{ icon: Orbit, title: "Event Horizon", items: ["A ray-traced black hole on the home page: each pixel's light is bent by the hole's gravity, so the shadow, photon ring and lensed disk come from the physics.", "Four looks (Event Horizon, Singularity, Void, Accretion) and Singularity Studio to change the disk, camera, lensing, glow, dust and stars, with import and export.", "A new opening that falls toward the forming hole and draws the mark out of its ring, and a new mark."] },
+	{ icon: Sunrise, title: "Prima Lux", items: ["Live video wallpapers that loop without a seam and pause while you browse. Add your own video or image in Wallpaper Studio, with blur, brightness, position and speed.", "A new home: the EQUINOX wordmark, a search bar that leaves the singularity in view, and the Orbital Dock, which magnifies sites under the cursor and groups them into constellations.", "A new mark, first light breaking over a horizon, and an opening that spreads the light outward from it.", "No more access code: Equinox opens directly."] },
+	{ icon: Orbit, title: "Rendered black hole", items: ["A ray-traced black hole on the home page: each pixel's light is bent by the hole's gravity, so the shadow, photon ring and lensed disk come from the physics.", "Four looks (Event Horizon, Singularity, Void, Accretion) and Singularity Studio to change the disk, camera, lensing, glow, dust and stars, with import and export.", "Still available as a wallpaper option in Wallpaper Studio."] },
 	{ icon: Sparkles, title: "Equinox AI", items: ["A sidebar (Alt+I) for chat, writing, code, translation and explanations, streamed from the models the server offers: Claude or a local model server.", "Summarize this page reads the current tab only when you click it. Chats stay in this browser.", "Off until the server's operator adds a provider; keys never reach the browser."] },
-	{ icon: Wifi, title: "Your devices, through your PC", items: ["Equinox Launcher can serve Equinox to your phone and other computers, with all their Equinox browsing going through your PC.", "Anything other devices can reach is locked with an access code. Phones need an HTTPS address, for example from Tailscale; the launcher explains how."] },
+	{ icon: Wifi, title: "Your devices, through your PC", items: ["Equinox Launcher can serve Equinox to your phone and other computers, with all their Equinox browsing going through your PC.", "There is no password: anyone who can reach the address can use it, so keep it on your own network or Tailscale. Phones need an HTTPS address; the launcher explains how."] },
 	{ icon: Server, title: "Connection Center", items: ["Several relays at once: Equinox measures each one, avoids failing ones and moves open tabs to a healthy relay without reloading them."] },
 	{ icon: Rows3, title: "Downloads and search", items: ["A download manager: files save with their real names, with progress, cancel and retry.", "Bing is the default search. When an engine answers with a bot check, Equinox offers the same search elsewhere."] },
 ];

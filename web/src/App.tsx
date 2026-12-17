@@ -331,7 +331,7 @@ export default function App() {
 			<MenuHost />
 			<Toaster />
 			<CursorTrail />
-			{introDone && !st.onboarded && <Onboarding />}
+			{introDone && !showIntro && !st.onboarded && <Onboarding />}
 			{showIntro && (
 				<Suspense fallback={<div className="fixed inset-0 z-[200] bg-void" />}>
 					<Intro

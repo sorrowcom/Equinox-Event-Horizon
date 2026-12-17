@@ -162,6 +162,7 @@ $("open").onclick = () => api.open();
 $("toggle").onclick = () => (snap && (snap.state === "running" || snap.state === "starting") ? api.stop() : api.start());
 $("restart").onclick = () => api.restart();
 $("openLogs").onclick = () => api.openLogs();
+$("openWallpapers").onclick = () => api.openWallpapers();
 $("logLevel").onchange = reloadLogs;
 let searchT = 0;
 $("logSearch").oninput = () => (clearTimeout(searchT), (searchT = setTimeout(reloadLogs, 150)));

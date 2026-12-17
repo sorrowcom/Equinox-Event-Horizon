@@ -16,6 +16,7 @@ contextBridge.exposeInMainWorld("launcher", {
 	open: () => ipcRenderer.invoke("open"),
 	copy: (t) => ipcRenderer.invoke("copy", t),
 	openLogs: () => ipcRenderer.invoke("openLogs"),
+	openWallpapers: () => ipcRenderer.invoke("openWallpapers"),
 	openUrl: (u) => ipcRenderer.invoke("openUrl", u),
 	checkUpdate: () => ipcRenderer.invoke("checkUpdate"),
 	setSettings: (p) => ipcRenderer.invoke("setSettings", p),

@@ -1,8 +1,25 @@
 # Changelog
 
-## 3.0.0 (2026-12-16): Event Horizon
+## 3.0.0 (2026-12-16): Prima Lux
 
-### Event Horizon
+### Prima Lux
+- Live video wallpapers. The server lists and streams videos and images from a local wallpapers
+  folder (`EQUINOX_WALLPAPERS`, default `./wallpapers`, not in git). Two copies of each video
+  crossfade at the loop point; playback pauses while you browse or the page is hidden, and
+  reduced motion holds a still frame. Wallpaper Studio adds your own video, image or GIF, kept
+  in this browser's IndexedDB (up to 400 MB), with blur, brightness, position, speed and fit.
+- The two supplied black hole videos are not included in the repository or release downloads:
+  their redistribution rights could not be verified. Put your own copies in the wallpapers
+  folder (see docs/DEPLOYMENT.md). Without any, the rendered black hole is used.
+- New home: left-column EQUINOX wordmark and search that leave the singularity in view; the
+  Orbital Dock with cursor magnification and constellations (named site sets, plus Popular,
+  Recent and Most visited). New installs start with YouTube, TikTok, Discord, Twitch, Spotify,
+  Chess.com, Reddit and GitHub.
+- A new mark (first light over a horizon), favicon and app icons, and a new opening.
+- The access code is gone: Equinox opens directly. Relay protections and the admin token are
+  unchanged; anyone who can reach the server can use it.
+
+### Rendered black hole
 - A ray-traced Schwarzschild black hole replaces the Singularity scene. Each ray is solved as a
   planar orbit (Binet equation, RK4), so the shadow edge is exact. The disk uses a thin-disk flux
   profile with temperature colour, Keplerian shear, Doppler beaming and gravitational redshift;
@@ -11,7 +28,6 @@
   Weaker GPUs were not measured.
 - Four looks (Event Horizon, Singularity, Void, Accretion) and Singularity Studio, with import
   and export. Eclipse is retired (saved settings move to Event Horizon); Celestial is a starfield.
-- A new opening and a new mark: a photon ring with the warm near side of the disk crossing it.
 
 ### Equinox AI
 - A sidebar (Alt+I) that streams replies from Claude (Anthropic SDK) or any OpenAI-compatible
@@ -20,9 +36,8 @@
 - Tested against local stand-in providers only: no real model was called while building it.
 
 ### Your devices, through your PC
-- `EQUINOX_ACCESS_CODE` locks every page, API and relay connection until a browser enters it.
-- Equinox Launcher keeps a code whenever other devices can reach the server, and accepts an
-  HTTPS address (for example from `tailscale serve`). Devices on plain HTTP are told why the
+- Equinox Launcher accepts an HTTPS address (for example from `tailscale serve`) so phones and
+  other computers can use Equinox through your PC. Devices on plain HTTP are told why the
   proxy can't run there. The Tailscale route itself was not tested here.
 
 ### Connections, downloads, search

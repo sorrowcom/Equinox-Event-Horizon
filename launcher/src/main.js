@@ -16,6 +16,7 @@ if (!app.requestSingleInstanceLock()) app.quit();
 const userDir = app.getPath("userData");
 const settingsFile = path.join(userDir, "settings.json");
 const logDir = path.join(userDir, "logs");
+const wallDir = path.join(userDir, "wallpapers");
 const DEFAULTS = { port: 8080, lan: false, httpsUrl: "", autoStart: true, openOnStart: false, closeToTray: true, checkUpdates: true, autoRestart: true, profiles: [] };
 const backupDir = path.join(userDir, "config-backups");
 
@@ -167,10 +168,11 @@ async function start() {
 	if (p !== settings.port) log(`Port ${settings.port} is in use; using ${p} instead.`, "warn");
 	adminToken = randomBytes(24).toString("base64url");
 	const access = settings.httpsUrl ? { EQUINOX_PUBLIC_URL: settings.httpsUrl } : {};
+	fs.mkdirSync(wallDir, { recursive: true });
 	child = fork(serverEntry, [], {
 		cwd: serverRoot,
 		stdio: ["ignore", "pipe", "pipe", "ipc"],
-		env: { ...process.env, ELECTRON_RUN_AS_NODE: "1", NODE_ENV: "production", PORT: String(p), HOST: host, EQUINOX_ADMIN_TOKEN: adminToken, EQUINOX_LOG_LEVEL: "warn", EQUINOX_FORCE_HTTPS: "false", ...access },
+		env: { ...process.env, ELECTRON_RUN_AS_NODE: "1", NODE_ENV: "production", PORT: String(p), HOST: host, EQUINOX_ADMIN_TOKEN: adminToken, EQUINOX_LOG_LEVEL: "warn", EQUINOX_FORCE_HTTPS: "false", EQUINOX_WALLPAPERS: wallDir, ...access },
 	});
 	const proc = child;
 	proc.stdout.on("data", (d) => String(d).split("\n").forEach((l) => log(l)));
@@ -367,6 +369,7 @@ ipcMain.handle("restart", () => restart());
 ipcMain.handle("open", () => port && shell.openExternal(`http://localhost:${port}`));
 ipcMain.handle("copy", (_e, text) => clipboard.writeText(String(text)));
 ipcMain.handle("openLogs", () => shell.openPath(logDir));
+ipcMain.handle("openWallpapers", () => (fs.mkdirSync(wallDir, { recursive: true }), shell.openPath(wallDir)));
 ipcMain.handle("openUrl", (_e, url) => /^https:\/\/github\.com\//.test(url) && shell.openExternal(url));
 ipcMain.handle("checkUpdate", () => checkUpdate());
 ipcMain.handle("downloadUpdate", async () => {

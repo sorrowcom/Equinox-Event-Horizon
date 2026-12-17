@@ -122,6 +122,19 @@ most:
 | `EQUINOX_HTTP_RATE_PER_MIN` | `2400` | Per IP. Raise it if many users share one NAT. |
 | `EQUINOX_ALLOWED_PORTS` | `80,443` | Destination ports the relay may connect to. |
 | `EQUINOX_BLOCKED_HOSTS` | empty | Extra destination hostnames to refuse. |
+| `EQUINOX_WALLPAPERS` | `./wallpapers` | Folder of wallpaper videos and images offered on the home page. |
+
+## Wallpapers
+
+The home page plays any MP4, WebM or image file in the wallpapers folder (`./wallpapers` next to
+the server, or `EQUINOX_WALLPAPERS`; Equinox Launcher uses a `wallpapers` folder in its data
+folder and has a button that opens it). Name the files `gargantua.mp4` and
+`blue-singularity.mp4` to get those names in Wallpaper Studio; other files are named after
+their file name. `gargantua` is the default.
+
+No videos ship with Equinox. Only add files you have the right to use, and remember everyone
+who can reach your server can download them. H.264 1080p at a few Mbit/s loops smoothly in
+every browser Equinox supports; much larger files cost your users bandwidth on every visit.
 
 ## Equinox AI
 
