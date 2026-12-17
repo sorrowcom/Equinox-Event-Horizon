@@ -70,3 +70,21 @@ export function installSounds() {
 	document.addEventListener("click", onClick, true);
 	return () => document.removeEventListener("click", onClick, true);
 }
+
+/** A three-note chime for the timer. Plays whatever the interface sound setting is. */
+export function playChime(volume = 0.6) {
+	const a = audio();
+	[0, 0.22, 0.44].forEach((at, i) => {
+		const t = a.currentTime + at;
+		const o = a.createOscillator();
+		const g = a.createGain();
+		o.type = "sine";
+		o.frequency.value = [880, 1108.73, 1318.51][i];
+		g.gain.setValueAtTime(0.0001, t);
+		g.gain.exponentialRampToValueAtTime(0.25 * volume, t + 0.01);
+		g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+		o.connect(g).connect(a.destination);
+		o.start(t);
+		o.stop(t + 1);
+	});
+}

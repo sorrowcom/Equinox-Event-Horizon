@@ -4,7 +4,9 @@
 import { ENVIRONMENTS, HOLE_STEPS, isHoleEnv } from "../scenes/environments";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { EyeOff, SlidersHorizontal, Scan } from "lucide-react";
+import { EyeOff, SlidersHorizontal, Scan, LayoutDashboard } from "lucide-react";
+import { WidgetBoard } from "./Widgets";
+import { useWidgets } from "./widgetState";
 import { useStore, GRAPHICS_PRESETS, PRESET_ORDER, type Settings, type SceneBase } from "../state/store";
 import { Wordmark } from "./Wordmark";
 import { Omnibox } from "../browser/Omnibox";
@@ -338,6 +340,8 @@ export function Home({ visible, isPrivate, introDone }: { visible: boolean; isPr
 	const setUI = useStore((s) => s.setUI);
 	const immersive = useStore((s) => s.immersive) && visible;
 	useImmersiveExit(immersive);
+	const widgetsOpen = useWidgets((s) => s.open);
+	const setWidgets = useWidgets((s) => s.set);
 	const size = useWordmarkSize();
 	const play = introDone && visible;
 	const show = introDone ? "show" : "hidden";
@@ -399,6 +403,13 @@ export function Home({ visible, isPrivate, introDone }: { visible: boolean; isPr
 						>
 							<Scan size={14} />
 						</button>
+						<button
+							onClick={() => setWidgets({ open: !widgetsOpen })}
+							aria-pressed={widgetsOpen}
+							className={`flex h-[34px] items-center gap-2 lg rounded-[var(--radius-md)] bg-umbra/70 px-3 text-[12.5px] font-medium shadow-[inset_0_0_0_1px_var(--color-line)] transition-colors hover:text-corona ${widgetsOpen ? "text-corona" : "text-silver"}`}
+						>
+							<LayoutDashboard size={13} /> Widgets
+						</button>
 						<motion.button
 							onClick={() => setUI({ panel: "wallpapers" })}
 							whileHover="hover"
@@ -414,6 +425,7 @@ export function Home({ visible, isPrivate, introDone }: { visible: boolean; isPr
 					</div>
 				</motion.div>
 			</div>
+			<WidgetBoard visible={visible && !immersive && introDone} />
 		</div>
 	);
 }

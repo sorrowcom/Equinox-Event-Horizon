@@ -63,6 +63,10 @@ there and was used during earlier releases, with no automated check.
 | Feature | Evidence |
 | --- | --- |
 | Command palette (commands, tabs, bookmarks, sites, history) | Test: `command palette runs commands`; Seen |
+| Home widgets: clock (second time zone), weather (place name, Open-Meteo via the server), notes, to-do, timer, calendar, music; drag or arrow to reorder, add, remove with undo; data kept in this browser | Test: `widgets: open, add, reorder…` |
+| Timer rings while browsing | Test: `timer rings when it ends…` |
+| Music widget: play, pause and mute media in open tabs; play your own audio files | Code (`Widgets.tsx`); some site players ignore outside controls |
+| Tools panel: calculator (parser, no eval), unit converter (8 categories), translator (on-device, server AI, or Google Translate, saying which) | Test: `tools: calculator, unit converter and an honest translator` |
 | Rebindable keyboard shortcuts | Code (Settings, Browsing) |
 | Settings persist, reset; settings search | Tests: `settings persist across reloads and reset`, `settings search finds settings` |
 | Settings export, import, automatic backups and restore | Code (Settings, Advanced) |

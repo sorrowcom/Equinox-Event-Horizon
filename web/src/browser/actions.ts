@@ -6,6 +6,7 @@ import { hostOf } from "../lib/url";
 import { toast } from "../components/ui/toast";
 import { canScreenshot, captureElement } from "../lib/screenshot";
 import { downloadFile } from "../lib/io";
+import { useWidgets } from "../home/widgetState";
 
 const S = () => useStore.getState();
 
@@ -227,6 +228,8 @@ export const ACTIONS: Record<string, { label: string; run: () => unknown }> = {
 	compactMode: { label: "Toggle compact mode", run: () => S().setSettings({ compactMode: !S().settings.compactMode }) },
 	themes: { label: "Open the Workshop: themes", run: () => S().setUI({ panel: "themes" }) },
 	wallpapers: { label: "Open the Workshop: wallpapers", run: () => S().setUI({ panel: "wallpapers" }) },
+	tools: { label: "Open tools: calculator, converter, translator", run: () => S().setUI({ panel: S().panel === "tools" ? null : "tools" }) },
+	widgets: { label: "Show or hide home widgets", run: () => useWidgets.getState().set({ open: !useWidgets.getState().open }) },
 	privacy: { label: "Open Privacy and Security Center", run: () => S().setUI({ panel: "privacy" }) },
 };
 

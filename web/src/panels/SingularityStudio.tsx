@@ -138,7 +138,7 @@ export default function SingularityStudio({ open, onClose }: { open: boolean; on
 					animate={{ x: 0, opacity: 1 }}
 					exit={{ x: 40, opacity: 0 }}
 					transition={spring.soft}
-					className="lg fixed bottom-3 right-3 top-[62px] z-[60] flex w-[min(360px,calc(100vw-24px))] flex-col overflow-hidden rounded-[calc(14px*var(--corner,1))] border border-line bg-umbra/80 shadow-2xl backdrop-blur-xl"
+					className="lg lg-dense fixed bottom-3 right-3 top-[62px] z-[60] flex w-[min(360px,calc(100vw-24px))] flex-col overflow-hidden rounded-[calc(14px*var(--corner,1))] border border-line bg-umbra/80 shadow-2xl backdrop-blur-xl"
 					style={{ ["--hole-a" as string]: sceneOn ? bh.diskA : "#f4f4f6", ["--hole-b" as string]: sceneOn ? bh.diskB : "#5c5c66" }}
 					onKeyDown={(e) => e.key === "Escape" && onClose()}
 				>

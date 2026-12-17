@@ -223,7 +223,7 @@ const defaultWorkspace = (): Workspace => ({ id: MAIN_WS, name: "Personal", icon
 const defaultShortcuts = (): Shortcut[] =>
 	DEFAULT_QUICK.map((id) => SITES.find((s) => s.id === id)!).map((s) => ({ id: s.id, title: s.name, url: s.url, icon: s.icon, pinned: true, favorite: false }));
 
-export type Panel = null | "settings" | "history" | "bookmarks" | "directory" | "help" | "downloads" | "tabsearch" | "themes" | "wallpapers" | "privacy" | "whatsnew" | "workspaces" | "server" | "studio" | "ai";
+export type Panel = null | "settings" | "history" | "bookmarks" | "directory" | "help" | "downloads" | "tabsearch" | "themes" | "wallpapers" | "privacy" | "whatsnew" | "workspaces" | "server" | "studio" | "ai" | "tools";
 
 type State = {
 	tabs: Tab[];

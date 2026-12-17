@@ -314,3 +314,11 @@ test("settings from before the rename (EQUINOX_*) still apply, and SHIRASAYA_* w
 	assert.equal(c.adminToken, "t".repeat(30));
 	assert.equal(c.logLevel, "error");
 });
+
+test("weather only accepts a place name, never a URL or address", async () => {
+	for (const place of ["", "http://127.0.0.1/", "a<b>", "x".repeat(0)]) {
+		const r = await fetch(`${base}/api/weather?place=${encodeURIComponent(place)}`);
+		assert.equal(r.status, 400, place);
+		assert.match((await r.json()).error, /town or city/);
+	}
+});

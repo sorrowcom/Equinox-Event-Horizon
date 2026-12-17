@@ -10,6 +10,7 @@ const WhatsNew = lazy(() => import("./WhatsNew"));
 const ServerDashboard = lazy(() => import("./ServerDashboard"));
 const SingularityStudio = lazy(() => import("./SingularityStudio"));
 const Assistant = lazy(() => import("./Assistant"));
+const Tools = lazy(() => import("./Tools"));
 
 export default function Panels({ panel, onClose }: { panel: Panel; onClose: () => void }) {
 	return (
@@ -26,6 +27,7 @@ export default function Panels({ panel, onClose }: { panel: Panel; onClose: () =
 			<ServerDashboard open={panel === "server"} onClose={onClose} />
 			<SingularityStudio open={panel === "studio"} onClose={onClose} />
 			<Assistant open={panel === "ai"} onClose={onClose} />
+			<Tools open={panel === "tools"} onClose={onClose} />
 		</>
 	);
 }

@@ -206,7 +206,7 @@ export default function Assistant({ open, onClose }: { open: boolean; onClose: (
 					initial={{ x: 40, opacity: 0 }}
 					animate={{ x: 0, opacity: 1, transition: spring.soft }}
 					exit={{ x: 40, opacity: 0, transition: { duration: 0.15 } }}
-					className="lg fixed bottom-0 right-0 top-0 z-[58] flex w-full flex-col border-l border-line bg-umbra/95 shadow-[0_0_80px_-20px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:w-[420px]"
+					className="lg lg-dense fixed bottom-0 right-0 top-0 z-[58] flex w-full flex-col border-l border-line bg-umbra/95 shadow-[0_0_80px_-20px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:w-[420px]"
 				>
 					<header className="flex h-12 shrink-0 items-center gap-2 border-b border-line px-3">
 						<Sparkles size={16} strokeWidth={1.75} className="text-silver" />

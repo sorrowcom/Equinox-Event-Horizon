@@ -33,6 +33,7 @@ tool for abusing third parties. Each protection below has an automated test in
 | XSS and clickjacking of the Shirasaya UI | A strict Content-Security-Policy, `frame-ancestors 'self'`, `X-Content-Type-Options`, `Referrer-Policy: no-referrer`, COOP, a restrictive `Permissions-Policy`, and HSTS over HTTPS. |
 | Rebinding to an unroutable or unexpected address family | The relay resolves with `dns_result_order: ipv4first` (one address per lookup); the private-address check runs on the chosen address either way. Tested in `server.test.js`. |
 | Malicious theme or workspace files | Imports are size-capped (64 KB themes, 256 KB workspaces), parsed as JSON only, and every value is checked against a fixed list of keys, hex colours, enums, numeric ranges and `http(s)` URLs. Unknown keys are dropped. No file can run code or inject CSS. |
+| The server's own outbound requests | Besides the relay, the server contacts only fixed hosts: DuckDuckGo for address bar suggestions (`/api/suggest`) and Open-Meteo for the weather widget (`/api/weather`). The visitor supplies only the search text or a place name; the weather route accepts letters, digits, spaces and `.,'()-` up to 80 characters, so it can't be pointed at another address. Answers are cached. Tested in `server.test.js`. |
 | Leaking browsing history from the server | At the default `warn` log level, no request URLs or destinations are logged. Authorization and cookie headers are redacted. |
 
 The launcher starts its server with a fresh random admin token on each run, and binds to

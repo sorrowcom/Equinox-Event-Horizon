@@ -210,6 +210,41 @@ export async function createShirasayaServer(overrides = {}) {
 		}
 	});
 
+	// Weather for the home widget, from Open-Meteo (free, no key). Fixed upstream hosts and the user
+	// only supplies a place name, so there's no SSRF surface. Open-Meteo sees this server, not the
+	// visitor. Answers are cached for 10 minutes per place.
+	const weatherCache = new Map();
+	const num = (v) => (typeof v === "number" && Number.isFinite(v) ? v : null);
+	fastify.get("/api/weather", async (req, reply) => {
+		const place = String(req.query.place || "").trim().slice(0, 80);
+		if (!place || !/^[\p{L}\p{M}\p{N} .,'()-]+$/u.test(place)) return reply.code(400).send({ error: "Type a town or city name, like Lisbon or New York." });
+		const key = place.toLowerCase();
+		const hit = weatherCache.get(key);
+		if (hit && Date.now() - hit.at < 600_000) return hit.value;
+		try {
+			const opts = { signal: AbortSignal.timeout(5000), headers: { "User-Agent": "Shirasaya" } };
+			const g = await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&format=json&name=${encodeURIComponent(place)}`, opts)).json();
+			const loc = g?.results?.[0];
+			if (!loc || num(loc.latitude) === null || num(loc.longitude) === null) return reply.code(404).send({ error: `Couldn't find a place called ${place}. Check the spelling, or add the country.` });
+			const f = await (
+				await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${loc.latitude}&longitude=${loc.longitude}&current=temperature_2m,weather_code,wind_speed_10m,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=4`, opts)
+			).json();
+			const d = f?.daily;
+			if (!f?.current || !Array.isArray(d?.time)) throw new Error("unexpected answer");
+			const value = {
+				place: [loc.name, loc.admin1, loc.country].filter((x) => typeof x === "string").join(", ").slice(0, 120),
+				current: { temp: num(f.current.temperature_2m), code: num(f.current.weather_code), wind: num(f.current.wind_speed_10m), day: f.current.is_day === 1 },
+				daily: d.time.slice(0, 4).map((date, i) => ({ date: String(date).slice(0, 10), code: num(d.weather_code?.[i]), max: num(d.temperature_2m_max?.[i]), min: num(d.temperature_2m_min?.[i]) })),
+				source: "Open-Meteo",
+			};
+			weatherCache.set(key, { at: Date.now(), value });
+			if (weatherCache.size > 500) weatherCache.delete(weatherCache.keys().next().value);
+			return value;
+		} catch {
+			return reply.code(502).send({ error: "The weather service didn't answer. Try again in a minute." });
+		}
+	});
+
 	// Samples for the dashboard graphs: every 5 s, the last 10 minutes. Counts only, never addresses.
 	const history = [];
 	let lastReq = 0;

@@ -22,6 +22,7 @@ import { endPrivateSession, startEngine } from "./proxy/engine";
 import type { Tab } from "./state/store";
 import { lowEndDevice, prefersReducedMotion } from "./lib/perf";
 import { installSounds } from "./lib/sounds";
+import { useTimerAlarm } from "./home/widgetState";
 import { Onboarding } from "./components/Onboarding";
 
 const Intro = lazy(() => import("./intro/Intro").then((m) => ({ default: m.Intro })));
@@ -35,6 +36,7 @@ function useApplySettings() {
 	useEffect(() => installSpotlight(), []);
 	useEffect(() => installDownloads(), []);
 	useEffect(() => installSounds(), []);
+	useTimerAlarm();
 	useEffect(() => {
 		const html = document.documentElement;
 		for (const [k, v] of Object.entries(PALETTE_VARS)) html.style.setProperty(v, st.palette[k as keyof typeof PALETTE_VARS]);
