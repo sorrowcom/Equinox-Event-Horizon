@@ -104,6 +104,7 @@ export function mainMenu(e: { currentTarget: EventTarget | null; clientX?: numbe
 		{ label: s.settings.compactMode ? "Standard layout" : "Compact layout", icon: Minimize2, onSelect: () => s.setSettings({ compactMode: !s.settings.compactMode }) },
 		{ label: s.toolbarHidden ? "Show toolbar" : "Floating toolbar (hide until hovered)", icon: Maximize2, onSelect: () => s.setUI({ toolbarHidden: !s.toolbarHidden }) },
 		{ divider: true },
+		{ label: "Equinox AI", icon: Sparkles, onSelect: () => s.setUI({ panel: "ai" }) },
 		{ label: "Singularity Studio", icon: Orbit, onSelect: () => s.setUI({ panel: "studio" }) },
 		{ label: "Theme Studio", icon: Palette, onSelect: () => s.setUI({ panel: "themes" }) },
 		{ label: "Privacy and security", icon: Shield, onSelect: () => s.setUI({ panel: "privacy" }) },
@@ -137,6 +138,7 @@ export function TabBar() {
 			{!vertical ? <TabStrip /> : <div className="flex-1" />}
 			<div className="ml-2 flex shrink-0 items-center gap-0.5">
 				<DownloadsButton onClick={() => setUI({ panel: "downloads" })} />
+				<IconButton icon={Sparkles} label="Equinox AI" hint="Alt+I" onClick={() => setUI({ panel: useStore.getState().panel === "ai" ? null : "ai" })} magnetic />
 				<IconButton icon={Bookmark} label="Bookmarks" hint="Alt+B" onClick={() => setUI({ panel: "bookmarks" })} magnetic />
 				<IconButton icon={History} label="History" hint="Alt+Y" onClick={() => setUI({ panel: "history" })} magnetic />
 				<IconButton icon={fullscreen ? Minimize2 : Maximize2} label={fullscreen ? "Exit fullscreen" : "Fullscreen"} hint="Alt+Enter" onClick={toggleFullscreen} magnetic className="hidden sm:grid" />

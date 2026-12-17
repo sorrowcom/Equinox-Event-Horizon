@@ -120,6 +120,26 @@ most:
 | `EQUINOX_ALLOWED_PORTS` | `80,443` | Destination ports the relay may connect to. |
 | `EQUINOX_BLOCKED_HOSTS` | empty | Extra destination hostnames to refuse. |
 
+## Equinox AI
+
+The AI sidebar (Alt+I) is off until the server has a provider. Keys stay on the server; the
+browser only ever sees model names.
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `EQUINOX_AI_ANTHROPIC_KEY` | empty | Anthropic API key. Turns on Claude models. |
+| `EQUINOX_AI_ANTHROPIC_MODELS` | `claude-opus-5-5,claude-sonnet-5-5,claude-haiku-5-5` | Models offered, in order. |
+| `EQUINOX_AI_OPENAI_URL` | empty | An OpenAI-compatible server, for example Ollama at `http://127.0.0.1:11434/v1`. |
+| `EQUINOX_AI_OPENAI_MODELS` | empty | Its model names, for example `llama3.2`. |
+| `EQUINOX_AI_OPENAI_KEY` | empty | Its key, if it needs one. |
+| `EQUINOX_AI_RATE_PER_MIN` | `12` | Messages per minute per visitor. |
+| `EQUINOX_AI_MAX_TOKENS` | `8000` | Longest reply. |
+| `EQUINOX_AI_EFFORT` | `low` | Claude effort level (`low`, `medium`, `high`). |
+
+Every message a visitor sends is billed to the key you configure, so on a shared server keep
+the access code on and the rate limit low. Claude Opus 5.5 and Sonnet 5.5 requests turn on the
+API's server-side refusal fallback, so a request one model declines can be answered by another.
+
 ## Health and monitoring
 
 - `GET /api/health` returns `{ ok, version, uptime, bootId }`, with no authentication. Use it for

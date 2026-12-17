@@ -182,6 +182,7 @@ export const ACTIONS: Record<string, { label: string; run: () => unknown }> = {
 	reload: { label: "Reload page", run: reload },
 	home: { label: "Go home", run: goHome },
 	palette: { label: "Command palette", run: () => S().setUI({ paletteOpen: !S().paletteOpen }) },
+	ai: { label: "Equinox AI", run: () => S().setUI({ panel: S().panel === "ai" ? null : "ai" }) },
 	settings: { label: "Open settings", run: () => S().setUI({ panel: "settings" }) },
 	history: { label: "Open history", run: () => S().setUI({ panel: "history" }) },
 	bookmarks: { label: "Open bookmarks", run: () => S().setUI({ panel: "bookmarks" }) },

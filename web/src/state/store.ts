@@ -94,6 +94,7 @@ export type Settings = {
 
 export const DEFAULT_KEYBINDS: Record<string, string> = {
 	newTab: "alt+t",
+	ai: "alt+i",
 	closeTab: "alt+w",
 	reopenTab: "alt+shift+t",
 	privateTab: "alt+shift+p",
@@ -193,7 +194,7 @@ const defaultWorkspace = (): Workspace => ({ id: MAIN_WS, name: "Personal", icon
 const defaultShortcuts = (): Shortcut[] =>
 	DEFAULT_QUICK.map((id) => SITES.find((s) => s.id === id)!).map((s) => ({ id: s.id, title: s.name, url: s.url, icon: s.icon, pinned: true, favorite: false }));
 
-export type Panel = null | "settings" | "history" | "bookmarks" | "directory" | "help" | "downloads" | "tabsearch" | "themes" | "privacy" | "whatsnew" | "workspaces" | "server" | "studio";
+export type Panel = null | "settings" | "history" | "bookmarks" | "directory" | "help" | "downloads" | "tabsearch" | "themes" | "privacy" | "whatsnew" | "workspaces" | "server" | "studio" | "ai";
 
 type State = {
 	tabs: Tab[];
