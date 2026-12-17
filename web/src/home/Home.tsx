@@ -12,7 +12,7 @@ import { QuickAccess } from "./QuickAccess";
 import { Collections } from "./Collections";
 import { ease, rise, spring, stagger } from "../lib/motion";
 import { useServerStatus } from "../lib/status";
-import { webglSupported } from "../lib/perf";
+import { softwareGL, webglSupported } from "../lib/perf";
 import { engineState, onEngineState } from "../proxy/engine";
 import { toast } from "../components/ui/toast";
 
@@ -121,9 +121,9 @@ export function SceneHost({ visible }: { visible: boolean }) {
 								quality={st.graphics.globeQuality}
 								dpr={st.graphics.dpr}
 								paused={!visible || hidden}
-								staticFrame={reduce}
+								staticFrame={reduce || (isHoleEnv(p.base) && softwareGL())}
 								onFps={onFps}
-								blackhole={isHoleEnv(p.base) ? { ...st.blackhole, steps: HOLE_STEPS[st.graphics.globeQuality], focus: holeFocus, particles: st.blackhole.particles * Math.min(1, st.graphics.particles / 0.6) } : p.base === "celestial" ? { ...CELESTIAL, diskA: p.colorB, diskB: p.colorA, speed: p.speed, stars: 2.2 + p.stars, steps: 0, focus: holeFocus } : undefined}
+								blackhole={isHoleEnv(p.base) ? { ...st.blackhole, steps: softwareGL() ? HOLE_STEPS.low : HOLE_STEPS[st.graphics.globeQuality], focus: holeFocus, particles: st.blackhole.particles * Math.min(1, st.graphics.particles / 0.6) } : p.base === "celestial" ? { ...CELESTIAL, diskA: p.colorB, diskB: p.colorA, speed: p.speed, stars: 2.2 + p.stars, steps: 0, focus: holeFocus } : undefined}
 							/>
 						</Suspense>
 					)}

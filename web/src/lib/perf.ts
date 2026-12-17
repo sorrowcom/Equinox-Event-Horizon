@@ -13,6 +13,24 @@ export function webglSupported() {
 	return gl;
 }
 
+let soft: boolean | null = null;
+/** True when WebGL runs on the CPU (no usable GPU): ray-traced scenes would freeze the page there. */
+export function softwareGL() {
+	if (soft !== null) return soft;
+	try {
+		const c = document.createElement("canvas");
+		const fast = c.getContext("webgl2", { failIfMajorPerformanceCaveat: true }) || c.getContext("webgl", { failIfMajorPerformanceCaveat: true });
+		const g = (fast || c.getContext("webgl2") || c.getContext("webgl")) as WebGLRenderingContext | null;
+		const info = g?.getExtension("WEBGL_debug_renderer_info");
+		const name = info ? String(g!.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "";
+		soft = !!g && (!fast || /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name));
+		g?.getExtension("WEBGL_lose_context")?.loseContext();
+	} catch {
+		soft = false;
+	}
+	return soft;
+}
+
 export function deviceProfile() {
 	const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
 	const cores = nav.hardwareConcurrency || 4;
@@ -21,7 +39,7 @@ export function deviceProfile() {
 	const saveData = !!nav.connection?.saveData;
 	const small = Math.min(screen.width, screen.height) < 700;
 	let recommended: Exclude<GraphicsPreset, "custom"> = "balanced";
-	if (!webglSupported() || saveData || cores <= 2 || memory <= 2) recommended = "performance";
+	if (!webglSupported() || softwareGL() || saveData || cores <= 2 || memory <= 2) recommended = "performance";
 	else if (touch || small || cores <= 4 || memory <= 4) recommended = "balanced";
 	else if (cores >= 8 && memory >= 8) recommended = "quality";
 	return { cores, memory, touch, saveData, webgl: webglSupported(), recommended };
