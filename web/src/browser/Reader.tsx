@@ -53,7 +53,7 @@ export function Reader() {
 		<motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} className="absolute inset-0 z-20 overflow-y-auto bg-void" role="dialog" aria-label="Reading mode">
 			<div className="sticky top-0 z-10 flex items-center gap-1 bg-void/85 px-4 py-2 backdrop-blur-md">
 				<BookOpen size={14} className="text-mute" />
-				<span className="ml-1.5 flex-1 text-[12px] text-mute">
+				<span className="ml-1.5 flex-1 text-[length:calc(12px*var(--text,1))] text-mute">
 					{hostOf(tab.url)}, about {Math.max(1, Math.round(words / 230))} min read
 				</span>
 				<button aria-label="Smaller text" onClick={() => setSize((v) => Math.max(15, v - 1))} className="grid size-8 place-items-center rounded-[calc(8px*var(--corner,1))] text-silver hover:bg-umbra-2">
@@ -62,7 +62,7 @@ export function Reader() {
 				<button aria-label="Larger text" onClick={() => setSize((v) => Math.min(26, v + 1))} className="grid size-8 place-items-center rounded-[calc(8px*var(--corner,1))] text-silver hover:bg-umbra-2">
 					<Plus size={14} />
 				</button>
-				<button aria-label="Close reading mode" onClick={() => useStore.getState().setUI({ reader: false })} className="ml-1 flex h-8 items-center gap-1.5 rounded-[calc(8px*var(--corner,1))] px-2.5 text-[12.5px] text-silver hover:bg-umbra-2 hover:text-corona">
+				<button aria-label="Close reading mode" onClick={() => useStore.getState().setUI({ reader: false })} className="ml-1 flex h-8 items-center gap-1.5 rounded-[calc(8px*var(--corner,1))] px-2.5 text-[length:calc(12.5px*var(--text,1))] text-silver hover:bg-umbra-2 hover:text-corona">
 					<X size={14} /> Close
 				</button>
 			</div>

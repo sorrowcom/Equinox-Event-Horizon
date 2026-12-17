@@ -55,10 +55,10 @@ function Row({ d }: { d: DL }) {
 				)}
 			</span>
 			<div className="min-w-0 flex-1">
-				<div className={`truncate text-[13px] ${d.status === "cancelled" || d.status === "interrupted" ? "text-mute line-through decoration-mute/50" : "text-corona"}`} title={d.name}>
+				<div className={`truncate text-[length:calc(13px*var(--text,1))] ${d.status === "cancelled" || d.status === "interrupted" ? "text-mute line-through decoration-mute/50" : "text-corona"}`} title={d.name}>
 					{d.name}
 				</div>
-				<div className={`mt-0.5 truncate text-[11.5px] tabular-nums ${d.status === "failed" ? "text-danger" : "text-mute"}`}>
+				<div className={`mt-0.5 truncate text-[length:calc(11.5px*var(--text,1))] tabular-nums ${d.status === "failed" ? "text-danger" : "text-mute"}`}>
 					{statusLine(d)}
 					{d.url && <span className="text-mute/70">{` from ${hostOf(d.url)}`}</span>}
 				</div>
@@ -73,7 +73,11 @@ function Row({ d }: { d: DL }) {
 						onClick={() => navigator.clipboard.writeText(d.url).then(() => toast("Link copied"), () => toast("Couldn't copy the link. Your browser blocked clipboard access.", { kind: "error" }))}
 					/>
 				)}
-				{ended && <Act icon={Trash2} label={`Remove ${d.name} from the list`} onClick={() => useDownloads.getState().remove(d.id)} />}
+				{ended && <Act icon={Trash2} label={`Remove ${d.name} from the list`} onClick={() => {
+					const before = useDownloads.getState().list;
+					useDownloads.getState().remove(d.id);
+					toast(`Removed ${d.name} from the list. The file stays where it was saved.`, { action: { label: "Undo", run: () => useDownloads.setState({ list: before }) } });
+				}} />}
 			</div>
 		</motion.li>
 	);
@@ -99,7 +103,11 @@ export function DownloadsPanel({ open, onClose }: { open: boolean; onClose: () =
 			width={560}
 			actions={
 				finished ? (
-					<button onClick={() => useDownloads.getState().clearFinished()} className="h-8 rounded-[var(--radius-sm)] px-2.5 text-[12px] text-silver hover:bg-umbra-2">
+					<button onClick={() => {
+						const before = useDownloads.getState().list;
+						useDownloads.getState().clearFinished();
+						toast("Cleared finished downloads from the list. The files stay where they were saved.", { action: { label: "Undo", run: () => useDownloads.setState({ list: before }) } });
+					}} className="h-8 rounded-[var(--radius-sm)] px-2.5 text-[length:calc(12px*var(--text,1))] text-silver hover:bg-umbra-2">
 						Clear finished
 					</button>
 				) : undefined
@@ -116,11 +124,11 @@ export function DownloadsPanel({ open, onClose }: { open: boolean; onClose: () =
 			) : (
 				<div className="px-6 py-14 text-center">
 					<Download size={22} className="mx-auto text-mute" strokeWidth={1.5} />
-					<p className="mt-3 text-[13px] text-silver">Files you download from websites show up here.</p>
-					<p className="mx-auto mt-1 max-w-[40ch] text-[12px] text-mute">They're saved to your browser's downloads folder, with their progress followed here.</p>
+					<p className="mt-3 text-[length:calc(13px*var(--text,1))] text-silver">Files you download from websites show up here.</p>
+					<p className="mx-auto mt-1 max-w-[40ch] text-[length:calc(12px*var(--text,1))] text-mute">They're saved to your browser's downloads folder, with their progress followed here.</p>
 				</div>
 			)}
-			<p className="border-t border-line px-6 py-4 text-[11.5px] leading-relaxed text-mute">
+			<p className="border-t border-line px-6 py-4 text-[length:calc(11.5px*var(--text,1))] leading-relaxed text-mute">
 				Files a page builds in its own scripts (for example "export" buttons in web apps) go straight to your browser's downloads and aren't listed here.
 			</p>
 		</Sheet>
@@ -141,27 +149,27 @@ export function DownloadCard({ d, onBack, onClose, onShowAll }: { d: DL; onBack?
 						<circle cx="40" cy="40" r="37" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" pathLength={1} strokeDasharray={d.size || d.status !== "active" ? `${pct} 1` : "0.2 1"} className={d.size || d.status !== "active" ? "transition-[stroke-dasharray] duration-200" : "origin-center animate-spin"} />
 					</svg>
 				</span>
-				<h2 className="mt-5 max-w-full truncate text-[15px] font-medium text-corona" title={d.name}>
+				<h2 className="mt-5 max-w-full truncate text-[length:calc(15px*var(--text,1))] font-medium text-corona" title={d.name}>
 					{d.name}
 				</h2>
-				<p className={`mt-1 text-[12.5px] tabular-nums ${d.status === "failed" ? "text-danger" : "text-mute"}`} role="status">
+				<p className={`mt-1 text-[length:calc(12.5px*var(--text,1))] tabular-nums ${d.status === "failed" ? "text-danger" : "text-mute"}`} role="status">
 					{statusLine(d)}
 				</p>
 				<div className="mt-6 flex flex-wrap justify-center gap-2">
 					{onBack && (
-						<button onClick={onBack} className="flex h-9 items-center gap-1.5 rounded-[calc(10px*var(--corner,1))] px-3.5 text-[13px] text-silver hairline hover:bg-umbra-2">
+						<button onClick={onBack} className="flex h-9 items-center gap-1.5 rounded-[calc(10px*var(--corner,1))] px-3.5 text-[length:calc(13px*var(--text,1))] text-silver hairline hover:bg-umbra-2">
 							<ArrowLeft size={14} /> Back
 						</button>
 					)}
-					<button onClick={onShowAll} className="h-9 rounded-[calc(10px*var(--corner,1))] px-3.5 text-[13px] text-silver hairline hover:bg-umbra-2">
+					<button onClick={onShowAll} className="h-9 rounded-[calc(10px*var(--corner,1))] px-3.5 text-[length:calc(13px*var(--text,1))] text-silver hairline hover:bg-umbra-2">
 						Show all downloads
 					</button>
 					{d.status === "active" ? (
-						<button onClick={() => cancelDownload(d.id)} className="h-9 rounded-[calc(10px*var(--corner,1))] px-3.5 text-[13px] text-silver hairline hover:bg-umbra-2">
+						<button onClick={() => cancelDownload(d.id)} className="h-9 rounded-[calc(10px*var(--corner,1))] px-3.5 text-[length:calc(13px*var(--text,1))] text-silver hairline hover:bg-umbra-2">
 							Cancel
 						</button>
 					) : (
-						<button onClick={onClose} className="h-9 rounded-[calc(10px*var(--corner,1))] bg-corona px-3.5 text-[13px] font-medium text-void hover:bg-white">
+						<button onClick={onClose} className="h-9 rounded-[calc(10px*var(--corner,1))] bg-corona px-3.5 text-[length:calc(13px*var(--text,1))] font-medium text-void hover:bg-white">
 							Close tab
 						</button>
 					)}

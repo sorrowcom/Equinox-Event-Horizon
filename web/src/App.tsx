@@ -47,6 +47,16 @@ function useApplySettings() {
 		if (st.light) html.dataset.light = "";
 		else delete html.dataset.light;
 		html.style.setProperty("--ui-scale", String(st.uiScale));
+		html.style.setProperty("--text", String(st.textScale));
+		const high = st.contrast === "high" || (st.contrast === "system" && matchMedia("(prefers-contrast: more)").matches);
+		html.dataset.contrast = high ? "high" : "normal";
+		// High contrast: secondary text as bright as body text, and lines as visible as muted text were.
+		if (high) {
+			html.style.setProperty("--color-mute", st.palette.silver);
+			html.style.setProperty("--color-line", st.palette.mute);
+		}
+		const saveData = !!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
+		html.dataset.saver = String(st.dataSaver === "on" || (st.dataSaver === "auto" && saveData));
 		html.style.setProperty("--accent-a", st.accentA);
 		html.style.setProperty("--accent-b", st.accentB);
 		html.style.setProperty("--corner", String(st.corner));
@@ -54,7 +64,7 @@ function useApplySettings() {
 		html.style.setProperty("--glass-tint", String(st.glass.tint));
 		const lite = st.lite === "on" || (st.lite === "auto" && lowEndDevice());
 		html.dataset.lite = String(lite);
-		html.dataset.surface = lite ? "solid" : st.surface;
+		html.dataset.surface = lite || high ? "solid" : st.surface;
 		// Lite mode also means minimal motion: animation is a large share of the work on weak devices.
 		const reduce = lite || st.reducedMotion === "on" || (st.reducedMotion === "system" && prefersReducedMotion());
 		html.dataset.reducedMotion = String(reduce);
@@ -82,8 +92,8 @@ function SplitHome({ tab, box }: { tab: Tab; box: React.CSSProperties }) {
 	return (
 		<div className="absolute grid place-items-center bg-void p-6" style={box} onPointerDown={() => !active && useStore.getState().activate(tab.id)}>
 			<div className="w-full max-w-[440px] text-center">
-				<p className="mb-4 text-[13px] text-silver">Open a site in this half</p>
-				{active ? <Omnibox value="" variant="hero" /> : <p className="text-[12px] text-mute">Click here, then search or enter a URL.</p>}
+				<p className="mb-4 text-[length:calc(13px*var(--text,1))] text-silver">Open a site in this half</p>
+				{active ? <Omnibox value="" variant="hero" /> : <p className="text-[length:calc(12px*var(--text,1))] text-mute">Click here, then search or enter a URL.</p>}
 			</div>
 		</div>
 	);

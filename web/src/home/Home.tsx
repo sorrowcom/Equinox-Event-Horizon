@@ -2,6 +2,7 @@
 // Entrance choreography (after the intro): wordmark (its own GSAP timeline) → search → shortcuts →
 // collections → corner controls, each on the shared expo curve so they read as one movement.
 import { ENVIRONMENTS, HOLE_STEPS, isHoleEnv } from "../scenes/environments";
+import { dataSaverOn } from "../lib/perf";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { EyeOff, SlidersHorizontal, Scan, LayoutDashboard } from "lucide-react";
@@ -213,8 +214,7 @@ function Backdrop({ visible }: { visible: boolean }) {
 		if (!loaded) void load();
 	}, [loaded, load]);
 	const [failed, setFailed] = useState("");
-	const saveData = !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-	const still = document.documentElement.dataset.reducedMotion === "true" || fx.still || saveData;
+	const still = document.documentElement.dataset.reducedMotion === "true" || fx.still || dataSaverOn();
 	// The default wallpaper is only on machines that have the file; older installs may still have Gargantua.
 	const wp = fx.id === "scene" ? undefined : (list.find((w) => w.id === fx.id) ?? (fx.id === "shirasaya" ? list.find((w) => w.id === "gargantua") : undefined));
 	if (fx.id !== "scene" && !loaded) return <div className="absolute inset-0 bg-void" />;
@@ -268,7 +268,7 @@ function Status() {
 	return (
 		<button
 			onClick={() => useStore.getState().setUI({ panel: "help" })}
-			className="legible group flex items-center gap-2 rounded-[calc(10px*var(--corner,1))] px-2.5 py-1.5 text-[12.5px] text-silver transition-colors hover:bg-umbra-2/80 hover:text-corona"
+			className="legible group flex items-center gap-2 rounded-[calc(10px*var(--corner,1))] px-2.5 py-1.5 text-[length:calc(12.5px*var(--text,1))] text-silver transition-colors hover:bg-umbra-2/80 hover:text-corona"
 			aria-label={`${label}. Open connection help`}
 		>
 			<span className="relative grid size-2 place-items-center">
@@ -299,7 +299,7 @@ function Clock() {
 		return () => clearTimeout(t);
 	}, []);
 	return (
-		<time dateTime={now.toISOString()} className="legible hidden items-baseline gap-2 px-2.5 py-1.5 text-[12.5px] text-silver sm:flex">
+		<time dateTime={now.toISOString()} className="legible hidden items-baseline gap-2 px-2.5 py-1.5 text-[length:calc(12.5px*var(--text,1))] text-silver sm:flex">
 			<span className="tabular-nums text-corona">{now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span>
 			<span className="text-mute">{now.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" })}</span>
 		</time>
@@ -375,7 +375,7 @@ export function Home({ visible, isPrivate, introDone }: { visible: boolean; isPr
 							<Wordmark play={play} size={size} className="justify-center md:justify-start" />
 						</motion.div>
 						{isPrivate && (
-							<motion.p variants={rise} className="mt-4 flex max-w-[560px] items-start gap-2 text-center text-[12.5px] leading-relaxed text-private md:text-left">
+							<motion.p variants={rise} className="mt-4 flex max-w-[560px] items-start gap-2 text-center text-[length:calc(12.5px*var(--text,1))] leading-relaxed text-private md:text-left">
 								<EyeOff size={13} className="mt-0.5 shrink-0" /> Private tab. History isn't saved and cookies are discarded when you close it. Websites, the server's host and your network can still see your activity.
 							</motion.p>
 						)}
@@ -406,7 +406,7 @@ export function Home({ visible, isPrivate, introDone }: { visible: boolean; isPr
 						<button
 							onClick={() => setWidgets({ open: !widgetsOpen })}
 							aria-pressed={widgetsOpen}
-							className={`flex h-[34px] items-center gap-2 lg rounded-[var(--radius-md)] bg-umbra/70 px-3 text-[12.5px] font-medium shadow-[inset_0_0_0_1px_var(--color-line)] transition-colors hover:text-corona ${widgetsOpen ? "text-corona" : "text-silver"}`}
+							className={`flex h-[34px] items-center gap-2 lg rounded-[var(--radius-md)] bg-umbra/70 px-3 text-[length:calc(12.5px*var(--text,1))] font-medium shadow-[inset_0_0_0_1px_var(--color-line)] transition-colors hover:text-corona ${widgetsOpen ? "text-corona" : "text-silver"}`}
 						>
 							<LayoutDashboard size={13} /> Widgets
 						</button>
@@ -415,7 +415,7 @@ export function Home({ visible, isPrivate, introDone }: { visible: boolean; isPr
 							whileHover="hover"
 							whileTap={{ scale: 0.95 }}
 							transition={spring.snappy}
-							className="spot ring-sweep pointer-events-auto flex items-center gap-2 lg rounded-[calc(10px*var(--corner,1))] bg-umbra/70 px-3 py-2 text-[12.5px] font-medium text-silver shadow-[inset_0_0_0_1px_var(--color-line)] backdrop-blur-md transition-colors hover:text-corona"
+							className="spot ring-sweep pointer-events-auto flex items-center gap-2 lg rounded-[calc(10px*var(--corner,1))] bg-umbra/70 px-3 py-2 text-[length:calc(12.5px*var(--text,1))] font-medium text-silver shadow-[inset_0_0_0_1px_var(--color-line)] backdrop-blur-md transition-colors hover:text-corona"
 						>
 							<motion.span variants={{ hover: { rotate: 180 } }} transition={spring.soft} className="grid place-items-center">
 								<SlidersHorizontal size={13} />

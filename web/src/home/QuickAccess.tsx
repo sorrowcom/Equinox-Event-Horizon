@@ -1,5 +1,6 @@
 // Quick access shortcuts: drag to rearrange, folders, favorites, pin/unpin, custom names and icons.
 import { AnimatePresence, motion, useSpring } from "motion/react";
+import { withUndo } from "../lib/undo";
 import { Plus, Pencil, Trash2, Star, StarOff, FolderInput, FolderOutput, ArrowLeft, ArrowRight, EyeOff, PinOff, Folder } from "lucide-react";
 import { useState } from "react";
 import { useStore, type Shortcut } from "../state/store";
@@ -68,7 +69,7 @@ function Tile({ s, style, onDragStart, onDragEnter, onDragEnd, dragging, menu }:
 					{s.favorite && <Star size={9} className="absolute -right-0.5 -top-0.5 fill-dawn text-dawn" />}
 					{compatDot(s.url)}
 				</motion.span>
-				<span className="max-w-full truncate px-0.5 text-[12px] font-medium text-silver transition-colors duration-200 group-hover:text-corona">{s.title}</span>
+				<span className="max-w-full truncate px-0.5 text-[length:calc(12px*var(--text,1))] font-medium text-silver transition-colors duration-200 group-hover:text-corona">{s.title}</span>
 			</motion.a>
 		</motion.li>
 	);
@@ -97,7 +98,7 @@ function FolderTile({ name, items, style }: { name: string; items: Shortcut[]; s
 						<SiteIcon key={s.id} icon={s.icon} size={13} />
 					))}
 				</span>
-				<span className="flex max-w-full items-center gap-1 truncate text-[12px] font-medium text-silver group-hover:text-corona">
+				<span className="flex max-w-full items-center gap-1 truncate text-[length:calc(12px*var(--text,1))] font-medium text-silver group-hover:text-corona">
 					<Folder size={10} /> {name}
 				</span>
 			</motion.button>
@@ -145,7 +146,7 @@ export function QuickAccess() {
 		{ label: "Move right", icon: ArrowRight, onSelect: () => move(s.id, 1) },
 		{ label: "Unpin from home", icon: PinOff, onSelect: () => update(s.id, { pinned: false }) },
 		{ divider: true },
-		{ label: "Remove", icon: Trash2, danger: true, onSelect: () => remove(s.id) },
+		{ label: "Remove", icon: Trash2, danger: true, onSelect: () => withUndo(["shortcuts"], () => remove(s.id), `Removed ${s.title}`) },
 	];
 
 	const onEnter = (overId: string) => {
@@ -183,7 +184,7 @@ export function QuickAccess() {
 								<Plus size={20} strokeWidth={1.5} />
 							</motion.span>
 						</span>
-						<span className="text-[12px] font-medium text-mute transition-colors group-hover:text-silver">Add</span>
+						<span className="text-[length:calc(12px*var(--text,1))] font-medium text-mute transition-colors group-hover:text-silver">Add</span>
 					</motion.button>
 				</motion.li>
 			</motion.ul>

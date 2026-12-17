@@ -12,6 +12,7 @@ import { HOME, hostOf } from "../lib/url";
 import { IconButton } from "../components/ui/primitives";
 import { toast } from "../components/ui/toast";
 import { spring } from "../lib/motion";
+import { profileKey } from "../lib/profiles";
 
 type Msg = { role: "user" | "assistant"; content: string; label?: string; note?: string; task?: Task | "summarize" };
 type Chat = { id: string; title: string; model: string; at: number; messages: Msg[] };
@@ -39,7 +40,7 @@ const useChats = create<{ chats: Chat[]; currentId: string | null; model: string
 			setModel: (model) => set({ model }),
 			allowPages: () => set({ pageOk: true }),
 		}),
-		{ name: "equinox:ai" },
+		{ name: profileKey("equinox:ai") },
 	),
 );
 
@@ -210,7 +211,7 @@ export default function Assistant({ open, onClose }: { open: boolean; onClose: (
 				>
 					<header className="flex h-12 shrink-0 items-center gap-2 border-b border-line px-3">
 						<Sparkles size={16} strokeWidth={1.75} className="text-silver" />
-						<h2 className="flex-1 text-[14px] font-medium">Shirasaya AI</h2>
+						<h2 className="flex-1 text-[length:calc(14px*var(--text,1))] font-medium">Shirasaya AI</h2>
 						<IconButton
 							icon={History}
 							label="Past chats"
@@ -219,7 +220,12 @@ export default function Assistant({ open, onClose }: { open: boolean; onClose: (
 						/>
 						{chat && <IconButton icon={Download} label="Export this chat as Markdown" onClick={exportChat} />}
 						<IconButton icon={Plus} label="New chat" onClick={() => !busy && (select(null), setHistory(null))} />
-						{chat && <IconButton icon={Trash2} label="Delete this chat" onClick={() => !busy && remove(chat.id)} />}
+						{chat && <IconButton icon={Trash2} label="Delete this chat" onClick={() => {
+							if (busy) return;
+							const gone = chat;
+							remove(gone.id);
+							toast(`Deleted "${gone.title}"`, { action: { label: "Undo", run: () => save(gone) } });
+						}} />}
 						<IconButton icon={X} label="Close" hint="Esc" onClick={onClose} />
 					</header>
 
@@ -227,32 +233,32 @@ export default function Assistant({ open, onClose }: { open: boolean; onClose: (
 						<div className="flex max-h-[50%] shrink-0 flex-col border-b border-line">
 							<label className="m-3 flex h-8 items-center gap-2 rounded-[calc(10px*var(--corner,1))] bg-umbra-2 px-2.5 hairline">
 								<Search size={13} className="text-mute" />
-								<input autoFocus value={history} onChange={(e) => setHistory(e.target.value)} placeholder="Search past chats" aria-label="Search past chats" className="flex-1 bg-transparent text-[13px] outline-none placeholder:text-mute" />
+								<input autoFocus value={history} onChange={(e) => setHistory(e.target.value)} placeholder="Search past chats" aria-label="Search past chats" className="flex-1 bg-transparent text-[length:calc(13px*var(--text,1))] outline-none placeholder:text-mute" />
 							</label>
 							<ul className="min-h-0 overflow-y-auto px-2 pb-2">
 								{found.map((c) => (
 									<li key={c.id}>
-										<button onClick={() => (select(c.id), setHistory(null))} className={`flex w-full items-baseline gap-2 rounded-[calc(8px*var(--corner,1))] px-2 py-1.5 text-left text-[13px] hover:bg-umbra-2 ${c.id === currentId ? "text-corona" : "text-silver"}`}>
+										<button onClick={() => (select(c.id), setHistory(null))} className={`flex w-full items-baseline gap-2 rounded-[calc(8px*var(--corner,1))] px-2 py-1.5 text-left text-[length:calc(13px*var(--text,1))] hover:bg-umbra-2 ${c.id === currentId ? "text-corona" : "text-silver"}`}>
 											<span className="flex-1 truncate">{c.title || "Untitled chat"}</span>
-											<span className="shrink-0 text-[11px] text-mute">{new Date(c.at).toLocaleDateString()}</span>
+											<span className="shrink-0 text-[length:calc(11px*var(--text,1))] text-mute">{new Date(c.at).toLocaleDateString()}</span>
 										</button>
 									</li>
 								))}
-								{!found.length && <li className="px-2 py-1.5 text-[13px] text-mute">No chats match.</li>}
+								{!found.length && <li className="px-2 py-1.5 text-[length:calc(13px*var(--text,1))] text-mute">No chats match.</li>}
 							</ul>
 						</div>
 					)}
 					<div ref={scroller} className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
-						{models === null && <p className="text-[13px] text-mute">Checking which models this server offers…</p>}
-						{models === "error" && <p className="text-[13px] text-silver">Couldn't reach the server to list models. Check the connection, then close and reopen Shirasaya AI.</p>}
+						{models === null && <p className="text-[length:calc(13px*var(--text,1))] text-mute">Checking which models this server offers…</p>}
+						{models === "error" && <p className="text-[length:calc(13px*var(--text,1))] text-silver">Couldn't reach the server to list models. Check the connection, then close and reopen Shirasaya AI.</p>}
 						{models && models !== "error" && !models.enabled && (
-							<div className="space-y-2 text-[13px] leading-relaxed text-silver">
+							<div className="space-y-2 text-[length:calc(13px*var(--text,1))] leading-relaxed text-silver">
 								<p className="text-corona">Shirasaya AI isn't set up on this server.</p>
 								<p>The person running the server can turn it on with an Anthropic API key or a local model server such as Ollama. The setup is in docs/DEPLOYMENT.md under Shirasaya AI. Keys stay on the server and are never sent to your browser.</p>
 							</div>
 						)}
 						{ready && !messages.length && (
-							<div className="space-y-3 text-[13px] leading-relaxed text-silver">
+							<div className="space-y-3 text-[length:calc(13px*var(--text,1))] leading-relaxed text-silver">
 								<p>Ask anything, or have it write, fix code, translate or explain. Replies come from {list.find((m) => m.id === model)?.provider || "the model you pick"} through this server.</p>
 								<p className="text-mute">Shirasaya only reads a page when you choose Summarize this page, and asks before sending it. Messages go to the server's AI provider; check with the server's operator how they handle them.</p>
 							</div>
@@ -261,22 +267,22 @@ export default function Assistant({ open, onClose }: { open: boolean; onClose: (
 							{messages.map((m, i) => (
 								<li key={i} className={m.role === "user" ? "flex justify-end" : ""}>
 									{m.role === "user" ? (
-										<div className="max-w-[88%] whitespace-pre-wrap break-words rounded-[calc(14px*var(--corner,1))] bg-umbra-2 px-3 py-2 text-[13.5px] hairline">
-											{m.label && <div className="mb-0.5 text-[11.5px] text-mute">{m.label}</div>}
+										<div className="max-w-[88%] whitespace-pre-wrap break-words rounded-[calc(14px*var(--corner,1))] bg-umbra-2 px-3 py-2 text-[length:calc(13.5px*var(--text,1))] hairline">
+											{m.label && <div className="mb-0.5 text-[length:calc(11.5px*var(--text,1))] text-mute">{m.label}</div>}
 											{m.label?.startsWith("Summarize") ? null : m.content}
-											{m.note && <div className="mt-1 text-[11.5px] text-mute">{m.note}</div>}
+											{m.note && <div className="mt-1 text-[length:calc(11.5px*var(--text,1))] text-mute">{m.note}</div>}
 											{!busy && !m.label?.startsWith("Summarize") && (
-												<button onClick={() => edit(i)} className="mt-1 flex items-center gap-1 text-[11.5px] text-mute hover:text-corona">
+												<button onClick={() => edit(i)} className="mt-1 flex items-center gap-1 text-[length:calc(11.5px*var(--text,1))] text-mute hover:text-corona">
 													<Pencil size={11} /> Edit
 												</button>
 											)}
 										</div>
 									) : (
-										<div className="group text-[13.5px] leading-relaxed text-corona">
+										<div className="group text-[length:calc(13.5px*var(--text,1))] leading-relaxed text-corona">
 											{m.content ? <Markdown text={m.content} /> : !m.note && <span className="inline-block h-3 w-1.5 animate-pulse bg-silver" aria-label="Writing" />}
-											{m.note && <p className="mt-1 text-[12px] text-warn">{m.note}</p>}
+											{m.note && <p className="mt-1 text-[length:calc(12px*var(--text,1))] text-warn">{m.note}</p>}
 											{m.content && m !== live && (
-												<div className="mt-1 flex gap-3 text-[11.5px] text-mute">
+												<div className="mt-1 flex gap-3 text-[length:calc(11.5px*var(--text,1))] text-mute">
 													<button onClick={() => navigator.clipboard.writeText(m.content).then(() => toast("Copied"))} className="flex items-center gap-1 hover:text-corona">
 														<Copy size={11} /> Copy
 													</button>
@@ -295,14 +301,14 @@ export default function Assistant({ open, onClose }: { open: boolean; onClose: (
 					</div>
 
 					{ready && askPage && (
-						<div role="dialog" aria-label="Share this page with Shirasaya AI?" className="mx-3 mb-2 space-y-2 rounded-[calc(14px*var(--corner,1))] bg-umbra-2 p-3 text-[13px] leading-relaxed text-silver hairline">
+						<div role="dialog" aria-label="Share this page with Shirasaya AI?" className="mx-3 mb-2 space-y-2 rounded-[calc(14px*var(--corner,1))] bg-umbra-2 p-3 text-[length:calc(13px*var(--text,1))] leading-relaxed text-silver hairline">
 							<p className="text-corona">Send this page's text to {provider}?</p>
 							<p>Shirasaya will read the visible text of {askPage.host} (up to {PAGE_LIMIT.toLocaleString()} characters) and send it through this server to {provider} to summarize. Don't share pages with private information you wouldn't paste yourself.</p>
-							<label className="flex items-center gap-2 text-[12px]">
+							<label className="flex items-center gap-2 text-[length:calc(12px*var(--text,1))]">
 								<input type="checkbox" checked={askPage.always} onChange={(e) => setAskPage({ ...askPage, always: e.target.checked })} /> Don't ask again
 							</label>
 							<div className="flex justify-end gap-2">
-								<button onClick={() => setAskPage(null)} className="h-7 rounded-full px-3 text-[12px] hairline hover:bg-penumbra">
+								<button onClick={() => setAskPage(null)} className="h-7 rounded-full px-3 text-[length:calc(12px*var(--text,1))] hairline hover:bg-penumbra">
 									Cancel
 								</button>
 								<button
@@ -311,7 +317,7 @@ export default function Assistant({ open, onClose }: { open: boolean; onClose: (
 										setAskPage(null);
 										sharePage();
 									}}
-									className="h-7 rounded-full bg-corona px-3 text-[12px] text-void"
+									className="h-7 rounded-full bg-corona px-3 text-[length:calc(12px*var(--text,1))] text-void"
 								>
 									Send page text
 								</button>
@@ -321,18 +327,18 @@ export default function Assistant({ open, onClose }: { open: boolean; onClose: (
 					{ready && (
 						<footer className="shrink-0 space-y-2 border-t border-line p-3">
 							<div className="flex flex-wrap items-center gap-1.5">
-								<button onClick={summarize} disabled={busy} className="flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[12px] text-silver hairline hover:bg-umbra-2 hover:text-corona disabled:opacity-50">
+								<button onClick={summarize} disabled={busy} className="flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[length:calc(12px*var(--text,1))] text-silver hairline hover:bg-umbra-2 hover:text-corona disabled:opacity-50">
 									<FileText size={12} /> Summarize this page
 								</button>
-								<select value={task} onChange={(e) => setTask(e.target.value as Task)} aria-label="What to do" className="h-7 rounded-full bg-transparent px-2 text-[12px] text-silver hairline outline-none">
+								<select value={task} onChange={(e) => setTask(e.target.value as Task)} aria-label="What to do" className="h-7 rounded-full bg-transparent px-2 text-[length:calc(12px*var(--text,1))] text-silver hairline outline-none">
 									{TASKS.map((t) => (
 										<option key={t.value} value={t.value}>
 											{t.label}
 										</option>
 									))}
 								</select>
-								{task === "translate" && <input value={lang} onChange={(e) => setLang(e.target.value)} aria-label="Translate into" maxLength={40} className="h-7 w-24 rounded-full bg-transparent px-2.5 text-[12px] text-silver hairline outline-none" />}
-								<select value={model} onChange={(e) => setModel(e.target.value)} aria-label="Model" className="ml-auto h-7 max-w-[150px] truncate rounded-full bg-transparent px-2 text-[12px] text-mute hairline outline-none">
+								{task === "translate" && <input value={lang} onChange={(e) => setLang(e.target.value)} aria-label="Translate into" maxLength={40} className="h-7 w-24 rounded-full bg-transparent px-2.5 text-[length:calc(12px*var(--text,1))] text-silver hairline outline-none" />}
+								<select value={model} onChange={(e) => setModel(e.target.value)} aria-label="Model" className="ml-auto h-7 max-w-[150px] truncate rounded-full bg-transparent px-2 text-[length:calc(12px*var(--text,1))] text-mute hairline outline-none">
 									{list.map((m) => (
 										<option key={m.id} value={m.id}>
 											{m.id}
@@ -350,7 +356,7 @@ export default function Assistant({ open, onClose }: { open: boolean; onClose: (
 									rows={Math.min(6, Math.max(1, input.split("\n").length))}
 									placeholder={task === "translate" ? `Text to translate into ${lang}` : "Message Shirasaya AI"}
 									aria-label="Message"
-									className="max-h-40 min-h-[34px] flex-1 resize-none bg-transparent px-2 py-1.5 text-[13.5px] outline-none placeholder:text-mute"
+									className="max-h-40 min-h-[34px] flex-1 resize-none bg-transparent px-2 py-1.5 text-[length:calc(13.5px*var(--text,1))] outline-none placeholder:text-mute"
 								/>
 								{busy ? (
 									<IconButton icon={Square} label="Stop" onClick={() => ctl.current?.abort()} />
@@ -395,7 +401,7 @@ function inline(text: string, key: string): ReactNode[] {
 		if (m.index > last) out.push(text.slice(last, m.index));
 		const t = m[0];
 		const k = `${key}-${n++}`;
-		if (t.startsWith("`")) out.push(<code key={k} className="rounded bg-umbra-2 px-1 py-px font-mono text-[12.5px]">{t.slice(1, -1)}</code>);
+		if (t.startsWith("`")) out.push(<code key={k} className="rounded bg-umbra-2 px-1 py-px font-mono text-[length:calc(12.5px*var(--text,1))]">{t.slice(1, -1)}</code>);
 		else if (t.startsWith("**")) out.push(<strong key={k} className="font-semibold">{t.slice(2, -2)}</strong>);
 		else if (t.startsWith("*")) out.push(<em key={k}>{t.slice(1, -1)}</em>);
 		else {
@@ -426,13 +432,13 @@ export function Markdown({ text }: { text: string }) {
 			const code = body.join("\n");
 			blocks.push(
 				<div key={i} className="group/code relative my-2 overflow-hidden rounded-[calc(10px*var(--corner,1))] bg-void/70 hairline">
-					<div className="flex items-center justify-between border-b border-line px-3 py-1 text-[11px] text-mute">
+					<div className="flex items-center justify-between border-b border-line px-3 py-1 text-[length:calc(11px*var(--text,1))] text-mute">
 						<span>{fence[1] || "code"}</span>
 						<button onClick={() => navigator.clipboard.writeText(code).then(() => toast("Copied"))} className="hover:text-corona">
 							Copy
 						</button>
 					</div>
-					<pre className="overflow-x-auto p-3 font-mono text-[12.5px] leading-relaxed">
+					<pre className="overflow-x-auto p-3 font-mono text-[length:calc(12.5px*var(--text,1))] leading-relaxed">
 						<code>{highlight(code, fence[1])}</code>
 					</pre>
 				</div>,
@@ -441,7 +447,7 @@ export function Markdown({ text }: { text: string }) {
 		}
 		const h = /^(#{1,4})\s+(.*)/.exec(line);
 		if (h) {
-			blocks.push(<p key={i} className={`mb-1 mt-3 font-semibold ${h[1].length <= 2 ? "text-[15px]" : "text-[14px]"}`}>{inline(h[2], `h${i}`)}</p>);
+			blocks.push(<p key={i} className={`mb-1 mt-3 font-semibold ${h[1].length <= 2 ? "text-[length:calc(15px*var(--text,1))]" : "text-[length:calc(14px*var(--text,1))]"}`}>{inline(h[2], `h${i}`)}</p>);
 			i++;
 			continue;
 		}

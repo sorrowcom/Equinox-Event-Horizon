@@ -63,6 +63,12 @@ there and was used during earlier releases, with no automated check.
 | Feature | Evidence |
 | --- | --- |
 | Command palette (commands, tabs, bookmarks, sites, history) | Test: `command palette runs commands`; Seen |
+| First-run setup: look (4 starter themes), wallpaper (moving, still, black hole), widgets, text size, high contrast, search engine, graphics | Test: `first-run setup…` |
+| Profiles: own settings, tabs, history, bookmarks, shortcuts, widgets, AI chats and backups; Main keeps existing data; cookies, wallpapers and downloads list shared | Test: `profiles keep their own data…` |
+| Text size (all interface text, 85 to 150%), high contrast (System, On, Off), data saver (Automatic, On, Off) | Test: `text size, high contrast and data saver` |
+| Export and import include custom themes and widgets; old Equinox exports still import | Test: `export includes themes and widgets…` |
+| Undo for deletes: bookmarks, bookmark folders, history entry, clear history, shortcuts, workspaces, snapshots, themes, widgets, to-dos, events, downloads list, AI chats | Tests: `undo brings back…`, `bookmarks: … undo`, `widgets: … undo` |
+| Video wallpaper pauses while a site is open or the tab is hidden | Code (`Home.tsx` Backdrop) |
 | Home widgets: clock (second time zone), weather (place name, Open-Meteo via the server), notes, to-do, timer, calendar, music; drag or arrow to reorder, add, remove with undo; data kept in this browser | Test: `widgets: open, add, reorder…` |
 | Timer rings while browsing | Test: `timer rings when it ends…` |
 | Music widget: play, pause and mute media in open tabs; play your own audio files | Code (`Widgets.tsx`); some site players ignore outside controls |

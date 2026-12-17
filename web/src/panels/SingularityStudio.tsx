@@ -83,8 +83,8 @@ function Row({ label, value, min, max, fmt, onChange }: { label: string; value: 
 	const pct = ((value - min) / (max - min)) * 100;
 	return (
 		<label className="group grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1.5 py-1.5">
-			<span className="text-[12.5px] text-silver">{label}</span>
-			<span className="text-[11.5px] tabular-nums text-mute">{fmt ? fmt(value) : value.toFixed(2)}</span>
+			<span className="text-[length:calc(12.5px*var(--text,1))] text-silver">{label}</span>
+			<span className="text-[length:calc(11.5px*var(--text,1))] tabular-nums text-mute">{fmt ? fmt(value) : value.toFixed(2)}</span>
 			<span className="relative col-span-2 h-4">
 				<span className="absolute top-1/2 h-[2px] w-full -translate-y-1/2 bg-penumbra" />
 				<span className="absolute top-1/2 h-[2px] -translate-y-1/2 bg-[linear-gradient(90deg,var(--hole-b),var(--hole-a))]" style={{ width: `${pct}%` }} />
@@ -143,7 +143,7 @@ export default function SingularityStudio({ open, onClose }: { open: boolean; on
 					onKeyDown={(e) => e.key === "Escape" && onClose()}
 				>
 					<header className="flex items-center gap-2 border-b border-line px-4 py-3">
-						<h2 className="mr-auto text-[14px] font-medium text-corona">Singularity Studio</h2>
+						<h2 className="mr-auto text-[length:calc(14px*var(--text,1))] font-medium text-corona">Singularity Studio</h2>
 						<button onClick={() => file.current?.click()} aria-label="Import black hole settings" title="Import" className="grid size-8 place-items-center rounded-[calc(8px*var(--corner,1))] text-silver hover:bg-umbra-2">
 							<Upload size={15} />
 						</button>
@@ -175,9 +175,9 @@ export default function SingularityStudio({ open, onClose }: { open: boolean; on
 						/>
 					</header>
 					<div className="flex-1 overflow-y-auto px-4 pb-4">
-						{!onHome && <p className="mt-3 rounded-[calc(10px*var(--corner,1))] bg-umbra-2 px-3 py-2 text-[12px] text-silver">Changes show on the home page. Open a new tab to watch them live.</p>}
+						{!onHome && <p className="mt-3 rounded-[calc(10px*var(--corner,1))] bg-umbra-2 px-3 py-2 text-[length:calc(12px*var(--text,1))] text-silver">Changes show on the home page. Open a new tab to watch them live.</p>}
 						{!sceneOn && (
-							<div className="mt-3 rounded-[var(--radius-md)] bg-umbra-2 p-3 text-[12px] leading-relaxed text-silver">
+							<div className="mt-3 rounded-[var(--radius-md)] bg-umbra-2 p-3 text-[length:calc(12px*var(--text,1))] leading-relaxed text-silver">
 								The home page shows a wallpaper right now. Switch to the rendered black hole to tune it here, or pick wallpapers in the Workshop.
 								<div className="mt-2 flex gap-2">
 									<button onClick={() => set({ wallpaper: { ...st.wallpaper, id: "scene" } })} className="h-8 rounded-[var(--radius-sm)] px-3 text-corona hairline hover:bg-penumbra">
@@ -191,31 +191,31 @@ export default function SingularityStudio({ open, onClose }: { open: boolean; on
 						)}
 						{sceneOn && (
 							<>
-								<h3 className="mb-2 mt-6 text-[12px] font-medium text-mute">Black hole</h3>
+								<h3 className="mb-2 mt-6 text-[length:calc(12px*var(--text,1))] font-medium text-mute">Black hole</h3>
 								<div className="grid grid-cols-2 gap-2">
 									{HOLE_ENVS.map((e) => (
 										<button key={e} onClick={() => pick(e)} aria-pressed={env === e} className={`overflow-hidden rounded-[calc(10px*var(--corner,1))] text-left transition-shadow ${env === e ? "ring-1 ring-corona" : "ring-1 ring-line hover:ring-silver/50"}`}>
 											<EnvSwatch env={e} active={env === e} />
-											<span className="block px-2.5 py-1.5 text-[12px] text-corona">{ENVIRONMENTS[e].name}</span>
+											<span className="block px-2.5 py-1.5 text-[length:calc(12px*var(--text,1))] text-corona">{ENVIRONMENTS[e].name}</span>
 										</button>
 									))}
 								</div>
-								{env && <p className="mt-2 text-[11.5px] leading-relaxed text-mute">{ENVIRONMENTS[env].blurb}</p>}
+								{env && <p className="mt-2 text-[length:calc(11.5px*var(--text,1))] leading-relaxed text-mute">{ENVIRONMENTS[env].blurb}</p>}
 
-								<h3 className="mb-2 mt-5 text-[12px] font-medium text-mute">Colour</h3>
+								<h3 className="mb-2 mt-5 text-[length:calc(12px*var(--text,1))] font-medium text-mute">Colour</h3>
 								<div className="flex flex-wrap gap-1.5">
 									{LOOKS.map((l) => (
 										<button
 											key={l.name}
 											onClick={() => edit({ diskA: l.diskA, diskB: l.diskB, starTint: l.starTint })}
-											className="flex h-7 items-center gap-1.5 rounded-full pl-1 pr-2.5 text-[11.5px] text-silver ring-1 ring-line hover:text-corona hover:ring-silver/50"
+											className="flex h-7 items-center gap-1.5 rounded-full pl-1 pr-2.5 text-[length:calc(11.5px*var(--text,1))] text-silver ring-1 ring-line hover:text-corona hover:ring-silver/50"
 										>
 											<span className="size-5 rounded-full" style={{ background: `radial-gradient(circle at 50% 50%, #000 34%, ${l.diskA} 40%, ${l.diskB} 70%, transparent 72%)` }} />
 											{l.name}
 										</button>
 									))}
 								</div>
-								<div className="mt-3 flex gap-4 text-[12px] text-silver">
+								<div className="mt-3 flex gap-4 text-[length:calc(12px*var(--text,1))] text-silver">
 									{(
 										[
 											["diskA", "Inner disk"],
@@ -232,14 +232,14 @@ export default function SingularityStudio({ open, onClose }: { open: boolean; on
 
 								{SLIDERS.map((g) => (
 									<section key={g.group}>
-										<h3 className="mb-1 mt-5 text-[12px] font-medium text-mute">{g.group}</h3>
+										<h3 className="mb-1 mt-5 text-[length:calc(12px*var(--text,1))] font-medium text-mute">{g.group}</h3>
 										{g.rows.map((r) => (
 											<Row key={r.k} label={r.label} value={bh[r.k]} min={r.min} max={r.max} fmt={r.fmt} onChange={(v) => edit({ [r.k]: v })} />
 										))}
 									</section>
 								))}
 
-								<h3 className="mb-2 mt-5 text-[12px] font-medium text-mute">Shader quality</h3>
+								<h3 className="mb-2 mt-5 text-[length:calc(12px*var(--text,1))] font-medium text-mute">Shader quality</h3>
 								<Segmented<GlobeQuality>
 									label="Shader quality"
 									value={st.graphics.globeQuality}
@@ -251,13 +251,13 @@ export default function SingularityStudio({ open, onClose }: { open: boolean; on
 										{ value: "ultra", label: "Ultra" },
 									]}
 								/>
-								<p className="mt-2 text-[11.5px] text-mute">Higher quality traces each light ray in more steps. The render scale still drops on its own if frames slow down.</p>
+								<p className="mt-2 text-[length:calc(11.5px*var(--text,1))] text-mute">Higher quality traces each light ray in more steps. The render scale still drops on its own if frames slow down.</p>
 							</>
 						)}
 					</div>
 					{sceneOn && (
 						<footer className="border-t border-line px-4 py-2.5">
-							<button onClick={() => pick(env || "eventhorizon")} className="flex h-8 items-center gap-1.5 rounded-[calc(8px*var(--corner,1))] px-2.5 text-[12px] text-silver hover:bg-umbra-2">
+							<button onClick={() => pick(env || "eventhorizon")} className="flex h-8 items-center gap-1.5 rounded-[calc(8px*var(--corner,1))] px-2.5 text-[length:calc(12px*var(--text,1))] text-silver hover:bg-umbra-2">
 								<RotateCcw size={13} /> Reset to {ENVIRONMENTS[env || "eventhorizon"].name}
 							</button>
 						</footer>

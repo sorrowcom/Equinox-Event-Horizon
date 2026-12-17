@@ -164,7 +164,7 @@ function ProxyTab({ tab, active, box }: { tab: Tab; active: boolean; box?: CSSPr
 						initial={{ opacity: 0, y: 8 }}
 						animate={{ opacity: 1, y: 0 }}
 						exit={{ opacity: 0 }}
-						className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-3 rounded-[var(--radius-md)] border border-line bg-umbra-2/95 px-4 py-2.5 text-[12.5px] text-silver shadow-xl"
+						className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-3 rounded-[var(--radius-md)] border border-line bg-umbra-2/95 px-4 py-2.5 text-[length:calc(12.5px*var(--text,1))] text-silver shadow-xl"
 					>
 						<span>{hostOf(tab.url)} is taking longer than usual.</span>
 						{compat && compat.status !== "works" && compat.status !== "untested" && <span className="text-warn">Known issue: {compat.note || compat.status}</span>}
@@ -203,17 +203,17 @@ export function ErrorView({ title, detail, onRetry, onDirect }: { title: string;
 			>
 				{[
 					<ShieldAlert key="i" size={26} strokeWidth={1.5} className="mx-auto text-danger" />,
-					<h2 key="t" className="mt-4 text-[17px] font-medium text-corona">{title}</h2>,
-					<p key="d" className="mt-2 text-[13px] leading-relaxed text-silver">{detail}</p>,
+					<h2 key="t" className="mt-4 text-[length:calc(17px*var(--text,1))] font-medium text-corona">{title}</h2>,
+					<p key="d" className="mt-2 text-[length:calc(13px*var(--text,1))] leading-relaxed text-silver">{detail}</p>,
 					<div key="a" className="mt-5 flex flex-wrap justify-center gap-2">
-						<button onClick={onRetry} className="inline-flex items-center gap-2 rounded-[var(--radius-sm)] bg-corona px-3.5 py-1.5 text-[13px] font-medium text-void transition-transform hover:bg-white active:scale-95">
+						<button onClick={onRetry} className="inline-flex items-center gap-2 rounded-[var(--radius-sm)] bg-corona px-3.5 py-1.5 text-[length:calc(13px*var(--text,1))] font-medium text-void transition-transform hover:bg-white active:scale-95">
 							<RotateCw size={14} /> Try again
 						</button>
-						<button onClick={() => useStore.getState().setUI({ panel: "help" })} className="inline-flex items-center gap-2 rounded-[var(--radius-sm)] px-3.5 py-1.5 text-[13px] text-silver hairline transition-colors hover:text-corona">
+						<button onClick={() => useStore.getState().setUI({ panel: "help" })} className="inline-flex items-center gap-2 rounded-[var(--radius-sm)] px-3.5 py-1.5 text-[length:calc(13px*var(--text,1))] text-silver hairline transition-colors hover:text-corona">
 							Run connection check
 						</button>
 						{onDirect && (
-							<button onClick={onDirect} className="inline-flex items-center gap-2 rounded-[var(--radius-sm)] px-3.5 py-1.5 text-[13px] text-silver hairline transition-colors hover:text-corona">
+							<button onClick={onDirect} className="inline-flex items-center gap-2 rounded-[var(--radius-sm)] px-3.5 py-1.5 text-[length:calc(13px*var(--text,1))] text-silver hairline transition-colors hover:text-corona">
 								<ExternalLink size={13} /> Open directly
 							</button>
 						)}
@@ -231,7 +231,7 @@ export function ErrorView({ title, detail, onRetry, onDirect }: { title: string;
 function SuspendedView({ tab, box }: { tab: Tab; box?: CSSProperties }) {
 	return (
 		<div className={`absolute grid place-items-center bg-void ${box ? "" : "inset-0"}`} style={box}>
-			<div className="text-center text-[13px] text-silver">
+			<div className="text-center text-[length:calc(13px*var(--text,1))] text-silver">
 				<Moon size={22} strokeWidth={1.5} className="mx-auto text-mute" />
 				<p className="mt-3">This tab was suspended to save memory.</p>
 				<button className="mt-3 text-corona underline-offset-4 hover:underline" onClick={() => useStore.getState().activate(tab.id)}>
@@ -259,7 +259,7 @@ function SearchBlocked({ engine, onPick }: { engine: SearchEngineId; onPick: (e:
 			initial={{ y: -16, opacity: 0 }}
 			animate={{ y: 0, opacity: 1 }}
 			exit={{ y: -16, opacity: 0 }}
-			className="absolute inset-x-0 top-0 z-10 flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line bg-umbra/95 px-4 py-2.5 text-[12.5px] text-silver backdrop-blur"
+			className="absolute inset-x-0 top-0 z-10 flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line bg-umbra/95 px-4 py-2.5 text-[length:calc(12.5px*var(--text,1))] text-silver backdrop-blur"
 		>
 			<span className="mr-auto">
 				{SEARCH_ENGINES[engine].name} showed a bot check instead of results. It often does this for traffic from shared servers. Run the same search with:

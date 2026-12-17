@@ -27,12 +27,12 @@ export function DiagnosticsBlock() {
 					setResults(await runDiagnostics());
 					setRunning(false);
 				}}
-				className="flex h-8 items-center gap-2 rounded-[var(--radius-sm)] bg-corona px-3 text-[12.5px] font-medium text-void hover:bg-white disabled:opacity-60"
+				className="flex h-8 items-center gap-2 rounded-[var(--radius-sm)] bg-corona px-3 text-[length:calc(12.5px*var(--text,1))] font-medium text-void hover:bg-white disabled:opacity-60"
 			>
 				<Activity size={13} /> {running ? "Running checks…" : "Run connection diagnostics"}
 			</button>
 			{results && (
-				<ul className="mt-3 flex flex-col gap-1.5 text-[12.5px]">
+				<ul className="mt-3 flex flex-col gap-1.5 text-[length:calc(12.5px*var(--text,1))]">
 					{results.map((r) => (
 						<li key={r.name} className="flex items-start gap-2.5">
 							<span className={`mt-1.5 size-1.5 shrink-0 rounded-full ${r.ok ? "bg-ok" : r.warn ? "bg-warn" : "bg-danger"}`} />
@@ -49,8 +49,8 @@ export function DiagnosticsBlock() {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
 	return (
 		<section className="border-b border-line px-6 py-5 last:border-0">
-			<h3 className="text-[14px] font-medium">{title}</h3>
-			<div className="mt-2 text-[13px] leading-relaxed text-silver">{children}</div>
+			<h3 className="text-[length:calc(14px*var(--text,1))] font-medium">{title}</h3>
+			<div className="mt-2 text-[length:calc(13px*var(--text,1))] leading-relaxed text-silver">{children}</div>
 		</section>
 	);
 }
@@ -97,7 +97,7 @@ export function HelpContent() {
 					<li>Everything is slow: switch Graphics to Performance in Settings.</li>
 				</ul>
 				<div className="mt-4 flex flex-wrap gap-2">
-					<button onClick={resetServiceWorker} className="flex h-8 items-center gap-2 rounded-[var(--radius-sm)] px-3 text-[12.5px] hairline hover:bg-umbra-2">
+					<button onClick={resetServiceWorker} className="flex h-8 items-center gap-2 rounded-[var(--radius-sm)] px-3 text-[length:calc(12.5px*var(--text,1))] hairline hover:bg-umbra-2">
 						<RefreshCw size={13} /> Reset service worker
 					</button>
 					<button
@@ -105,7 +105,7 @@ export function HelpContent() {
 							await clearProxyData();
 							toast("Proxy site data cleared", { kind: "success" });
 						}}
-						className="flex h-8 items-center gap-2 rounded-[var(--radius-sm)] px-3 text-[12.5px] hairline hover:bg-umbra-2"
+						className="flex h-8 items-center gap-2 rounded-[var(--radius-sm)] px-3 text-[length:calc(12.5px*var(--text,1))] hairline hover:bg-umbra-2"
 					>
 						<Trash2 size={13} /> Clear proxy site data
 					</button>

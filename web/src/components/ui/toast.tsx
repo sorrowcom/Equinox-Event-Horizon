@@ -32,13 +32,13 @@ export function Toaster() {
 							initial={{ opacity: 0, y: 16, scale: 0.96 }}
 							animate={{ opacity: 1, y: 0, scale: 1, transition: spring.soft }}
 							exit={{ opacity: 0, y: 8, scale: 0.97, transition: { duration: 0.15, ease: ease.in } }}
-							className="lg pointer-events-auto flex items-center gap-3 rounded-[var(--radius-md)] border border-line bg-umbra-2/95 px-3.5 py-2.5 text-[13px] text-corona shadow-[0_12px_40px_-12px_rgba(0,0,0,0.8)] backdrop-blur-md"
+							className="lg pointer-events-auto flex items-center gap-3 rounded-[var(--radius-md)] border border-line bg-umbra-2/95 px-3.5 py-2.5 text-[length:calc(13px*var(--text,1))] text-corona shadow-[0_12px_40px_-12px_rgba(0,0,0,0.8)] backdrop-blur-md"
 						>
 							<I size={15} strokeWidth={1.75} className={t.kind === "error" ? "text-danger" : t.kind === "success" ? "text-ok" : "text-silver"} />
 							<span className="min-w-0 flex-1">{t.text}</span>
 							{t.action && (
 								<button
-									className="rounded-[var(--radius-xs)] px-2 py-0.5 text-[12px] font-medium text-dawn hover:bg-penumbra"
+									className="rounded-[var(--radius-xs)] px-2 py-0.5 text-[length:calc(12px*var(--text,1))] font-medium text-dawn hover:bg-penumbra"
 									onClick={() => {
 										t.action!.run();
 										dismiss(t.id);

@@ -3,6 +3,7 @@
 // font, corners, glass, cursor and sounds with a live preview; make a theme from any wallpaper; and
 // share themes as a file or a code. Every change applies at once: the whole app is the preview.
 import { AnimatePresence, motion } from "motion/react";
+import { dataSaverOn } from "../lib/perf";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Palette, Copy, Download, Upload, Trash2, Save, Check, Star, Search, ImagePlus, Wand2, Share2, ClipboardPaste, Volume2, Orbit } from "lucide-react";
 import { useStore, type Settings, type SoundProfile, type TrailMode, type WallpaperSettings } from "../state/store";
@@ -46,8 +47,8 @@ const SOUNDS: { value: SoundProfile; label: string }[] = [
 	{ value: "wood", label: "Wood" },
 ];
 
-const btn = "flex h-8 items-center gap-1.5 rounded-[var(--radius-sm)] px-2.5 text-[12.5px] text-silver hairline transition-colors hover:bg-umbra-2 hover:text-corona disabled:opacity-40";
-const label = "flex items-center justify-between gap-3 text-[12px] text-silver";
+const btn = "flex h-8 items-center gap-1.5 rounded-[var(--radius-sm)] px-2.5 text-[length:calc(12.5px*var(--text,1))] text-silver hairline transition-colors hover:bg-umbra-2 hover:text-corona disabled:opacity-40";
+const label = "flex items-center justify-between gap-3 text-[length:calc(12px*var(--text,1))] text-silver";
 
 function useFavorites() {
 	const favs = useStore((s) => s.settings.favorites);
@@ -81,7 +82,7 @@ function Finder({ q, setQ, favOnly, setFavOnly, placeholder }: { q: string; setQ
 		<div className="mb-4 flex flex-wrap items-center gap-2">
 			<label className="flex h-9 min-w-[200px] flex-1 items-center gap-2 rounded-[var(--radius-sm)] bg-umbra-2 px-3 hairline focus-within:bg-penumbra">
 				<Search size={14} className="text-mute" />
-				<input value={q} onChange={(e) => setQ(e.target.value)} placeholder={placeholder} aria-label={placeholder} className="min-w-0 flex-1 bg-transparent text-[13px] text-corona outline-none placeholder:text-mute" />
+				<input value={q} onChange={(e) => setQ(e.target.value)} placeholder={placeholder} aria-label={placeholder} className="min-w-0 flex-1 bg-transparent text-[length:calc(13px*var(--text,1))] text-corona outline-none placeholder:text-mute" />
 			</label>
 			<Segmented<"all" | "fav">
 				label="Show"
@@ -100,7 +101,9 @@ function Finder({ q, setQ, favOnly, setFavOnly, placeholder }: { q: string; setQ
 
 /** A card: the still (or a frame of the video), and on hover or focus the video itself plays, muted. */
 function WallCard({ wp, active, fav, onPick, onFav }: { wp: Wallpaper; active: boolean; fav: boolean; onPick: () => void; onFav: () => void }) {
-	const [hot, setHot] = useState(false);
+	const [hovered, setHot] = useState(false);
+	// Data saver: show the still only; previews would download the video.
+	const hot = hovered && !dataSaverOn();
 	const src = wp.sources?.[0]?.url ?? wp.url;
 	return (
 		<motion.li variants={tileIn} layout className="relative list-none">
@@ -129,8 +132,8 @@ function WallCard({ wp, active, fav, onPick, onFav }: { wp: Wallpaper; active: b
 					)}
 				</div>
 				<div className="flex items-center justify-between gap-2 bg-umbra-2 px-3 py-2">
-					<span className="truncate text-[12.5px] font-medium text-corona">{wp.name}</span>
-					<span className="shrink-0 text-[11px] text-mute">{wp.custom ? "Yours" : wp.kind === "video" ? "Video" : "Image"}</span>
+					<span className="truncate text-[length:calc(12.5px*var(--text,1))] font-medium text-corona">{wp.name}</span>
+					<span className="shrink-0 text-[length:calc(11px*var(--text,1))] text-mute">{wp.custom ? "Yours" : wp.kind === "video" ? "Video" : "Image"}</span>
 				</div>
 			</button>
 			<FavButton on={fav} name={wp.name} onToggle={onFav} />
@@ -236,8 +239,8 @@ function WallpapersTab({ onThemeMade }: { onThemeMade: () => void }) {
 									<Orbit size={20} className="text-corona/70" />
 								</div>
 								<div className="flex items-center justify-between bg-umbra-2 px-3 py-2">
-									<span className="truncate text-[12.5px] font-medium text-corona">Rendered black hole</span>
-									<span className="text-[11px] text-mute">Scene</span>
+									<span className="truncate text-[length:calc(12.5px*var(--text,1))] font-medium text-corona">Rendered black hole</span>
+									<span className="text-[length:calc(11px*var(--text,1))] text-mute">Scene</span>
 								</div>
 							</button>
 							<FavButton on={fav.has("wp:scene")} name="Rendered black hole" onToggle={() => fav.toggle("wp:scene")} />
@@ -248,10 +251,10 @@ function WallpapersTab({ onThemeMade }: { onThemeMade: () => void }) {
 							<button
 								onClick={() => input.current?.click()}
 								disabled={!!busy}
-								className="flex aspect-[16/11] w-full flex-col items-center justify-center gap-1.5 rounded-[var(--radius-md)] border border-dashed border-line text-[12.5px] text-silver transition-colors hover:border-silver/50 hover:text-corona disabled:opacity-60"
+								className="flex aspect-[16/11] w-full flex-col items-center justify-center gap-1.5 rounded-[var(--radius-md)] border border-dashed border-line text-[length:calc(12.5px*var(--text,1))] text-silver transition-colors hover:border-silver/50 hover:text-corona disabled:opacity-60"
 							>
 								<ImagePlus size={18} /> {busy === "Adding…" ? busy : "Add an image or video"}
-								<span className="text-[11px] text-mute">MP4, WebM, JPG, PNG, WebP or GIF, up to 400 MB</span>
+								<span className="text-[length:calc(11px*var(--text,1))] text-mute">MP4, WebM, JPG, PNG, WebP or GIF, up to 400 MB</span>
 							</button>
 						</li>
 					)}
@@ -267,14 +270,14 @@ function WallpapersTab({ onThemeMade }: { onThemeMade: () => void }) {
 						if (f) void upload(f);
 					}}
 				/>
-				{loaded && !shown.length && !sceneShown && <p className="mt-6 text-center text-[12.5px] text-mute">{favOnly ? "No favourites yet. Star a wallpaper to keep it here." : `No wallpapers match "${q}".`}</p>}
-				{loaded && !list.some((w) => !w.custom) && <p className="mt-4 text-[12px] leading-relaxed text-mute">This server has no wallpapers of its own. Put MP4, WebM or image files in its wallpapers folder, or add your own here.</p>}
+				{loaded && !shown.length && !sceneShown && <p className="mt-6 text-center text-[length:calc(12.5px*var(--text,1))] text-mute">{favOnly ? "No favourites yet. Star a wallpaper to keep it here." : `No wallpapers match "${q}".`}</p>}
+				{loaded && !list.some((w) => !w.custom) && <p className="mt-4 text-[length:calc(12px*var(--text,1))] leading-relaxed text-mute">This server has no wallpapers of its own. Put MP4, WebM or image files in its wallpapers folder, or add your own here.</p>}
 			</div>
 			<aside className="flex flex-col gap-3 border-line bg-umbra-2/40 p-5 md:border-l">
 				{fx.id === "scene" ? (
 					<>
-						<h3 className="text-[12.5px] font-medium text-silver">Rendered black hole</h3>
-						<p className="text-[12px] leading-relaxed text-mute">A scene drawn live on your graphics card. Tune its disk, camera and glow in Singularity Studio.</p>
+						<h3 className="text-[length:calc(12.5px*var(--text,1))] font-medium text-silver">Rendered black hole</h3>
+						<p className="text-[length:calc(12px*var(--text,1))] leading-relaxed text-mute">A scene drawn live on your graphics card. Tune its disk, camera and glow in Singularity Studio.</p>
 						<button className={btn} onClick={() => useStore.getState().setUI({ panel: "studio" })}>
 							<Orbit size={13} /> Open Singularity Studio
 						</button>
@@ -282,7 +285,7 @@ function WallpapersTab({ onThemeMade }: { onThemeMade: () => void }) {
 				) : current ? (
 					<>
 						<WallPreview wp={current} fx={fx} />
-						<h3 className="mt-1 text-[12.5px] font-medium text-silver">Crop and frame</h3>
+						<h3 className="mt-1 text-[length:calc(12.5px*var(--text,1))] font-medium text-silver">Crop and frame</h3>
 						<Field name="Zoom">
 							<Slider label="Zoom" value={fx.zoom} min={1} max={3} step={0.05} onChange={(v) => patch({ zoom: v })} format={(v) => `${v.toFixed(2)}×`} />
 						</Field>
@@ -303,7 +306,7 @@ function WallpapersTab({ onThemeMade }: { onThemeMade: () => void }) {
 								]}
 							/>
 						</Field>
-						<h3 className="mt-2 text-[12.5px] font-medium text-silver">Look</h3>
+						<h3 className="mt-2 text-[length:calc(12.5px*var(--text,1))] font-medium text-silver">Look</h3>
 						<Field name="Blur">
 							<Slider label="Blur" value={fx.blur} min={0} max={24} step={1} onChange={(v) => patch({ blur: v })} format={(v) => `${Math.round(v)} px`} />
 						</Field>
@@ -312,7 +315,7 @@ function WallpapersTab({ onThemeMade }: { onThemeMade: () => void }) {
 						</Field>
 						{current.kind === "video" && (
 							<>
-								<h3 className="mt-2 text-[12.5px] font-medium text-silver">Video</h3>
+								<h3 className="mt-2 text-[length:calc(12.5px*var(--text,1))] font-medium text-silver">Video</h3>
 								<Field name="Speed">
 									<Slider label="Playback speed" value={fx.speed} min={0.25} max={2} step={0.05} onChange={(v) => patch({ speed: v })} format={(v) => `${v.toFixed(2)}×`} />
 								</Field>
@@ -324,10 +327,10 @@ function WallpapersTab({ onThemeMade }: { onThemeMade: () => void }) {
 										<Field name="End at">
 											<Slider label="Trim end" value={fx.trimEnd || duration} min={2} max={duration} step={0.1} onChange={(v) => patch({ trimEnd: v >= duration - 0.05 ? 0 : Math.max(v, fx.trimStart + 2) })} format={(v) => `${v.toFixed(1)} s`} />
 										</Field>
-										<p className="text-[11.5px] text-mute">Loops from {fx.trimStart.toFixed(1)} s to {(fx.trimEnd || duration).toFixed(1)} s of {duration.toFixed(1)} s.</p>
+										<p className="text-[length:calc(11.5px*var(--text,1))] text-mute">Loops from {fx.trimStart.toFixed(1)} s to {(fx.trimEnd || duration).toFixed(1)} s of {duration.toFixed(1)} s.</p>
 									</>
 								) : (
-									<p className="text-[11.5px] text-mute">Trimming is available once the video's length is known.</p>
+									<p className="text-[length:calc(11.5px*var(--text,1))] text-mute">Trimming is available once the video's length is known.</p>
 								)}
 								<div className={label}>
 									Hold a still frame
@@ -352,7 +355,7 @@ function WallpapersTab({ onThemeMade }: { onThemeMade: () => void }) {
 						)}
 					</>
 				) : (
-					<p className="text-[12px] text-mute">{loaded ? "Pick a wallpaper to adjust it." : "Loading wallpapers…"}</p>
+					<p className="text-[length:calc(12px*var(--text,1))] text-mute">{loaded ? "Pick a wallpaper to adjust it." : "Loading wallpapers…"}</p>
 				)}
 			</aside>
 		</div>
@@ -384,8 +387,8 @@ function Swatch({ t, active, fav, onPick, onFav }: { t: ThemeDef; active: boolea
 					)}
 				</div>
 				<div className="flex items-center justify-between bg-umbra-2 px-3 py-2">
-					<span className="truncate text-[12.5px] font-medium text-corona">{t.name}</span>
-					{!t.builtIn && <span className="text-[11px] text-mute">Yours</span>}
+					<span className="truncate text-[length:calc(12.5px*var(--text,1))] font-medium text-corona">{t.name}</span>
+					{!t.builtIn && <span className="text-[length:calc(11px*var(--text,1))] text-mute">Yours</span>}
 				</div>
 			</motion.button>
 			<FavButton on={fav} name={t.name} onToggle={onFav} />
@@ -401,14 +404,14 @@ function ThemePreview() {
 			<div className="pointer-events-none absolute -right-10 -top-14 size-48 rounded-full opacity-60 blur-2xl" style={{ background: "radial-gradient(circle, var(--accent-a), transparent 65%)" }} />
 			<div className="lg relative flex items-center gap-2 rounded-[var(--radius-md)] border border-line p-2">
 				<Logo size={22} />
-				<span className="rounded-[var(--radius-sm)] bg-penumbra px-2.5 py-1 text-[12px] text-corona">New tab</span>
-				<span className="ml-auto flex h-7 flex-1 items-center rounded-[var(--radius-sm)] bg-umbra-2 px-2 text-[11.5px] text-mute hairline">Search or enter a URL</span>
+				<span className="rounded-[var(--radius-sm)] bg-penumbra px-2.5 py-1 text-[length:calc(12px*var(--text,1))] text-corona">New tab</span>
+				<span className="ml-auto flex h-7 flex-1 items-center rounded-[var(--radius-sm)] bg-umbra-2 px-2 text-[length:calc(11.5px*var(--text,1))] text-mute hairline">Search or enter a URL</span>
 			</div>
 			<div className="lg relative mt-3 rounded-[var(--radius-md)] border border-line p-3">
-				<p className="text-[14px] font-medium text-corona">Every change shows right away</p>
-				<p className="mt-1 text-[12px] leading-relaxed text-silver">This preview and the whole app use the theme as you edit it.</p>
+				<p className="text-[length:calc(14px*var(--text,1))] font-medium text-corona">Every change shows right away</p>
+				<p className="mt-1 text-[length:calc(12px*var(--text,1))] leading-relaxed text-silver">This preview and the whole app use the theme as you edit it.</p>
 				<div className="mt-3 flex items-center gap-2">
-					<button className="rounded-[var(--radius-sm)] bg-corona px-3 py-1.5 text-[12px] font-medium text-void">Primary</button>
+					<button className="rounded-[var(--radius-sm)] bg-corona px-3 py-1.5 text-[length:calc(12px*var(--text,1))] font-medium text-void">Primary</button>
 					<button className={btn}>Secondary</button>
 					<span className="ml-auto">
 						<Switch label="Preview switch" checked={on} onChange={setOn} />
@@ -515,16 +518,16 @@ function ThemesTab() {
 						<Swatch key={t.id} t={t} active={st.themeId === t.id} fav={fav.has(`theme:${t.id}`)} onPick={() => apply(t)} onFav={() => fav.toggle(`theme:${t.id}`)} />
 					))}
 				</motion.ul>
-				{!shown.length && <p className="mt-6 text-center text-[12.5px] text-mute">{favOnly ? "No favourites yet. Star a theme to keep it here." : `No themes match "${q}".`}</p>}
+				{!shown.length && <p className="mt-6 text-center text-[length:calc(12.5px*var(--text,1))] text-mute">{favOnly ? "No favourites yet. Star a theme to keep it here." : `No themes match "${q}".`}</p>}
 				<AnimatePresence>
 					{st.themeId === "unsaved" && (
-						<motion.p initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-4 text-[12.5px] text-mute">
+						<motion.p initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-4 text-[length:calc(12.5px*var(--text,1))] text-mute">
 							This theme isn't saved yet. Name it and save it to keep it.
 						</motion.p>
 					)}
 				</AnimatePresence>
 				<div className="mt-5 flex flex-wrap items-center gap-2 border-t border-line pt-5">
-					<input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} placeholder={current && !current.builtIn ? current.name : "Name your theme"} aria-label="Theme name" className="h-8 w-56 rounded-[var(--radius-sm)] bg-umbra-2 px-2.5 text-[12.5px] outline-none hairline focus:bg-penumbra" />
+					<input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} placeholder={current && !current.builtIn ? current.name : "Name your theme"} aria-label="Theme name" className="h-8 w-56 rounded-[var(--radius-sm)] bg-umbra-2 px-2.5 text-[length:calc(12.5px*var(--text,1))] outline-none hairline focus:bg-penumbra" />
 					{current && !current.builtIn ? (
 						<button className={btn} onClick={() => save(false)}>
 							<Save size={13} /> Save
@@ -550,7 +553,7 @@ function ThemesTab() {
 						<Wand2 size={13} /> {busy ? "Reading colours…" : "From my wallpaper"}
 					</button>
 				</div>
-				<h3 className="mb-2 mt-6 text-[12.5px] font-medium text-silver">Share</h3>
+				<h3 className="mb-2 mt-6 text-[length:calc(12.5px*var(--text,1))] font-medium text-silver">Share</h3>
 				<div className="flex flex-wrap items-center gap-2">
 					<button className={btn} onClick={copyCode}>
 						<Share2 size={13} /> Copy share code
@@ -563,7 +566,7 @@ function ThemesTab() {
 					</button>
 				</div>
 				<div className="mt-2 flex gap-2">
-					<input value={code} onChange={(e) => setCode(e.target.value)} onKeyDown={(e) => e.key === "Enter" && code.trim() && void useCode()} placeholder="Paste a theme code (starts with SHR1.)" aria-label="Theme code" className="h-8 min-w-0 flex-1 rounded-[var(--radius-sm)] bg-umbra-2 px-2.5 font-mono text-[12px] outline-none hairline focus:bg-penumbra" />
+					<input value={code} onChange={(e) => setCode(e.target.value)} onKeyDown={(e) => e.key === "Enter" && code.trim() && void useCode()} placeholder="Paste a theme code (starts with SHR1.)" aria-label="Theme code" className="h-8 min-w-0 flex-1 rounded-[var(--radius-sm)] bg-umbra-2 px-2.5 font-mono text-[length:calc(12px*var(--text,1))] outline-none hairline focus:bg-penumbra" />
 					<button className={btn} onClick={useCode} disabled={!code.trim()}>
 						<ClipboardPaste size={13} /> Use code
 					</button>
@@ -571,19 +574,19 @@ function ThemesTab() {
 			</div>
 			<aside className="flex flex-col gap-3 border-line bg-umbra-2/40 p-5 md:border-l">
 				<ThemePreview />
-				<h3 className="mt-2 text-[12.5px] font-medium text-silver">Colours</h3>
+				<h3 className="mt-2 text-[length:calc(12.5px*var(--text,1))] font-medium text-silver">Colours</h3>
 				<div className="grid grid-cols-2 gap-x-3 gap-y-2">
 					{PAL_LABELS.map(([k, l]) => (
-						<label key={k} className="flex items-center gap-2 text-[12px] text-silver">
+						<label key={k} className="flex items-center gap-2 text-[length:calc(12px*var(--text,1))] text-silver">
 							<input type="color" value={st.palette[k]} onChange={(e) => edit({ palette: { ...st.palette, [k]: e.target.value } })} aria-label={l} className="h-6 w-7 shrink-0 cursor-pointer rounded border-0 bg-transparent" />
 							<span className="truncate">{l}</span>
 						</label>
 					))}
-					<label className="flex items-center gap-2 text-[12px] text-silver">
+					<label className="flex items-center gap-2 text-[length:calc(12px*var(--text,1))] text-silver">
 						<input type="color" value={st.accentA} onChange={(e) => edit({ accentA: e.target.value })} aria-label="Accent" className="h-6 w-7 cursor-pointer rounded border-0 bg-transparent" />
 						Accent
 					</label>
-					<label className="flex items-center gap-2 text-[12px] text-silver">
+					<label className="flex items-center gap-2 text-[length:calc(12px*var(--text,1))] text-silver">
 						<input type="color" value={st.accentB} onChange={(e) => edit({ accentB: e.target.value })} aria-label="Highlight" className="h-6 w-7 cursor-pointer rounded border-0 bg-transparent" />
 						Highlight
 					</label>
@@ -592,13 +595,13 @@ function ThemesTab() {
 					Light theme
 					<Switch label="Light theme" checked={st.light} onChange={(v) => edit({ light: v })} />
 				</div>
-				<h3 className="mt-2 text-[12.5px] font-medium text-silver">Type and shape</h3>
+				<h3 className="mt-2 text-[length:calc(12.5px*var(--text,1))] font-medium text-silver">Type and shape</h3>
 				<Segmented label="Font" value={st.font} onChange={(v) => edit({ font: v })} options={[{ value: "geist", label: "Geist" }, { value: "system", label: "System" }, { value: "mono", label: "Mono" }, { value: "serif", label: "Serif" }]} />
 				<Field name="Corners">
 					<Slider label="Corner roundness" value={st.corner} min={0} max={2} step={0.05} onChange={(v) => edit({ corner: v })} format={(v) => (v < 0.1 ? "Square" : `${Math.round(v * 100)}%`)} />
 				</Field>
 				<Segmented label="Tabs" value={st.tabStyle} onChange={(v) => edit({ tabStyle: v })} options={[{ value: "pill", label: "Pill" }, { value: "line", label: "Underline" }, { value: "minimal", label: "Minimal" }]} />
-				<h3 className="mt-2 text-[12.5px] font-medium text-silver">Glass</h3>
+				<h3 className="mt-2 text-[length:calc(12.5px*var(--text,1))] font-medium text-silver">Glass</h3>
 				<Segmented label="Surfaces" value={st.surface} onChange={(v) => edit({ surface: v })} options={[{ value: "liquid", label: "Liquid glass" }, { value: "solid", label: "Solid" }]} />
 				{st.surface === "liquid" && (
 					<>
@@ -610,7 +613,7 @@ function ThemesTab() {
 						</Field>
 					</>
 				)}
-				<h3 className="mt-2 text-[12.5px] font-medium text-silver">Cursor</h3>
+				<h3 className="mt-2 text-[length:calc(12.5px*var(--text,1))] font-medium text-silver">Cursor</h3>
 				<Field name="Effect">
 					<Select label="Cursor effect" value={st.trail.mode} onChange={(v) => edit({ trail: { ...st.trail, mode: v } })} options={TRAILS} />
 				</Field>
@@ -620,8 +623,8 @@ function ThemesTab() {
 						<input type="color" value={st.trail.color} onChange={(e) => edit({ trail: { ...st.trail, color: e.target.value } })} aria-label="Cursor effect colour" className="h-6 w-7 cursor-pointer rounded border-0 bg-transparent" />
 					</label>
 				)}
-				<p className="-mt-1 text-[11.5px] text-mute">Shows with a mouse or trackpad; touch screens have no cursor.</p>
-				<h3 className="mt-2 text-[12.5px] font-medium text-silver">Sounds</h3>
+				<p className="-mt-1 text-[length:calc(11.5px*var(--text,1))] text-mute">Shows with a mouse or trackpad; touch screens have no cursor.</p>
+				<h3 className="mt-2 text-[length:calc(12.5px*var(--text,1))] font-medium text-silver">Sounds</h3>
 				<div className="flex items-center gap-2">
 					<Segmented label="Interface sounds" value={st.sounds} onChange={(v) => edit({ sounds: v })} options={SOUNDS} />
 					<button className={`${btn} ml-auto`} onClick={() => playTap(st.sounds === "off" ? "soft" : st.sounds, st.soundVolume)} aria-label="Play a sample">
@@ -633,7 +636,7 @@ function ThemesTab() {
 						<Slider label="Sound volume" value={st.soundVolume} min={0.05} max={1} step={0.05} onChange={(v) => set({ soundVolume: v })} format={(v) => `${Math.round(v * 100)}%`} />
 					</Field>
 				)}
-				<h3 className="mt-2 text-[12.5px] font-medium text-silver">Motion</h3>
+				<h3 className="mt-2 text-[length:calc(12.5px*var(--text,1))] font-medium text-silver">Motion</h3>
 				<Field name="Intensity">
 					<Slider label="Animation intensity" value={st.motionIntensity} max={1.5} onChange={(v) => edit({ motionIntensity: v })} format={(v) => `${Math.round(v * 100)}%`} />
 				</Field>

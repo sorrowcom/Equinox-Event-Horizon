@@ -37,7 +37,7 @@ export function Tooltip({ label, children, side = "bottom", hint }: { label: str
 							initial={{ opacity: 0, y: side === "top" ? 3 : -3, scale: 0.96 }}
 							animate={{ opacity: 1, y: 0, scale: 1, transition: { duration: 0.14, ease: ease.out } }}
 							exit={{ opacity: 0, transition: { duration: 0.08 } }}
-							className="pointer-events-none fixed z-[120] flex items-center gap-2 whitespace-nowrap rounded-[var(--radius-sm)] border border-line bg-umbra-2 px-2 py-1 text-[11.5px] text-corona shadow-lg"
+							className="pointer-events-none fixed z-[120] flex items-center gap-2 whitespace-nowrap rounded-[var(--radius-sm)] border border-line bg-umbra-2 px-2 py-1 text-[length:calc(11.5px*var(--text,1))] text-corona shadow-lg"
 							style={{
 								left: pos.x,
 								top: pos.y,
@@ -45,7 +45,7 @@ export function Tooltip({ label, children, side = "bottom", hint }: { label: str
 							}}
 						>
 							{label}
-							{hint && <kbd className="font-mono text-[10.5px] text-mute">{hint}</kbd>}
+							{hint && <kbd className="font-mono text-[length:calc(10.5px*var(--text,1))] text-mute">{hint}</kbd>}
 						</motion.div>
 					)}
 				</AnimatePresence>,
@@ -177,13 +177,13 @@ export function MenuHost() {
 						animate="show"
 						exit="exit"
 						style={{ left: pos.x, top: pos.y, transformOrigin: "top left" }}
-						className="lg lg-dense fixed z-[111] min-w-[210px] rounded-[var(--radius-md)] border border-line bg-umbra-2/98 p-1 text-[13px] shadow-[0_18px_50px_-16px_rgba(0,0,0,0.9)] backdrop-blur-md outline-none"
+						className="lg lg-dense fixed z-[111] min-w-[210px] rounded-[var(--radius-md)] border border-line bg-umbra-2/98 p-1 text-[length:calc(13px*var(--text,1))] shadow-[0_18px_50px_-16px_rgba(0,0,0,0.9)] backdrop-blur-md outline-none"
 					>
 						{items.map((it, i) =>
 							"divider" in it ? (
 								<div key={i} className="mx-2 my-1 h-px bg-line" />
 							) : "heading" in it ? (
-								<div key={i} className="px-2.5 pb-1 pt-1.5 text-[11px] text-mute">
+								<div key={i} className="px-2.5 pb-1 pt-1.5 text-[length:calc(11px*var(--text,1))] text-mute">
 									{it.heading}
 								</div>
 							) : (
@@ -201,7 +201,7 @@ export function MenuHost() {
 								>
 									{it.icon ? <it.icon size={14} strokeWidth={1.75} className={it.danger ? "" : "text-silver"} /> : <span className="w-3.5" />}
 									<span className="flex-1">{it.label}</span>
-									{it.hint && <kbd className="font-mono text-[10.5px] text-mute">{it.hint}</kbd>}
+									{it.hint && <kbd className="font-mono text-[length:calc(10.5px*var(--text,1))] text-mute">{it.hint}</kbd>}
 								</motion.button>
 							),
 						)}
@@ -252,7 +252,7 @@ export function Slider({ value, onChange, min = 0, max = 1, step = 0.01, label, 
 					className="absolute inset-0 w-full cursor-pointer opacity-0"
 				/>
 			</div>
-			<span className="w-10 text-right font-mono text-[11px] text-mute tabular-nums">{format ? format(value) : value.toFixed(2)}</span>
+			<span className="w-10 text-right font-mono text-[length:calc(11px*var(--text,1))] text-mute tabular-nums">{format ? format(value) : value.toFixed(2)}</span>
 		</div>
 	);
 }
@@ -263,7 +263,7 @@ export function Select<T extends string>({ value, onChange, options, label }: { 
 			aria-label={label}
 			value={value}
 			onChange={(e) => onChange(e.target.value as T)}
-			className="h-8 min-w-[150px] cursor-pointer rounded-[var(--radius-sm)] border border-line bg-umbra-2 px-2.5 text-[12.5px] text-corona outline-none hover:border-mute"
+			className="h-8 min-w-[150px] cursor-pointer rounded-[var(--radius-sm)] border border-line bg-umbra-2 px-2.5 text-[length:calc(12.5px*var(--text,1))] text-corona outline-none hover:border-mute"
 		>
 			{options.map((o) => (
 				<option key={o.value} value={o.value} className="bg-umbra">
@@ -284,7 +284,7 @@ export function Segmented<T extends string>({ value, onChange, options, label }:
 					role="radio"
 					aria-checked={value === o.value}
 					onClick={() => onChange(o.value)}
-					className={`relative px-2.5 py-1 text-[12px] transition-colors ${value === o.value ? "text-corona" : "text-mute hover:text-silver"}`}
+					className={`relative px-2.5 py-1 text-[length:calc(12px*var(--text,1))] transition-colors ${value === o.value ? "text-corona" : "text-mute hover:text-silver"}`}
 				>
 					{value === o.value && <motion.span layoutId={`seg-${id}`} transition={spring.snappy} className="absolute inset-0 rounded-[calc(5px*var(--corner,1))] bg-penumbra" />}
 					<span className="relative">{o.label}</span>
@@ -319,7 +319,7 @@ export function Sheet({ open, onClose, title, icon: I, children, width = 760, ac
 					>
 						<header className="flex h-12 shrink-0 items-center gap-2.5 border-b border-line px-4">
 							{I && <I size={16} strokeWidth={1.75} className="text-silver" />}
-							<h2 className="flex-1 text-[14px] font-medium tracking-[-0.01em]">{title}</h2>
+							<h2 className="flex-1 text-[length:calc(14px*var(--text,1))] font-medium tracking-[-0.01em]">{title}</h2>
 							{actions}
 							<IconButton icon={X} label="Close" onClick={onClose} hint="Esc" />
 						</header>
@@ -340,7 +340,7 @@ export function Kbd({ combo }: { combo: string }) {
 	return (
 		<span className="inline-flex gap-1">
 			{parts.map((p, i) => (
-				<kbd key={i} className="rounded-[calc(4px*var(--corner,1))] border border-line bg-umbra-2 px-1.5 py-px font-mono text-[10.5px] text-silver">
+				<kbd key={i} className="rounded-[calc(4px*var(--corner,1))] border border-line bg-umbra-2 px-1.5 py-px font-mono text-[length:calc(10.5px*var(--text,1))] text-silver">
 					{p}
 				</kbd>
 			))}

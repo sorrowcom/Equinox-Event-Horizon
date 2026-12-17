@@ -1,5 +1,6 @@
 // Combined search and address input with animated suggestions. Used in the toolbar and on Home.
 import { AnimatePresence, motion } from "motion/react";
+import { dataSaverOn } from "../lib/perf";
 import { ArrowUpRight, ArrowRight, ChevronDown, Clock, Search, Star, Globe2, AppWindow, Check } from "lucide-react";
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { useStore } from "../state/store";
@@ -30,7 +31,7 @@ export function EngineIcon({ id, size = 15 }: { id: SearchEngineId; size?: numbe
 function useRemoteSuggestions(q: string, enabled: boolean) {
 	const [list, setList] = useState<string[]>([]);
 	useEffect(() => {
-		if (!enabled || q.length < 2 || /^https?:\/\//.test(q)) return setList([]);
+		if (!enabled || dataSaverOn() || q.length < 2 || /^https?:\/\//.test(q)) return setList([]);
 		const ctl = new AbortController();
 		const t = setTimeout(() => {
 			fetch(`/api/suggest?q=${encodeURIComponent(q)}`, { signal: ctl.signal })
@@ -180,7 +181,7 @@ export const Omnibox = forwardRef<OmniboxHandle, { value: string; variant: "tool
 						setDirty(true);
 					}}
 					onKeyDown={onKey}
-					className={`min-w-0 flex-1 bg-transparent text-corona outline-none focus-visible:outline-none placeholder:text-mute ${hero ? "text-[16px]" : "font-mono text-[12.5px]"} ${!focused && !hero ? "text-silver" : ""}`}
+					className={`min-w-0 flex-1 bg-transparent text-corona outline-none focus-visible:outline-none placeholder:text-mute ${hero ? "text-[length:calc(16px*var(--text,1))]" : "font-mono text-[length:calc(12.5px*var(--text,1))]"} ${!focused && !hero ? "text-silver" : ""}`}
 				/>
 				{hero && (
 					<>
@@ -241,11 +242,11 @@ export const Omnibox = forwardRef<OmniboxHandle, { value: string; variant: "tool
 						initial={{ opacity: 0, y: -6, scale: 0.99 }}
 						animate={{ opacity: 1, y: 0, scale: 1, transition: { duration: 0.18, ease: ease.out, staggerChildren: 0.018 } }}
 						exit={{ opacity: 0, y: -4, transition: { duration: 0.1 } }}
-						className={`lg lg-dense absolute left-0 right-0 z-50 mt-2 max-h-[60vh] overflow-y-auto rounded-[calc(14px*var(--corner,1))] border border-line bg-umbra-2/95 p-1.5 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.95)] backdrop-blur-xl ${hero ? "text-[14px]" : "text-[13px]"}`}
+						className={`lg lg-dense absolute left-0 right-0 z-50 mt-2 max-h-[60vh] overflow-y-auto rounded-[calc(14px*var(--corner,1))] border border-line bg-umbra-2/95 p-1.5 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.95)] backdrop-blur-xl ${hero ? "text-[length:calc(14px*var(--text,1))]" : "text-[length:calc(13px*var(--text,1))]"}`}
 					>
 						{suggestions.map((s, i) => [
 							GROUP[s.kind] && GROUP[s.kind] !== GROUP[suggestions[i - 1]?.kind] ? (
-								<li key={`h-${s.kind}-${i}`} role="presentation" className="px-2.5 pb-1 pt-2 text-[11px] font-medium text-mute first:pt-1">
+								<li key={`h-${s.kind}-${i}`} role="presentation" className="px-2.5 pb-1 pt-2 text-[length:calc(11px*var(--text,1))] font-medium text-mute first:pt-1">
 									{GROUP[s.kind]}
 								</li>
 							) : null,
@@ -282,7 +283,7 @@ export const Omnibox = forwardRef<OmniboxHandle, { value: string; variant: "tool
 									)}
 								</span>
 								<span className="relative min-w-0 flex-1 truncate text-corona">{s.label}</span>
-								{s.sub && <span className="relative hidden max-w-[45%] truncate font-mono text-[11.5px] text-mute sm:block">{s.sub}</span>}
+								{s.sub && <span className="relative hidden max-w-[45%] truncate font-mono text-[length:calc(11.5px*var(--text,1))] text-mute sm:block">{s.sub}</span>}
 								{i === sel && <ArrowUpRight size={13} className="relative text-mute" />}
 							</motion.li>,
 						])}

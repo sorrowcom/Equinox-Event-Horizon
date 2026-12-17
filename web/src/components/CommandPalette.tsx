@@ -92,30 +92,30 @@ export function CommandPalette() {
 								}}
 								placeholder="Type a command, tab, bookmark or site"
 								aria-label="Command"
-								className="flex-1 bg-transparent text-[14.5px] outline-none placeholder:text-mute"
+								className="flex-1 bg-transparent text-[length:calc(14.5px*var(--text,1))] outline-none placeholder:text-mute"
 							/>
 							<Kbd combo="Esc" />
 						</div>
 						<div ref={listRef} className="min-h-0 flex-1 overflow-y-auto p-1.5" role="listbox">
-							{items.length === 0 && <p className="px-3 py-6 text-center text-[13px] text-mute">No matches. Press Enter to search the web.</p>}
+							{items.length === 0 && <p className="px-3 py-6 text-center text-[length:calc(13px*var(--text,1))] text-mute">No matches. Press Enter to search the web.</p>}
 							{items.map((it, i) => {
 								const head = it.section !== lastSection ? it.section : null;
 								lastSection = it.section;
 								return (
 									<div key={it.id}>
-										{head && <div className="px-2.5 pb-1 pt-2.5 text-[11px] text-mute">{head}</div>}
+										{head && <div className="px-2.5 pb-1 pt-2.5 text-[length:calc(11px*var(--text,1))] text-mute">{head}</div>}
 										<div
 											data-idx={i}
 											role="option"
 											aria-selected={i === sel}
 											onPointerMove={() => setSel(i)}
 											onClick={() => run(it)}
-											className="relative flex cursor-pointer items-center gap-3 rounded-[var(--radius-sm)] px-2.5 py-2 text-[13px]"
+											className="relative flex cursor-pointer items-center gap-3 rounded-[var(--radius-sm)] px-2.5 py-2 text-[length:calc(13px*var(--text,1))]"
 										>
 											{i === sel && <motion.span layoutId="palette-sel" transition={{ type: "spring", stiffness: 700, damping: 50 }} className="absolute inset-0 rounded-[var(--radius-sm)] bg-penumbra" />}
 											<span className="relative grid size-5 place-items-center text-silver">{it.icon}</span>
 											<span className="relative min-w-0 flex-1 truncate">{it.label}</span>
-											{it.sub && <span className="relative max-w-[40%] truncate font-mono text-[11px] text-mute">{it.sub}</span>}
+											{it.sub && <span className="relative max-w-[40%] truncate font-mono text-[length:calc(11px*var(--text,1))] text-mute">{it.sub}</span>}
 											{it.hint && (
 												<span className="relative">
 													<Kbd combo={it.hint} />

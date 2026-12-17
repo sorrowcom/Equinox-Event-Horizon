@@ -46,6 +46,11 @@ export function deviceProfile() {
 }
 
 /** Devices that struggle with blur, video and WebGL: no usable GPU, data saver, or very few cores or little memory. */
+/** Data saver is on: by the setting, or on "auto" when the browser asks to save data. */
+export function dataSaverOn() {
+	return document.documentElement.dataset.saver === "true";
+}
+
 export function lowEndDevice() {
 	const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
 	const cores = nav.hardwareConcurrency || 4;

@@ -2,6 +2,7 @@
 // lens passing over. Constellations are named sets of sites (your folders) plus Popular, Recent and
 // Most visited; the dock shows one at a time.
 import { AnimatePresence, motion, useMotionValue, useSpring, useTransform, type MotionValue } from "motion/react";
+import { withUndo } from "../lib/undo";
 import { useMemo, useRef, useState } from "react";
 import { Plus, Pencil, Trash2, EyeOff, ArrowLeft, ArrowRight, FolderInput, FolderOutput, Sparkle } from "lucide-react";
 import { useStore, type Shortcut } from "../state/store";
@@ -49,7 +50,7 @@ function DockIcon({ it, mouseX, menu }: { it: Item; mouseX: MotionValue<number>;
 				</motion.span>
 				{(c === "partial" || c === "blocked") && <span className={`absolute right-[14%] top-[14%] size-1.5 rounded-full ${c === "partial" ? "bg-warn" : "bg-danger"}`} />}
 			</motion.a>
-			<span className="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-corona px-2 py-0.5 text-[11.5px] font-medium text-void opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100">
+			<span className="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-corona px-2 py-0.5 text-[length:calc(11.5px*var(--text,1))] font-medium text-void opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100">
 				{it.title}
 			</span>
 		</li>
@@ -124,14 +125,14 @@ export function Dock({ showRecent }: { showRecent: boolean }) {
 			{ label: "Move left", icon: ArrowLeft, onSelect: () => move(s.id, -1) },
 			{ label: "Move right", icon: ArrowRight, onSelect: () => move(s.id, 1) },
 			{ divider: true },
-			{ label: "Remove", icon: Trash2, danger: true, onSelect: () => remove(s.id) },
+			{ label: "Remove", icon: Trash2, danger: true, onSelect: () => withUndo(["shortcuts"], () => remove(s.id), `Removed ${s.title}`) },
 		];
 	};
 	const editable = current === "shortcuts" || !!folder;
 
 	return (
 		<div className="flex flex-col items-center gap-3">
-			<nav aria-label="Constellations" className="lg lg-dense flex max-w-[92vw] items-center gap-4 overflow-x-auto overflow-y-hidden rounded-full px-4 pb-1.5 pt-1 text-[12px] [scrollbar-width:none]">
+			<nav aria-label="Constellations" className="lg lg-dense flex max-w-[92vw] items-center gap-4 overflow-x-auto overflow-y-hidden rounded-full px-4 pb-1.5 pt-1 text-[length:calc(12px*var(--text,1))] [scrollbar-width:none]">
 				{sets.map((s) => (
 					<button key={s.id} aria-pressed={current === s.id} onClick={() => setActive(s.id)} className={`relative shrink-0 py-1 transition-colors ${current === s.id ? "text-corona" : "text-mute hover:text-silver"}`}>
 						{s.label}
@@ -163,7 +164,7 @@ export function Dock({ showRecent }: { showRecent: boolean }) {
 					onPointerLeave={() => mouseX.set(Infinity)}
 					className="flex max-w-[94vw] flex-wrap items-end justify-center gap-2.5 px-3 pb-2 md:h-[86px] md:max-w-none md:flex-nowrap"
 				>
-					{items.length === 0 && !editable && <li className="list-none self-center text-[12.5px] text-mute">Sites you visit more than once show up here.</li>}
+					{items.length === 0 && !editable && <li className="list-none self-center text-[length:calc(12.5px*var(--text,1))] text-mute">Sites you visit more than once show up here.</li>}
 					{items.map((it) => (
 						<DockIcon key={it.key} it={it} mouseX={mouseX} menu={menuFor(it)} />
 					))}

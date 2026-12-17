@@ -1,8 +1,10 @@
 // Automatic settings backups: once a day, the last 5 copies of settings, shortcuts and bookmarks,
 // kept in this browser's localStorage. Nothing leaves the device.
 import { DEFAULT_SETTINGS, useStore, type Settings } from "../state/store";
+import { ACTIVE_PROFILE } from "./profiles";
 
-const PREFIX = "equinox:backup:";
+// Main keeps the original prefix; other profiles get their own (see lib/profiles.ts).
+const PREFIX = ACTIVE_PROFILE === "main" ? "equinox:backup:" : `equinox:backup@${ACTIVE_PROFILE}:`;
 const KEEP = 5;
 
 export function listBackups(): { key: string; at: number }[] {

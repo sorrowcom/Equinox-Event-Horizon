@@ -5,6 +5,7 @@ import { persist, createJSONStorage } from "zustand/middleware";
 import { HOME, type SearchEngineId } from "../lib/url";
 import { DEFAULT_QUICK, SITES } from "../lib/sites";
 import { DEFAULT_PALETTE, type Palette, type ThemeDef } from "../lib/themes";
+import { profileKey } from "../lib/profiles";
 
 export const uid = () => Math.random().toString(36).slice(2, 10);
 
@@ -99,6 +100,12 @@ export type Settings = {
 	trail: { mode: TrailMode; color: string; density: number; length: number; speed: number; glow: number; opacity: number; size: number; fade: number };
 	graphics: { preset: GraphicsPreset; particles: number; globeQuality: GlobeQuality; dpr: number; autoAdapt: boolean };
 	reducedMotion: "system" | "on" | "off";
+	/** Text size, as a multiple of the default (0.85 to 1.5). Scales text only; Interface zoom scales everything. */
+	textScale: number;
+	/** High contrast: brighter secondary text and lines, solid surfaces, stronger focus rings. */
+	contrast: "system" | "normal" | "high";
+	/** Data saver: still wallpapers, no video previews, no search suggestions, weather only on request. "auto" follows the browser's Save-Data setting. */
+	dataSaver: "auto" | "on" | "off";
 	motionIntensity: number;
 	suspendAfterMin: number; // 0 = never
 	historyRetentionDays: number; // 0 = forever
@@ -194,6 +201,9 @@ export const DEFAULT_SETTINGS: Settings = {
 	trail: { mode: "stardust", color: "#ffffff", density: 0.6, length: 0.5, speed: 0.5, glow: 0.6, opacity: 0.9, size: 0.5, fade: 0.5 },
 	graphics: { preset: "balanced", particles: 0.6, globeQuality: "medium", dpr: 1.5, autoAdapt: true },
 	reducedMotion: "system",
+	textScale: 1,
+	contrast: "system",
+	dataSaver: "auto",
 	motionIntensity: 1,
 	suspendAfterMin: 30,
 	historyRetentionDays: 90,
@@ -586,7 +596,7 @@ export const useStore = create<State & Actions>()(
 			},
 		}),
 		{
-			name: "equinox:v1",
+			name: profileKey("equinox:v1"),
 			version: 3,
 			migrate: (persisted, version) => {
 				const p = persisted as Partial<State> | undefined;

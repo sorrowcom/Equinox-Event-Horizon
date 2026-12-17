@@ -5,6 +5,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { toast } from "../components/ui/toast";
 import { playChime } from "../lib/sounds";
+import { profileKey } from "../lib/profiles";
 
 export type WidgetKind = "clock" | "weather" | "notes" | "todo" | "timer" | "calendar" | "music";
 export const WIDGET_NAMES: Record<WidgetKind, string> = { clock: "Clock", weather: "Weather", notes: "Notes", todo: "To-do", timer: "Timer", calendar: "Calendar", music: "Music" };
@@ -50,7 +51,7 @@ export const useWidgets = create<WidgetStore>()(
 				set({ order });
 			},
 		}),
-		{ name: "shirasaya:widgets", version: 1, partialize: ({ set: _s, move: _m, ...data }) => data },
+		{ name: profileKey("shirasaya:widgets"), version: 1, partialize: ({ set: _s, move: _m, ...data }) => data },
 	),
 );
 

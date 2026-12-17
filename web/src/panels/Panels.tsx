@@ -1,5 +1,6 @@
 // History, bookmarks, website directory, downloads and help.
 import { useMemo, useState } from "react";
+import { withUndo } from "../lib/undo";
 import { motion } from "motion/react";
 import { History, Bookmark, LayoutGrid, CircleHelp, Search, Trash2, Upload, FileDown, Plus, EyeOff, Pin, ShieldCheck, TriangleAlert, Ban, CircleDashed, X, Folder, FolderPlus, ExternalLink } from "lucide-react";
 import { useStore, type Bookmark as BM } from "../state/store";
@@ -17,7 +18,7 @@ function SearchField({ value, onChange, placeholder }: { value: string; onChange
 	return (
 		<label className="flex h-9 flex-1 items-center gap-2 rounded-[var(--radius-sm)] bg-umbra-2 px-3 hairline focus-within:bg-penumbra">
 			<Search size={14} className="text-mute" />
-			<input autoFocus value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} aria-label={placeholder} className="flex-1 bg-transparent text-[13px] outline-none placeholder:text-mute" />
+			<input autoFocus value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} aria-label={placeholder} className="flex-1 bg-transparent text-[length:calc(13px*var(--text,1))] outline-none placeholder:text-mute" />
 		</label>
 	);
 }
@@ -50,16 +51,16 @@ export function HistoryPanel({ open, onClose }: { open: boolean; onClose: () => 
 						openMenu(e, [
 							{ label: "Clear last hour", onSelect: () => (clear(3600_000), toast("Cleared the last hour")) },
 							{ label: "Clear last 24 hours", onSelect: () => (clear(86400_000), toast("Cleared the last 24 hours")) },
-							{ label: "Clear all history", danger: true, onSelect: () => confirm("Clear all browsing history? This can't be undone.") && (clear(), toast("History cleared")) },
+							{ label: "Clear all history", danger: true, onSelect: () => withUndo(["history"], clear, "History cleared") },
 						])
 					}
-					className="flex h-9 items-center gap-2 rounded-[var(--radius-sm)] px-3 text-[12.5px] text-silver hairline hover:bg-umbra-2"
+					className="flex h-9 items-center gap-2 rounded-[var(--radius-sm)] px-3 text-[length:calc(12.5px*var(--text,1))] text-silver hairline hover:bg-umbra-2"
 				>
 					<Trash2 size={13} /> Clear
 				</button>
 			</div>
 			{list.length === 0 ? (
-				<p className="p-10 text-center text-[13px] text-mute">{q ? "Nothing in your history matches that." : "Sites you visit will appear here. Private tabs are never recorded."}</p>
+				<p className="p-10 text-center text-[length:calc(13px*var(--text,1))] text-mute">{q ? "Nothing in your history matches that." : "Sites you visit will appear here. Private tabs are never recorded."}</p>
 			) : (
 				<ul className="p-2">
 					{list.map((h) => {
@@ -68,15 +69,15 @@ export function HistoryPanel({ open, onClose }: { open: boolean; onClose: () => 
 						last = label;
 						return (
 							<li key={h.url}>
-								{head && <h3 className="px-3 pb-1 pt-3 text-[11.5px] text-mute">{head}</h3>}
+								{head && <h3 className="px-3 pb-1 pt-3 text-[length:calc(11.5px*var(--text,1))] text-mute">{head}</h3>}
 								<div className="group flex items-center gap-3 rounded-[var(--radius-sm)] px-3 py-1.5 hover:bg-umbra-2">
-									<span className="w-12 shrink-0 font-mono text-[11px] text-mute tabular-nums">{new Date(h.visitedAt).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}</span>
+									<span className="w-12 shrink-0 font-mono text-[length:calc(11px*var(--text,1))] text-mute tabular-nums">{new Date(h.visitedAt).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}</span>
 									<SiteIcon icon={siteForUrl(h.url)?.icon} favicon={h.favicon} size={14} />
-									<button onClick={(e) => (openUrl(h.url, { newTab: e.ctrlKey || e.metaKey }), onClose())} className="min-w-0 flex-1 truncate text-left text-[13px] hover:underline">
+									<button onClick={(e) => (openUrl(h.url, { newTab: e.ctrlKey || e.metaKey }), onClose())} className="min-w-0 flex-1 truncate text-left text-[length:calc(13px*var(--text,1))] hover:underline">
 										{h.title || hostOf(h.url)}
 									</button>
-									<span className="hidden max-w-[35%] truncate font-mono text-[11px] text-mute sm:block">{displayUrl(h.url)}</span>
-									<button aria-label={`Remove ${h.title} from history`} onClick={() => remove(h.url)} className="text-mute opacity-0 hover:text-corona group-hover:opacity-100 focus:opacity-100">
+									<span className="hidden max-w-[35%] truncate font-mono text-[length:calc(11px*var(--text,1))] text-mute sm:block">{displayUrl(h.url)}</span>
+									<button aria-label={`Remove ${h.title} from history`} onClick={() => withUndo(["history"], () => remove(h.url), `Removed ${h.title || hostOf(h.url)} from history`)} className="text-mute opacity-0 hover:text-corona group-hover:opacity-100 focus:opacity-100">
 										<X size={14} />
 									</button>
 								</div>
@@ -154,7 +155,7 @@ export function BookmarksPanel({ open, onClose }: { open: boolean; onClose: () =
 		setFolders([...saved, ...added.map((b) => b.folder)]);
 		toast(`Imported ${added.length} bookmark${added.length === 1 ? "" : "s"}`, { kind: "success" });
 	};
-	const chip = (active: boolean) => `flex h-8 w-full items-center gap-2 rounded-[var(--radius-sm)] px-2.5 text-left text-[12.5px] transition-colors ${active ? "bg-penumbra text-corona" : "text-silver hover:bg-umbra-2"}`;
+	const chip = (active: boolean) => `flex h-8 w-full items-center gap-2 rounded-[var(--radius-sm)] px-2.5 text-left text-[length:calc(12.5px*var(--text,1))] transition-colors ${active ? "bg-penumbra text-corona" : "text-silver hover:bg-umbra-2"}`;
 	return (
 		<Sheet
 			open={open}
@@ -164,11 +165,11 @@ export function BookmarksPanel({ open, onClose }: { open: boolean; onClose: () =
 			width={860}
 			actions={
 				<>
-					<label className="flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--radius-sm)] px-2.5 text-[12px] text-silver hover:bg-umbra-2">
+					<label className="flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--radius-sm)] px-2.5 text-[length:calc(12px*var(--text,1))] text-silver hover:bg-umbra-2">
 						<Upload size={13} /> Import
 						<input type="file" accept=".html,.htm,.json" className="sr-only" onChange={(e) => importFile(e.target.files?.[0])} />
 					</label>
-					<button onClick={() => downloadFile("shirasaya-bookmarks.html", exportBookmarksHtml(bookmarks), "text/html")} className="flex h-8 items-center gap-1.5 rounded-[var(--radius-sm)] px-2.5 text-[12px] text-silver hover:bg-umbra-2">
+					<button onClick={() => downloadFile("shirasaya-bookmarks.html", exportBookmarksHtml(bookmarks), "text/html")} className="flex h-8 items-center gap-1.5 rounded-[var(--radius-sm)] px-2.5 text-[length:calc(12px*var(--text,1))] text-silver hover:bg-umbra-2">
 						<FileDown size={13} /> Export
 					</button>
 				</>
@@ -177,11 +178,11 @@ export function BookmarksPanel({ open, onClose }: { open: boolean; onClose: () =
 			<div className="grid min-h-full sm:grid-cols-[200px_1fr]">
 				<nav aria-label="Bookmark folders" className="flex flex-col gap-0.5 border-line p-3 sm:border-r">
 					<button className={chip(folder === null)} onClick={() => setFolder(null)} aria-pressed={folder === null}>
-						<Bookmark size={13} /> <span className="flex-1">All bookmarks</span> <span className="text-[11px] text-mute">{bookmarks.length}</span>
+						<Bookmark size={13} /> <span className="flex-1">All bookmarks</span> <span className="text-[length:calc(11px*var(--text,1))] text-mute">{bookmarks.length}</span>
 					</button>
 					{folders.map((f) =>
 						renaming === f ? (
-							<input key={f} autoFocus defaultValue={f} aria-label={`New name for ${f}`} maxLength={40} onBlur={(e) => renameFolder(f, e.target.value)} onKeyDown={(e) => (e.key === "Enter" ? renameFolder(f, e.currentTarget.value) : e.key === "Escape" && setRenaming(null))} className="h-8 rounded-[var(--radius-sm)] bg-umbra-2 px-2.5 text-[12.5px] text-corona outline-none hairline" />
+							<input key={f} autoFocus defaultValue={f} aria-label={`New name for ${f}`} maxLength={40} onBlur={(e) => renameFolder(f, e.target.value)} onKeyDown={(e) => (e.key === "Enter" ? renameFolder(f, e.currentTarget.value) : e.key === "Escape" && setRenaming(null))} className="h-8 rounded-[var(--radius-sm)] bg-umbra-2 px-2.5 text-[length:calc(12.5px*var(--text,1))] text-corona outline-none hairline" />
 						) : (
 							<button
 								key={f}
@@ -196,7 +197,7 @@ export function BookmarksPanel({ open, onClose }: { open: boolean; onClose: () =
 									])
 								}
 							>
-								<Folder size={13} /> <span className="min-w-0 flex-1 truncate">{f}</span> <span className="text-[11px] text-mute">{bookmarks.filter((b) => b.folder === f).length}</span>
+								<Folder size={13} /> <span className="min-w-0 flex-1 truncate">{f}</span> <span className="text-[length:calc(11px*var(--text,1))] text-mute">{bookmarks.filter((b) => b.folder === f).length}</span>
 							</button>
 						),
 					)}
@@ -207,7 +208,7 @@ export function BookmarksPanel({ open, onClose }: { open: boolean; onClose: () =
 							addFolder();
 						}}
 					>
-						<input value={newFolder} onChange={(e) => setNewFolder(e.target.value)} maxLength={40} placeholder="New folder" aria-label="New folder name" className="h-8 min-w-0 flex-1 rounded-[var(--radius-sm)] bg-umbra-2 px-2.5 text-[12.5px] outline-none hairline focus:bg-penumbra" />
+						<input value={newFolder} onChange={(e) => setNewFolder(e.target.value)} maxLength={40} placeholder="New folder" aria-label="New folder name" className="h-8 min-w-0 flex-1 rounded-[var(--radius-sm)] bg-umbra-2 px-2.5 text-[length:calc(12.5px*var(--text,1))] outline-none hairline focus:bg-penumbra" />
 						<button type="submit" disabled={!newFolder.trim()} aria-label="Create folder" className="grid size-8 place-items-center rounded-[var(--radius-sm)] text-silver hairline hover:bg-umbra-2 disabled:opacity-40">
 							<FolderPlus size={14} />
 						</button>
@@ -220,19 +221,19 @@ export function BookmarksPanel({ open, onClose }: { open: boolean; onClose: () =
 						</div>
 						{folder && folder !== BAR && (
 							<>
-								<button onClick={() => setRenaming(folder)} className="h-8 shrink-0 rounded-[var(--radius-sm)] px-2.5 text-[12px] text-silver hairline hover:bg-umbra-2">
+								<button onClick={() => setRenaming(folder)} className="h-8 shrink-0 rounded-[var(--radius-sm)] px-2.5 text-[length:calc(12px*var(--text,1))] text-silver hairline hover:bg-umbra-2">
 									Rename
 								</button>
-								<button onClick={() => deleteFolder(folder)} className="flex h-8 shrink-0 items-center gap-1.5 rounded-[var(--radius-sm)] px-2.5 text-[12px] text-danger hairline hover:bg-umbra-2">
+								<button onClick={() => deleteFolder(folder)} className="flex h-8 shrink-0 items-center gap-1.5 rounded-[var(--radius-sm)] px-2.5 text-[length:calc(12px*var(--text,1))] text-danger hairline hover:bg-umbra-2">
 									<Trash2 size={13} /> Delete folder
 								</button>
 							</>
 						)}
 					</div>
 					{bookmarks.length === 0 ? (
-						<p className="p-10 text-center text-[13px] text-mute">Press the star in the toolbar, or Alt+D, to bookmark a page. You can also import bookmarks exported from Chrome, Edge, Firefox or Safari.</p>
+						<p className="p-10 text-center text-[length:calc(13px*var(--text,1))] text-mute">Press the star in the toolbar, or Alt+D, to bookmark a page. You can also import bookmarks exported from Chrome, Edge, Firefox or Safari.</p>
 					) : !filtered.length ? (
-						<p className="p-10 text-center text-[13px] text-mute">{q ? `No bookmarks match "${q}".` : `${folder} is empty. Move bookmarks here with the folder menu on each one.`}</p>
+						<p className="p-10 text-center text-[length:calc(13px*var(--text,1))] text-mute">{q ? `No bookmarks match "${q}".` : `${folder} is empty. Move bookmarks here with the folder menu on each one.`}</p>
 					) : (
 						<ul className="p-2">
 							{filtered.map((b) => (
@@ -255,12 +256,12 @@ export function BookmarksPanel({ open, onClose }: { open: boolean; onClose: () =
 										maxLength={120}
 										onBlur={(e) => e.target.value.trim() && e.target.value !== b.title && update(b.id, { title: e.target.value.trim() })}
 										onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-										className="w-0 min-w-0 flex-1 truncate rounded bg-transparent px-1 text-[13px] text-corona outline-none focus:bg-penumbra"
+										className="w-0 min-w-0 flex-1 truncate rounded bg-transparent px-1 text-[length:calc(13px*var(--text,1))] text-corona outline-none focus:bg-penumbra"
 									/>
-									<button onClick={(e) => (openUrl(b.url, { newTab: e.ctrlKey || e.metaKey }), onClose())} className="hidden max-w-[34%] truncate font-mono text-[11px] text-mute hover:text-silver hover:underline sm:block">
+									<button onClick={(e) => (openUrl(b.url, { newTab: e.ctrlKey || e.metaKey }), onClose())} className="hidden max-w-[34%] truncate font-mono text-[length:calc(11px*var(--text,1))] text-mute hover:text-silver hover:underline sm:block">
 										{displayUrl(b.url)}
 									</button>
-									<select value={b.folder} onChange={(e) => update(b.id, { folder: e.target.value })} aria-label={`Folder for ${b.title || hostOf(b.url)}`} className="h-7 max-w-[120px] shrink-0 rounded-[var(--radius-sm)] bg-umbra-2 px-1.5 text-[11.5px] text-silver outline-none hairline">
+									<select value={b.folder} onChange={(e) => update(b.id, { folder: e.target.value })} aria-label={`Folder for ${b.title || hostOf(b.url)}`} className="h-7 max-w-[120px] shrink-0 rounded-[var(--radius-sm)] bg-umbra-2 px-1.5 text-[length:calc(11.5px*var(--text,1))] text-silver outline-none hairline">
 										{folders.map((f) => (
 											<option key={f} value={f}>
 												{f}
@@ -303,7 +304,7 @@ export function DirectoryPanel({ open, onClose }: { open: boolean; onClose: () =
 				<SearchField value={q} onChange={setQ} placeholder="Search websites" />
 				<div className="no-scrollbar flex gap-1 overflow-x-auto" role="tablist">
 					{[{ id: "all" as const, name: "All" }, ...CATEGORIES].map((c) => (
-						<button key={c.id} role="tab" aria-selected={cat === c.id} onClick={() => setCat(c.id)} className={`relative h-7 shrink-0 rounded-[calc(5px*var(--corner,1))] px-2.5 text-[12px] ${cat === c.id ? "text-corona" : "text-mute hover:text-silver"}`}>
+						<button key={c.id} role="tab" aria-selected={cat === c.id} onClick={() => setCat(c.id)} className={`relative h-7 shrink-0 rounded-[calc(5px*var(--corner,1))] px-2.5 text-[length:calc(12px*var(--text,1))] ${cat === c.id ? "text-corona" : "text-mute hover:text-silver"}`}>
 							{cat === c.id && <motion.span layoutId="dir-cat" className="absolute inset-0 rounded-[calc(5px*var(--corner,1))] bg-penumbra" />}
 							<span className="relative">{c.name}</span>
 						</button>
@@ -321,8 +322,8 @@ export function DirectoryPanel({ open, onClose }: { open: boolean; onClose: () =
 								<SiteIcon icon={s.icon} size={18} />
 							</span>
 							<button onClick={(e) => (openUrl(s.url, { newTab: e.ctrlKey || e.metaKey }), onClose())} className="min-w-0 flex-1 text-left">
-								<span className="block truncate text-[13px]">{s.name}</span>
-								<span className={`flex items-center gap-1 text-[11px] ${U.cls}`} title={c.note}>
+								<span className="block truncate text-[length:calc(13px*var(--text,1))]">{s.name}</span>
+								<span className={`flex items-center gap-1 text-[length:calc(11px*var(--text,1))] ${U.cls}`} title={c.note}>
 									<U.I size={11} /> {U.label}
 									{c.note && <span className="truncate text-mute">· {c.note}</span>}
 								</span>
@@ -338,7 +339,7 @@ export function DirectoryPanel({ open, onClose }: { open: boolean; onClose: () =
 					);
 				})}
 			</motion.ul>
-			<p className="px-6 pb-6 text-[11.5px] leading-relaxed text-mute">
+			<p className="px-6 pb-6 text-[length:calc(11.5px*var(--text,1))] leading-relaxed text-mute">
 				Compatibility comes from Shirasaya's automated test run, which loads each site through the proxy and checks that real content renders. It doesn't cover signing in, video DRM or every feature of a site. Sites marked “Not tested” haven't been checked.
 			</p>
 		</Sheet>

@@ -1,6 +1,7 @@
 // Settings: searchable, with animated section navigation, live preview and per-setting reset.
 import { AnimatePresence, motion } from "motion/react";
-import { Palette as PaletteIcon, Compass, ShieldCheck, Gauge, Wrench, Search, RotateCcw, Settings as SettingsIcon, Download, Upload, AppWindow, Maximize2, MonitorDown, Trash2 } from "lucide-react";
+import { withUndo } from "../lib/undo";
+import { Palette as PaletteIcon, Compass, ShieldCheck, Gauge, Wrench, Search, RotateCcw, Settings as SettingsIcon, Download, Upload, AppWindow, Maximize2, MonitorDown, Trash2, Accessibility as AccessibilityIcon, Users, Check } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { DEFAULT_KEYBINDS, DEFAULT_SETTINGS, GRAPHICS_PRESETS, PRESET_ORDER, useStore, type Settings as S, type SceneId, type TrailMode } from "../state/store";
 import { PRESET_THEMES } from "../lib/themes";
@@ -17,6 +18,9 @@ import { clearProxyData, engineState } from "../proxy/engine";
 import { DiagnosticsBlock, resetServiceWorker } from "./Help";
 import { useStatus } from "../lib/status";
 import { canInstall, promptInstall, openStandaloneWindow } from "../lib/pwa";
+import { ACTIVE_PROFILE, createProfile, deleteProfile, listProfiles, renameProfile, switchProfile } from "../lib/profiles";
+import { useWidgets } from "../home/widgetState";
+import { sanitizeThemeValues, type ThemeDef } from "../lib/themes";
 
 type Row = { id: string; section: string; label: string; desc?: string; keys?: string; control: ReactNode; reset?: (keyof S)[] };
 
@@ -25,6 +29,8 @@ const SECTIONS = [
 	{ id: "browsing", label: "Browsing", icon: Compass },
 	{ id: "privacy", label: "Privacy & security", icon: ShieldCheck },
 	{ id: "performance", label: "Performance", icon: Gauge },
+	{ id: "accessibility", label: "Accessibility", icon: AccessibilityIcon },
+	{ id: "profiles", label: "Profiles", icon: Users },
 	{ id: "advanced", label: "Advanced", icon: Wrench },
 ] as const;
 
@@ -60,7 +66,7 @@ function KeyRecorder({ action }: { action: string }) {
 	}, [rec, action, binds, setSettings]);
 	return (
 		<button onClick={() => setRec(true)} className={`flex h-7 min-w-[120px] items-center justify-end rounded-[var(--radius-sm)] px-2 ${rec ? "bg-penumbra text-dawn" : "hover:bg-umbra-2"}`} aria-label={`Change shortcut for ${ACTIONS[action].label}`}>
-			{rec ? <span className="text-[12px]">Press keys…</span> : combo ? <Kbd combo={combo} /> : <span className="text-[12px] text-mute">Not set</span>}
+			{rec ? <span className="text-[length:calc(12px*var(--text,1))]">Press keys…</span> : combo ? <Kbd combo={combo} /> : <span className="text-[length:calc(12px*var(--text,1))] text-mute">Not set</span>}
 		</button>
 	);
 }
@@ -74,16 +80,16 @@ function Preview() {
 				<Logo size={30} glow />
 				<div className="flex-1">
 					<div className="flex gap-1">
-						<span className="relative flex h-6 items-center gap-1.5 rounded-[calc(5px*var(--corner,1))] bg-penumbra px-2 text-[11.5px]">
+						<span className="relative flex h-6 items-center gap-1.5 rounded-[calc(5px*var(--corner,1))] bg-penumbra px-2 text-[length:calc(11.5px*var(--text,1))]">
 							<Logo size={11} /> New tab
 							<span className="equinox-line absolute -bottom-1 left-1.5 right-1.5 h-[1.5px] rounded-full" />
 						</span>
-						<span className="flex h-6 items-center px-2 text-[11.5px] text-silver">Wikipedia</span>
+						<span className="flex h-6 items-center px-2 text-[length:calc(11.5px*var(--text,1))] text-silver">Wikipedia</span>
 					</div>
 					<div className="mt-2 h-6 rounded-[calc(5px*var(--corner,1))] bg-umbra-2 hairline" />
 				</div>
 			</div>
-			<p className="relative mt-3 text-[11px] text-mute">
+			<p className="relative mt-3 text-[length:calc(11px*var(--text,1))] text-mute">
 				Theme {[...PRESET_THEMES, ...useStore.getState().customThemes].find((t) => t.id === st.themeId)?.name || "Custom"}, density {st.density}, zoom {Math.round(st.uiScale * 100)}%
 			</p>
 		</div>
@@ -102,7 +108,7 @@ function useRows(): Row[] {
 	useEffect(() => {
 		navigator.serviceWorker?.getRegistration("/").then((r) => setSwInfo(r?.active ? `Active, scope ${new URL(r.scope).pathname}` : "Not registered")).catch(() => setSwInfo("Unavailable"));
 	}, []);
-	const btn = "flex h-8 items-center gap-2 rounded-[var(--radius-sm)] px-3 text-[12.5px] hairline hover:bg-umbra-2";
+	const btn = "flex h-8 items-center gap-2 rounded-[var(--radius-sm)] px-3 text-[length:calc(12.5px*var(--text,1))] hairline hover:bg-umbra-2";
 
 	return [
 		// Appearance
@@ -138,7 +144,7 @@ function useRows(): Row[] {
 			),
 		},
 		{ id: "scene", section: "appearance", label: "Home scene", desc: "The animated background on the home page. Scenes pause while you browse a site.", keys: "background wallpaper globe planet eclipse orbit celestial singularity horizon minimal image", reset: ["scene", "backgroundImage"], control: <Select<SceneId> label="Home scene" value={st.scene} onChange={(v) => set({ scene: v })} options={[{ value: "eventhorizon", label: "Event Horizon" }, { value: "singularity", label: "Singularity" }, { value: "void", label: "Void" }, { value: "accretion", label: "Accretion" }, { value: "celestial", label: "Celestial" }, { value: "horizon", label: "Horizon (planet)" }, { value: "orbit", label: "Orbit (globe)" }, { value: "minimal", label: "Minimal" }, { value: "custom", label: "Custom" }, { value: "image", label: "Your image or video" }]} /> },
-		{ id: "studio", section: "appearance", label: "Singularity Studio", desc: "Tune the black hole: disk colours, rotation, camera angle, lensing, bloom, dust, stars and shader quality.", keys: "black hole accretion disk lensing bloom studio", control: <button onClick={() => useStore.getState().setUI({ panel: "studio" })} className="h-8 rounded-[var(--radius-sm)] px-3 text-[12.5px] text-corona hairline hover:bg-umbra-2">Open studio</button> },
+		{ id: "studio", section: "appearance", label: "Singularity Studio", desc: "Tune the black hole: disk colours, rotation, camera angle, lensing, bloom, dust, stars and shader quality.", keys: "black hole accretion disk lensing bloom studio", control: <button onClick={() => useStore.getState().setUI({ panel: "studio" })} className="h-8 rounded-[var(--radius-sm)] px-3 text-[length:calc(12.5px*var(--text,1))] text-corona hairline hover:bg-umbra-2">Open studio</button> },
 		...(st.scene === "image"
 			? [
 					{
@@ -221,7 +227,7 @@ function useRows(): Row[] {
 		{ id: "engine", section: "browsing", label: "Search engine", desc: "Startpage and Bing returned results in Shirasaya's tests. Google, DuckDuckGo and Brave Search showed bot checks or errors.", keys: "default search", reset: ["searchEngine"], control: <Select label="Search engine" value={st.searchEngine} onChange={(v) => set({ searchEngine: v })} options={Object.entries(SEARCH_ENGINES).map(([k, v]) => ({ value: k as S["searchEngine"], label: v.name }))} /> },
 		{ id: "suggest", section: "browsing", label: "Search suggestions", desc: "Sends what you type to DuckDuckGo's suggestion service through the Shirasaya server.", reset: ["searchSuggestions"], control: <Switch label="Search suggestions" checked={st.searchSuggestions} onChange={(v) => set({ searchSuggestions: v })} /> },
 		{ id: "startup", section: "browsing", label: "On startup", keys: "session restore homepage", reset: ["startup", "startupUrl"], control: <Select label="On startup" value={st.startup} onChange={(v) => set({ startup: v })} options={[{ value: "restore", label: "Restore last session" }, { value: "home", label: "Open the home page" }, { value: "url", label: "Open a page" }]} /> },
-		...(st.startup === "url" ? [{ id: "startupurl", section: "browsing", label: "Startup page", keys: "homepage", control: <input value={st.startupUrl} onChange={(e) => set({ startupUrl: e.target.value.slice(0, 2000) })} placeholder="https://en.wikipedia.org" aria-label="Startup page address" className="h-8 w-64 rounded-[var(--radius-sm)] bg-umbra-2 px-2.5 font-mono text-[12px] outline-none hairline focus:bg-penumbra" /> } as Row] : []),
+		...(st.startup === "url" ? [{ id: "startupurl", section: "browsing", label: "Startup page", keys: "homepage", control: <input value={st.startupUrl} onChange={(e) => set({ startupUrl: e.target.value.slice(0, 2000) })} placeholder="https://en.wikipedia.org" aria-label="Startup page address" className="h-8 w-64 rounded-[var(--radius-sm)] bg-umbra-2 px-2.5 font-mono text-[length:calc(12px*var(--text,1))] outline-none hairline focus:bg-penumbra" /> } as Row] : []),
 		{ id: "vtabs", section: "browsing", label: "Vertical tabs", keys: "sidebar", reset: ["verticalTabs"], control: <Switch label="Vertical tabs" checked={st.verticalTabs} onChange={(v) => set({ verticalTabs: v })} /> },
 		{ id: "bmbar", section: "browsing", label: "Bookmarks bar", reset: ["showBookmarksBar"], control: <Switch label="Bookmarks bar" checked={st.showBookmarksBar} onChange={(v) => set({ showBookmarksBar: v })} /> },
 		{ id: "closemany", section: "browsing", label: "Confirm before closing many tabs", keys: "tab behavior", reset: ["confirmCloseMany"], control: <Switch label="Confirm closing" checked={st.confirmCloseMany} onChange={(v) => set({ confirmCloseMany: v })} /> },
@@ -251,7 +257,7 @@ function useRows(): Row[] {
 		{ id: "keephistory", section: "privacy", label: "Save browsing history", reset: ["keepHistory"], control: <Switch label="Save history" checked={st.keepHistory} onChange={(v) => set({ keepHistory: v })} /> },
 		{ id: "keepsearch", section: "privacy", label: "Save search history", reset: ["keepSearchHistory"], control: <Switch label="Save searches" checked={st.keepSearchHistory} onChange={(v) => set({ keepSearchHistory: v })} /> },
 		{ id: "retention", section: "privacy", label: "Keep history for", keys: "retention delete", reset: ["historyRetentionDays"], control: <Select label="Keep history for" value={String(st.historyRetentionDays) as "0"} onChange={(v) => set({ historyRetentionDays: Number(v) })} options={[{ value: "1" as "0", label: "1 day" }, { value: "7" as "0", label: "7 days" }, { value: "30" as "0", label: "30 days" }, { value: "90" as "0", label: "90 days" }, { value: "0", label: "Forever" }]} /> },
-		{ id: "clearhist", section: "privacy", label: "Clear browsing history", control: <button className={btn} onClick={() => confirm("Clear all browsing history?") && (s().clearHistory(), toast("History cleared"))}><Trash2 size={13} /> Clear history</button> },
+		{ id: "clearhist", section: "privacy", label: "Clear browsing history", control: <button className={btn} onClick={() => withUndo(["history"], () => s().clearHistory(), "History cleared")}><Trash2 size={13} /> Clear history</button> },
 		{ id: "clearsearch", section: "privacy", label: "Clear search history", control: <button className={btn} onClick={() => (s().clearSearchHistory(), toast("Search history cleared"))}><Trash2 size={13} /> Clear searches</button> },
 		{ id: "clearsession", section: "privacy", label: "Clear site data", desc: "Removes cookies, caches and storage that proxied sites saved. You'll be signed out of sites.", keys: "cookies cache session", control: <button className={btn} onClick={async () => { await clearProxyData(); toast("Site data cleared", { kind: "success" }); }}><Trash2 size={13} /> Clear site data</button> },
 		{ id: "sessions", section: "privacy", label: "Saved session", desc: `${useStore.getState().tabs.filter((t) => !t.private).length} tabs will be restored next time. Private tabs are never saved.`, keys: "session management restore", control: <button className={btn} onClick={() => { useStore.setState({ closed: [] }); set({ startup: "home" }); toast("Session won't be restored"); }}>Forget session</button> },
@@ -265,7 +271,11 @@ function useRows(): Row[] {
 		{ id: "globeq", section: "performance", label: "Globe detail", keys: "graphics", control: <Segmented label="Globe detail" value={st.graphics.globeQuality} onChange={(v) => gfx({ globeQuality: v })} options={[{ value: "low", label: "Low" }, { value: "medium", label: "Medium" }, { value: "high", label: "High" }, { value: "ultra", label: "Ultra" }]} /> },
 		{ id: "dpr", section: "performance", label: "Render resolution", keys: "graphics pixel ratio", control: <Slider label="Render resolution" min={0.75} max={2} step={0.25} value={st.graphics.dpr} onChange={(v) => gfx({ dpr: v })} format={(v) => `${v}x`} /> },
 		{ id: "adapt", section: "performance", label: "Adapt automatically", desc: "Lowers render resolution when frames slow down, then steps the preset down if that isn't enough.", control: <Switch label="Adapt automatically" checked={st.graphics.autoAdapt} onChange={(v) => set({ graphics: { ...st.graphics, autoAdapt: v } })} /> },
-		{ id: "reduced", section: "performance", label: "Reduced motion", keys: "animation accessibility", reset: ["reducedMotion"], control: <Segmented label="Reduced motion" value={st.reducedMotion} onChange={(v) => set({ reducedMotion: v })} options={[{ value: "system", label: "System" }, { value: "on", label: "On" }, { value: "off", label: "Off" }]} /> },
+		{ id: "datasaver", section: "performance", label: "Data saver", desc: "Uses less data: wallpapers hold a still frame, the Workshop shows stills instead of video previews, address bar suggestions are off, and weather updates only when you ask. Automatic follows your browser's Save-Data setting. Sites you visit load as usual.", keys: "mobile data metered bandwidth save", reset: ["dataSaver"], control: <Segmented label="Data saver" value={st.dataSaver} onChange={(v) => set({ dataSaver: v })} options={[{ value: "auto", label: "Automatic" }, { value: "on", label: "On" }, { value: "off", label: "Off" }]} /> },
+		{ id: "textsize", section: "accessibility", label: "Text size", desc: "Makes Shirasaya's text larger or smaller without changing anything else. To change websites' text, use page zoom (Ctrl and +).", keys: "font large small read", reset: ["textScale"], control: <Slider label="Text size" min={0.85} max={1.5} step={0.05} value={st.textScale} onChange={(v) => set({ textScale: v })} format={(v) => `${Math.round(v * 100)}%`} /> },
+		{ id: "contrast", section: "accessibility", label: "High contrast", desc: "Brighter secondary text and lines, solid panels instead of glass, and a strong outline on whatever has keyboard focus. System follows your device's contrast setting.", keys: "vision low visibility outline focus", reset: ["contrast"], control: <Segmented label="High contrast" value={st.contrast} onChange={(v) => set({ contrast: v })} options={[{ value: "system", label: "System" }, { value: "high", label: "On" }, { value: "normal", label: "Off" }]} /> },
+		{ id: "keyboard", section: "accessibility", label: "Keyboard", desc: "Tab and Shift+Tab reach every control; Enter or Space presses it and Escape closes panels. Ctrl+K opens the command palette, and every shortcut can be changed under Browsing.", keys: "keyboard navigation shortcuts focus", control: null },
+		{ id: "reduced", section: "accessibility", label: "Reduced motion", keys: "animation accessibility", reset: ["reducedMotion"], control: <Segmented label="Reduced motion" value={st.reducedMotion} onChange={(v) => set({ reducedMotion: v })} options={[{ value: "system", label: "System" }, { value: "on", label: "On" }, { value: "off", label: "Off" }]} /> },
 		{ id: "suspend", section: "performance", label: "Suspend background tabs after", desc: "Suspended tabs free their memory and reload when you return to them.", keys: "memory sleep", reset: ["suspendAfterMin"], control: <Select label="Suspend tabs" value={String(st.suspendAfterMin) as "0"} onChange={(v) => set({ suspendAfterMin: Number(v) })} options={[{ value: "5" as "0", label: "5 minutes" }, { value: "15" as "0", label: "15 minutes" }, { value: "30" as "0", label: "30 minutes" }, { value: "60" as "0", label: "1 hour" }, { value: "0", label: "Never" }]} /> },
 
 		// Advanced
@@ -281,10 +291,10 @@ function useRows(): Row[] {
 			id: "export",
 			section: "advanced",
 			label: "Export settings",
-			desc: "Settings, shortcuts and bookmarks as a JSON file. History is not included.",
+			desc: "Settings, shortcuts, bookmarks, your themes and widgets as a JSON file. History is not included.",
 			keys: "backup",
 			control: (
-				<button className={btn} onClick={() => { const { settings, shortcuts, bookmarks } = s(); downloadFile("equinox-settings.json", JSON.stringify({ app: "equinox", version: 1, settings, shortcuts, bookmarks }, null, 2), "application/json"); }}>
+				<button className={btn} onClick={() => { const { settings, shortcuts, bookmarks, customThemes } = s(); const { open, order, notes, todos, events, place, unit, zone } = useWidgets.getState(); downloadFile("shirasaya-settings.json", JSON.stringify({ app: "shirasaya", version: 2, settings, shortcuts, bookmarks, customThemes, widgets: { open, order, notes, todos, events, place, unit, zone } }, null, 2), "application/json"); }}>
 					<Download size={13} /> Export
 				</button>
 			),
@@ -306,11 +316,21 @@ function useRows(): Row[] {
 							if (!f) return;
 							try {
 								const d = JSON.parse(await f.text());
-								if (d.app !== "equinox") throw new Error();
+								// Files from before the rename say "equinox".
+								if (d.app !== "shirasaya" && d.app !== "equinox") throw new Error();
 								const clean: Partial<S> = Object.fromEntries(Object.entries(d.settings || {}).filter(([k]) => k in DEFAULT_SETTINGS));
 								set(clean);
 								if (Array.isArray(d.shortcuts)) s().setShortcuts(d.shortcuts.filter((x: { url?: string }) => typeof x.url === "string" && /^https?:/.test(x.url)));
 								if (Array.isArray(d.bookmarks)) s().setBookmarks(d.bookmarks.filter((x: { url?: string }) => typeof x.url === "string" && /^https?:/.test(x.url)));
+								if (Array.isArray(d.customThemes))
+									for (const t of d.customThemes.slice(0, 40) as ThemeDef[]) {
+										try {
+											if (typeof t?.id === "string" && typeof t.name === "string") s().saveTheme({ id: t.id.slice(0, 40), name: t.name.slice(0, 40), values: sanitizeThemeValues(t.values) });
+										} catch {
+											/* skip a theme that doesn't validate */
+										}
+									}
+								if (d.widgets && typeof d.widgets === "object") importWidgets(d.widgets);
 								toast("Settings imported", { kind: "success" });
 							} catch {
 								toast("That file isn't a Shirasaya settings export", { kind: "error" });
@@ -320,6 +340,7 @@ function useRows(): Row[] {
 				</label>
 			),
 		},
+		{ id: "profiles", section: "profiles", label: "Profiles", desc: "Each profile has its own settings, tabs, history, bookmarks, shortcuts, widgets, AI chats and backups. Site cookies and sign-ins, saved wallpapers and the downloads list are shared by every profile in this browser. Switching reloads Shirasaya.", keys: "profile person account user switch", control: <ProfilesBlock /> },
 		{ id: "autobackup", section: "advanced", label: "Automatic settings backup", desc: "Keeps the last 5 copies of your settings, shortcuts and bookmarks in this browser, saved once a day.", keys: "backup restore", reset: ["autoBackup"], control: <Switch label="Automatic backup" checked={st.autoBackup} onChange={(v) => set({ autoBackup: v })} /> },
 		{ id: "backups", section: "advanced", label: "Restore a backup", keys: "backup restore", control: <BackupList /> },
 		{ id: "resetall", section: "advanced", label: "Reset all settings", desc: "Keeps your history, bookmarks and shortcuts.", control: <button className={btn} onClick={() => confirm("Reset every setting to its default?") && (s().resetSettings(), toast("Settings reset"))}><RotateCcw size={13} /> Reset settings</button> },
@@ -327,9 +348,96 @@ function useRows(): Row[] {
 	];
 }
 
+/** Restores widget data from an export, keeping only values of the expected shape. */
+function importWidgets(w: Record<string, unknown>) {
+	const str = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max) : undefined);
+	const arr = <T,>(v: unknown, ok: (x: Record<string, unknown>) => T | null) => (Array.isArray(v) ? (v.map((x) => (x && typeof x === "object" ? ok(x as Record<string, unknown>) : null)).filter(Boolean) as T[]) : undefined);
+	const kinds = ["clock", "weather", "notes", "todo", "timer", "calendar", "music"];
+	const patch = {
+		open: typeof w.open === "boolean" ? w.open : undefined,
+		order: Array.isArray(w.order) ? [...new Set(w.order.filter((k) => kinds.includes(k as string)))] : undefined,
+		notes: str(w.notes, 20_000),
+		todos: arr(w.todos, (x) => (typeof x.text === "string" ? { id: str(x.id, 20) || Math.random().toString(36).slice(2), text: x.text.slice(0, 200), done: !!x.done } : null)),
+		events: arr(w.events, (x) => (typeof x.text === "string" && /^\d{4}-\d{2}-\d{2}$/.test(String(x.date)) ? { id: str(x.id, 20) || Math.random().toString(36).slice(2), date: String(x.date), time: /^\d{2}:\d{2}$/.test(String(x.time)) ? String(x.time) : "", text: x.text.slice(0, 120) } : null)),
+		place: str(w.place, 80),
+		unit: w.unit === "f" || w.unit === "c" ? w.unit : undefined,
+		zone: str(w.zone, 64),
+	};
+	useWidgets.getState().set(Object.fromEntries(Object.entries(patch).filter(([, v]) => v !== undefined)) as never);
+}
+
+const profileBtn = "flex h-8 items-center gap-2 rounded-[var(--radius-sm)] px-3 text-[length:calc(12.5px*var(--text,1))] hairline hover:bg-umbra-2";
+
+function ProfilesBlock() {
+	const btn = profileBtn;
+	const [reg, setReg] = useState(listProfiles);
+	const [name, setName] = useState("");
+	const [editing, setEditing] = useState<string | null>(null);
+	const refresh = () => setReg(listProfiles());
+	return (
+		<div className="flex w-full max-w-[420px] flex-col gap-1.5">
+			<ul className="flex flex-col gap-1" aria-label="Profiles">
+				{reg.list.map((p) => (
+					<li key={p.id} className="flex items-center gap-2 rounded-[var(--radius-sm)] bg-umbra-2 px-2.5 py-1.5 hairline">
+						{editing === p.id ? (
+							<input autoFocus defaultValue={p.name} maxLength={32} aria-label={`New name for ${p.name}`} onBlur={(e) => (renameProfile(p.id, e.target.value), setEditing(null), refresh())} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} className="h-7 min-w-0 flex-1 rounded-[var(--radius-xs)] bg-penumbra px-2 text-[length:calc(12.5px*var(--text,1))] outline-none" />
+						) : (
+							<span className="min-w-0 flex-1 truncate text-[length:calc(12.5px*var(--text,1))] text-corona">{p.name}</span>
+						)}
+						{p.id === ACTIVE_PROFILE ? (
+							<span className="flex items-center gap-1 text-[length:calc(11.5px*var(--text,1))] text-mute">
+								<Check size={12} /> In use
+							</span>
+						) : (
+							<button className={btn} onClick={() => switchProfile(p.id)}>
+								Switch
+							</button>
+						)}
+						<button className={btn} onClick={() => setEditing(p.id)} aria-label={`Rename ${p.name}`}>
+							Rename
+						</button>
+						{p.id !== "main" && p.id !== ACTIVE_PROFILE && (
+							<button
+								className={`${btn} text-danger`}
+								aria-label={`Delete ${p.name}`}
+								onClick={() => {
+									if (!confirm(`Delete the profile ${p.name} and its settings, tabs, history, bookmarks and widgets? This can't be undone.`)) return;
+									deleteProfile(p.id);
+									refresh();
+									toast(`Deleted ${p.name}`);
+								}}
+							>
+								<Trash2 size={13} />
+							</button>
+						)}
+					</li>
+				))}
+			</ul>
+			<form
+				className="flex gap-1.5"
+				onSubmit={(e) => {
+					e.preventDefault();
+					try {
+						const p = createProfile(name);
+						setName("");
+						switchProfile(p.id);
+					} catch (err) {
+						toast((err as Error).message, { kind: "error" });
+					}
+				}}
+			>
+				<input value={name} onChange={(e) => setName(e.target.value)} maxLength={32} placeholder="New profile name" aria-label="New profile name" className="h-8 min-w-0 flex-1 rounded-[var(--radius-sm)] bg-umbra-2 px-2.5 text-[length:calc(12.5px*var(--text,1))] outline-none hairline focus:bg-penumbra" />
+				<button type="submit" className={btn}>
+					Create and switch
+				</button>
+			</form>
+		</div>
+	);
+}
+
 function BackupList() {
 	const [list] = useState(() => listBackups());
-	if (!list.length) return <span className="text-[12px] text-mute">No backups yet</span>;
+	if (!list.length) return <span className="text-[length:calc(12px*var(--text,1))] text-mute">No backups yet</span>;
 	return (
 		<Select
 			label="Restore a backup"
@@ -361,14 +469,14 @@ export function SettingsPanel({ open, onClose }: { open: boolean; onClose: () =>
 				<nav className="flex shrink-0 gap-0.5 overflow-x-auto border-b border-line p-2 sm:w-52 sm:flex-col sm:border-b-0 sm:border-r" aria-label="Settings sections">
 					<label className="mb-2 hidden h-8 items-center gap-2 rounded-[var(--radius-sm)] bg-umbra-2 px-2.5 hairline focus-within:bg-penumbra sm:flex">
 						<Search size={13} className="text-mute" />
-						<input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search settings" aria-label="Search settings" className="w-full bg-transparent text-[12.5px] outline-none placeholder:text-mute" />
+						<input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search settings" aria-label="Search settings" className="w-full bg-transparent text-[length:calc(12.5px*var(--text,1))] outline-none placeholder:text-mute" />
 					</label>
 					{SECTIONS.map((s) => (
 						<button
 							key={s.id}
 							onClick={() => (setUI({ settingsSection: s.id }), setQ(""))}
 							aria-current={!lq && section === s.id}
-							className={`relative flex h-8 shrink-0 items-center gap-2.5 rounded-[var(--radius-sm)] px-2.5 text-[12.5px] ${!lq && section === s.id ? "text-corona" : "text-silver hover:text-corona"}`}
+							className={`relative flex h-8 shrink-0 items-center gap-2.5 rounded-[var(--radius-sm)] px-2.5 text-[length:calc(12.5px*var(--text,1))] ${!lq && section === s.id ? "text-corona" : "text-silver hover:text-corona"}`}
 						>
 							{!lq && section === s.id && <motion.span layoutId="settings-nav" transition={{ type: "spring", stiffness: 500, damping: 40 }} className="absolute inset-0 rounded-[var(--radius-sm)] bg-penumbra" />}
 							<s.icon size={14} strokeWidth={1.75} className="relative" />
@@ -379,22 +487,22 @@ export function SettingsPanel({ open, onClose }: { open: boolean; onClose: () =>
 				<div className="min-h-0 flex-1 overflow-y-auto">
 					<label className="flex h-10 items-center gap-2 border-b border-line px-4 sm:hidden">
 						<Search size={13} className="text-mute" />
-						<input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search settings" aria-label="Search settings" className="w-full bg-transparent text-[13px] outline-none" />
+						<input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search settings" aria-label="Search settings" className="w-full bg-transparent text-[length:calc(13px*var(--text,1))] outline-none" />
 					</label>
 					<AnimatePresence mode="wait">
 						<motion.div key={lq ? "search" : section} initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0, transition: { duration: 0.2, ease: [0.16, 1, 0.3, 1] } }} exit={{ opacity: 0, x: -6, transition: { duration: 0.1 } }} className="p-4 sm:p-6">
-							{visible.length === 0 && <p className="py-10 text-center text-[13px] text-mute">No settings match “{q}”.</p>}
+							{visible.length === 0 && <p className="py-10 text-center text-[length:calc(13px*var(--text,1))] text-mute">No settings match “{q}”.</p>}
 							{visible.map((r) =>
 								r.id === "preview" ? (
 									<Preview key="preview" />
 								) : (
 									<div key={r.id} className="flex flex-col gap-2 border-b border-line/70 py-3.5 last:border-0 sm:flex-row sm:items-center sm:gap-6">
 										<div className="min-w-0 flex-1">
-											<div className="flex items-center gap-2 text-[13px]">
+											<div className="flex items-center gap-2 text-[length:calc(13px*var(--text,1))]">
 												{r.label}
-												{lq && <span className="text-[11px] text-mute">{SECTIONS.find((s) => s.id === r.section)?.label}</span>}
+												{lq && <span className="text-[length:calc(11px*var(--text,1))] text-mute">{SECTIONS.find((s) => s.id === r.section)?.label}</span>}
 											</div>
-											{r.desc && <p className="mt-0.5 max-w-[56ch] text-[12px] leading-relaxed text-mute">{r.desc}</p>}
+											{r.desc && <p className="mt-0.5 max-w-[56ch] text-[length:calc(12px*var(--text,1))] leading-relaxed text-mute">{r.desc}</p>}
 										</div>
 										<div className="flex shrink-0 items-center gap-2">
 											{r.control}

@@ -156,7 +156,7 @@ function ZoomBadge({ url }: { url: string }) {
 	const z = useStore((s) => s.siteZoom[hostOf(url)]);
 	if (!z || z === 1) return null;
 	return (
-		<motion.button initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={spring.bouncy} onClick={() => pageZoom(null)} className="h-6 shrink-0 rounded-[calc(6px*var(--corner,1))] bg-penumbra px-1.5 text-[11px] tabular-nums text-silver hover:text-corona" aria-label={`Page zoom ${Math.round(z * 100)}%. Reset`}>
+		<motion.button initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={spring.bouncy} onClick={() => pageZoom(null)} className="h-6 shrink-0 rounded-[calc(6px*var(--corner,1))] bg-penumbra px-1.5 text-[length:calc(11px*var(--text,1))] tabular-nums text-silver hover:text-corona" aria-label={`Page zoom ${Math.round(z * 100)}%. Reset`}>
 			{Math.round(z * 100)}%
 		</motion.button>
 	);
@@ -183,7 +183,7 @@ export function AddressBar() {
 			<div className="mx-1.5 flex min-w-0 flex-1 items-center gap-1">
 				{tab.private && (
 					<Tooltip label="Private tab: not saved to history, cookies discarded when closed">
-						<span className="flex h-6 items-center gap-1 rounded-[calc(5px*var(--corner,1))] bg-private/12 px-1.5 text-[11.5px] text-private" tabIndex={0}>
+						<span className="flex h-6 items-center gap-1 rounded-[calc(5px*var(--corner,1))] bg-private/12 px-1.5 text-[length:calc(11.5px*var(--text,1))] text-private" tabIndex={0}>
 							<EyeOff size={12} /> <span className="hidden md:inline">Private</span>
 						</span>
 					</Tooltip>
@@ -225,7 +225,7 @@ export function BookmarksBar() {
 	const remove = useStore((s) => s.removeBookmark);
 	if (!bookmarks.length && !other.length) return null;
 	return (
-		<div className="no-scrollbar flex h-8 items-center gap-0.5 overflow-x-auto px-2 text-[12px]">
+		<div className="no-scrollbar flex h-8 items-center gap-0.5 overflow-x-auto px-2 text-[length:calc(12px*var(--text,1))]">
 			{bookmarks.map((b) => (
 				<button
 					key={b.id}
@@ -287,9 +287,9 @@ export function FindBar() {
 						}}
 						placeholder="Find in page"
 						aria-label="Find in page"
-						className="w-48 bg-transparent px-1 text-[13px] outline-none placeholder:text-mute"
+						className="w-48 bg-transparent px-1 text-[length:calc(13px*var(--text,1))] outline-none placeholder:text-mute"
 					/>
-					<span className="w-24 text-[11px] text-mute">{result === null ? "Not supported here" : result === false ? "No matches" : ""}</span>
+					<span className="w-24 text-[length:calc(11px*var(--text,1))] text-mute">{result === null ? "Not supported here" : result === false ? "No matches" : ""}</span>
 					<IconButton icon={ChevronUp} label="Previous match" onClick={() => run(true)} />
 					<IconButton icon={ChevronDown} label="Next match" onClick={() => run(false)} />
 					<IconButton icon={X} label="Close find" onClick={() => setUI({ findOpen: false })} />

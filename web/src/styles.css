@@ -419,3 +419,12 @@ html[data-light][data-surface="liquid"] .lg.lg-dense {
 html[data-capturing] [data-toaster] {
 	visibility: hidden;
 }
+
+/* High contrast (App.tsx also brightens muted text and lines, and makes surfaces solid). */
+html[data-contrast="high"] :focus-visible {
+	outline: 2px solid var(--color-corona) !important;
+	outline-offset: 2px;
+}
+html[data-contrast="high"] .home-scrim {
+	background: rgb(0 0 0 / 0.55);
+}

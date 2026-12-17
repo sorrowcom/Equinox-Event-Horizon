@@ -2,6 +2,7 @@
 // reorder it (or use the arrows), add and remove cards, and close the column to give the wallpaper
 // back. Clock, weather, notes, to-do, timer, calendar and music.
 import { AnimatePresence, Reorder, motion, useDragControls } from "motion/react";
+import { dataSaverOn } from "../lib/perf";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { GripVertical, ChevronUp, ChevronDown, X, Plus, Trash2, Play, Pause, RotateCcw, ChevronLeft, ChevronRight, Volume2, VolumeX, FolderOpen, SkipForward, MapPin, RefreshCw } from "lucide-react";
 import { useWidgets, WIDGET_NAMES, ALL_WIDGETS, type WidgetKind, type Todo, type CalEvent } from "./widgetState";
@@ -12,9 +13,9 @@ import { toast } from "../components/ui/toast";
 import { spring } from "../lib/motion";
 
 const uid = () => Math.random().toString(36).slice(2, 10);
-const field = "h-8 min-w-0 rounded-[var(--radius-sm)] bg-umbra-2/80 px-2.5 text-[12.5px] text-corona outline-none hairline placeholder:text-mute focus:bg-penumbra";
+const field = "h-8 min-w-0 rounded-[var(--radius-sm)] bg-umbra-2/80 px-2.5 text-[length:calc(12.5px*var(--text,1))] text-corona outline-none hairline placeholder:text-mute focus:bg-penumbra";
 const iconBtn = "grid size-7 shrink-0 place-items-center rounded-[var(--radius-sm)] text-mute transition-colors hover:bg-umbra-2 hover:text-corona disabled:opacity-30";
-const small = "flex h-7 items-center gap-1.5 rounded-[var(--radius-sm)] px-2 text-[12px] text-silver hairline transition-colors hover:bg-umbra-2 hover:text-corona disabled:opacity-40";
+const small = "flex h-7 items-center gap-1.5 rounded-[var(--radius-sm)] px-2 text-[length:calc(12px*var(--text,1))] text-silver hairline transition-colors hover:bg-umbra-2 hover:text-corona disabled:opacity-40";
 
 /** Re-renders every `ms`, aligned to the clock, for time displays. */
 function useNow(ms: number) {
@@ -39,13 +40,13 @@ function ClockWidget() {
 	const city = (z: string) => z.split("/").pop()!.replace(/_/g, " ");
 	return (
 		<div>
-			<p className="font-mono text-[34px] leading-none tracking-[-0.02em] text-corona tabular-nums">{now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" })}</p>
-			<p className="mt-1.5 text-[12.5px] text-silver">{now.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
+			<p className="font-mono text-[length:calc(34px*var(--text,1))] leading-none tracking-[-0.02em] text-corona tabular-nums">{now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" })}</p>
+			<p className="mt-1.5 text-[length:calc(12.5px*var(--text,1))] text-silver">{now.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
 			<div className="mt-3 flex items-center gap-2 border-t border-line pt-3">
 				{zone ? (
 					<>
-						<span className="min-w-0 flex-1 truncate text-[12.5px] text-silver">{city(zone)}</span>
-						<span className="font-mono text-[13px] text-corona tabular-nums">{now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", timeZone: zone })}</span>
+						<span className="min-w-0 flex-1 truncate text-[length:calc(12.5px*var(--text,1))] text-silver">{city(zone)}</span>
+						<span className="font-mono text-[length:calc(13px*var(--text,1))] text-corona tabular-nums">{now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", timeZone: zone })}</span>
 						<button onClick={() => set({ zone: "" })} aria-label={`Remove ${city(zone)}`} className={iconBtn}>
 							<X size={12} />
 						</button>
@@ -110,7 +111,7 @@ function WeatherWidget() {
 	};
 	useEffect(() => {
 		void load();
-		const t = setInterval(() => document.visibilityState === "visible" && void load(), 30 * 60_000);
+		const t = setInterval(() => document.visibilityState === "visible" && !dataSaverOn() && void load(), 30 * 60_000);
 		return () => clearInterval(t);
 	}, [place]); // eslint-disable-line react-hooks/exhaustive-deps
 	const deg = (c: number | null) => (c === null ? "–" : `${Math.round(unit === "f" ? (c * 9) / 5 + 32 : c)}°`);
@@ -123,7 +124,7 @@ function WeatherWidget() {
 				}}
 				className="flex flex-col gap-2"
 			>
-				<label className="text-[12.5px] text-silver" htmlFor="wx-place">
+				<label className="text-[length:calc(12.5px*var(--text,1))] text-silver" htmlFor="wx-place">
 					Which town or city?
 				</label>
 				<div className="flex gap-2">
@@ -132,8 +133,8 @@ function WeatherWidget() {
 						<MapPin size={12} /> {loading ? "Finding…" : "Show"}
 					</button>
 				</div>
-				{error && <p className="text-[12px] text-danger">{error}</p>}
-				<p className="text-[11.5px] text-mute">Forecasts come from Open-Meteo through this Shirasaya server. Shirasaya never asks for your location.</p>
+				{error && <p className="text-[length:calc(12px*var(--text,1))] text-danger">{error}</p>}
+				<p className="text-[length:calc(11.5px*var(--text,1))] text-mute">Forecasts come from Open-Meteo through this Shirasaya server. Shirasaya never asks for your location.</p>
 			</form>
 		);
 	return (
@@ -141,24 +142,24 @@ function WeatherWidget() {
 			{data ? (
 				<>
 					<div className="flex items-end justify-between gap-3">
-						<p className="font-mono text-[38px] leading-none text-corona">{deg(data.current.temp)}</p>
+						<p className="font-mono text-[length:calc(38px*var(--text,1))] leading-none text-corona">{deg(data.current.temp)}</p>
 						<div className="min-w-0 text-right">
-							<p className="text-[13px] text-corona">{describe(data.current.code)}</p>
-							<p className="truncate text-[11.5px] text-mute">{data.place}</p>
+							<p className="text-[length:calc(13px*var(--text,1))] text-corona">{describe(data.current.code)}</p>
+							<p className="truncate text-[length:calc(11.5px*var(--text,1))] text-mute">{data.place}</p>
 						</div>
 					</div>
 					<ul className="mt-3 grid grid-cols-4 gap-1 border-t border-line pt-3 text-center">
 						{data.daily.map((d, i) => (
 							<li key={d.date} className="flex flex-col gap-0.5">
-								<span className="text-[11px] text-mute">{i === 0 ? "Today" : new Date(`${d.date}T12:00`).toLocaleDateString([], { weekday: "short" })}</span>
-								<span className="text-[12.5px] text-corona">{deg(d.max)}</span>
-								<span className="text-[11.5px] text-mute">{deg(d.min)}</span>
+								<span className="text-[length:calc(11px*var(--text,1))] text-mute">{i === 0 ? "Today" : new Date(`${d.date}T12:00`).toLocaleDateString([], { weekday: "short" })}</span>
+								<span className="text-[length:calc(12.5px*var(--text,1))] text-corona">{deg(d.max)}</span>
+								<span className="text-[length:calc(11.5px*var(--text,1))] text-mute">{deg(d.min)}</span>
 							</li>
 						))}
 					</ul>
 				</>
 			) : (
-				<p className="text-[12.5px] text-mute">{error || "Loading the weather…"}</p>
+				<p className="text-[length:calc(12.5px*var(--text,1))] text-mute">{error || "Loading the weather…"}</p>
 			)}
 			<div className="mt-3 flex items-center gap-1.5">
 				<button onClick={() => set({ unit: unit === "c" ? "f" : "c" })} className={small} aria-label={`Show ${unit === "c" ? "Fahrenheit" : "Celsius"}`}>
@@ -182,8 +183,8 @@ function NotesWidget() {
 	const set = useWidgets((s) => s.set);
 	return (
 		<div>
-			<textarea value={notes} onChange={(e) => set({ notes: e.target.value.slice(0, 20_000) })} rows={6} placeholder="Write anything. It saves as you type and stays in this browser." aria-label="Notes" className="w-full resize-y rounded-[var(--radius-sm)] bg-umbra-2/60 p-2.5 text-[13px] leading-relaxed text-corona outline-none hairline placeholder:text-mute focus:bg-penumbra" />
-			<p className="mt-1 text-right text-[11px] text-mute">{notes.length ? `${notes.trim().split(/\s+/).filter(Boolean).length} words` : "Saved in this browser"}</p>
+			<textarea value={notes} onChange={(e) => set({ notes: e.target.value.slice(0, 20_000) })} rows={6} placeholder="Write anything. It saves as you type and stays in this browser." aria-label="Notes" className="w-full resize-y rounded-[var(--radius-sm)] bg-umbra-2/60 p-2.5 text-[length:calc(13px*var(--text,1))] leading-relaxed text-corona outline-none hairline placeholder:text-mute focus:bg-penumbra" />
+			<p className="mt-1 text-right text-[length:calc(11px*var(--text,1))] text-mute">{notes.length ? `${notes.trim().split(/\s+/).filter(Boolean).length} words` : "Saved in this browser"}</p>
 		</div>
 	);
 }
@@ -223,7 +224,7 @@ function TodoWidget() {
 					{todos.map((t) => (
 						<li key={t.id} className="group flex items-center gap-2 rounded-[var(--radius-sm)] px-1 py-1 hover:bg-umbra-2/60">
 							<input type="checkbox" checked={t.done} onChange={() => put(todos.map((x) => (x.id === t.id ? { ...x, done: !x.done } : x)))} aria-label={t.text} className="size-3.5 shrink-0 accent-[var(--color-corona)]" />
-							<span className={`min-w-0 flex-1 break-words text-[13px] ${t.done ? "text-mute line-through" : "text-corona"}`}>{t.text}</span>
+							<span className={`min-w-0 flex-1 break-words text-[length:calc(13px*var(--text,1))] ${t.done ? "text-mute line-through" : "text-corona"}`}>{t.text}</span>
 							<button onClick={() => remove(t)} aria-label={`Delete ${t.text}`} className={`${iconBtn} opacity-0 group-hover:opacity-100 focus:opacity-100`}>
 								<Trash2 size={12} />
 							</button>
@@ -231,7 +232,7 @@ function TodoWidget() {
 					))}
 				</ul>
 			) : (
-				<p className="mt-3 text-[12px] text-mute">Nothing to do. Add a task above.</p>
+				<p className="mt-3 text-[length:calc(12px*var(--text,1))] text-mute">Nothing to do. Add a task above.</p>
 			)}
 			{done > 0 && (
 				<button
@@ -273,7 +274,7 @@ function TimerWidget() {
 	return (
 		<div>
 			<div className="relative">
-				<p className="font-mono text-[34px] leading-none text-corona tabular-nums" aria-live="off">
+				<p className="font-mono text-[length:calc(34px*var(--text,1))] leading-none text-corona tabular-nums" aria-live="off">
 					{fmt(left)}
 				</p>
 				<div className="mt-3 h-1 overflow-hidden rounded-full bg-penumbra">
@@ -301,14 +302,14 @@ function TimerWidget() {
 							{m} min
 						</button>
 					))}
-					<label className="flex items-center gap-1.5 text-[12px] text-mute">
+					<label className="flex items-center gap-1.5 text-[length:calc(12px*var(--text,1))] text-mute">
 						<input type="number" min={1} max={600} defaultValue={Math.round(timer.length / 60_000)} onChange={(e) => Number(e.target.value) > 0 && setLength(Math.min(600, Number(e.target.value)))} aria-label="Minutes" className={`${field} w-16`} />
 						min
 					</label>
 					<input value={timer.label} onChange={(e) => put({ label: e.target.value.slice(0, 40) })} placeholder="Label (optional)" aria-label="Timer label" className={`${field} mt-1 w-full`} />
 				</div>
 			)}
-			<p className="mt-2 text-[11px] text-mute">Rings in Shirasaya even while you browse, as long as it's open.</p>
+			<p className="mt-2 text-[length:calc(11px*var(--text,1))] text-mute">Rings in Shirasaya even while you browse, as long as it's open.</p>
 		</div>
 	);
 }
@@ -344,14 +345,14 @@ function CalendarWidget() {
 				<button onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))} aria-label="Previous month" className={iconBtn}>
 					<ChevronLeft size={14} />
 				</button>
-				<p className="text-[13px] font-medium text-corona">{month.toLocaleDateString([], { month: "long", year: "numeric" })}</p>
+				<p className="text-[length:calc(13px*var(--text,1))] font-medium text-corona">{month.toLocaleDateString([], { month: "long", year: "numeric" })}</p>
 				<button onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))} aria-label="Next month" className={iconBtn}>
 					<ChevronRight size={14} />
 				</button>
 			</div>
 			<div className="mt-2 grid grid-cols-7 gap-0.5 text-center" role="grid" aria-label="Days">
 				{weekdays.map((w, i) => (
-					<span key={i} className="pb-1 text-[10.5px] text-mute">
+					<span key={i} className="pb-1 text-[length:calc(10.5px*var(--text,1))] text-mute">
 						{w}
 					</span>
 				))}
@@ -361,7 +362,7 @@ function CalendarWidget() {
 				{[...Array(days)].map((_, i) => {
 					const d = iso(new Date(month.getFullYear(), month.getMonth(), i + 1));
 					return (
-						<button key={d} onClick={() => setDay(d)} aria-pressed={day === d} aria-label={`${new Date(`${d}T12:00`).toLocaleDateString([], { day: "numeric", month: "long" })}${has.has(d) ? ", has events" : ""}`} className={`relative grid h-7 place-items-center rounded-[var(--radius-xs)] text-[12px] tabular-nums transition-colors ${day === d ? "bg-corona text-void" : d === today ? "text-corona hairline" : "text-silver hover:bg-umbra-2"}`}>
+						<button key={d} onClick={() => setDay(d)} aria-pressed={day === d} aria-label={`${new Date(`${d}T12:00`).toLocaleDateString([], { day: "numeric", month: "long" })}${has.has(d) ? ", has events" : ""}`} className={`relative grid h-7 place-items-center rounded-[var(--radius-xs)] text-[length:calc(12px*var(--text,1))] tabular-nums transition-colors ${day === d ? "bg-corona text-void" : d === today ? "text-corona hairline" : "text-silver hover:bg-umbra-2"}`}>
 							{i + 1}
 							{has.has(d) && <span className={`absolute bottom-0.5 size-1 rounded-full ${day === d ? "bg-void" : "bg-corona"}`} />}
 						</button>
@@ -369,11 +370,11 @@ function CalendarWidget() {
 				})}
 			</div>
 			<div className="mt-3 border-t border-line pt-3">
-				<p className="text-[12px] text-mute">{new Date(`${day}T12:00`).toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" })}</p>
+				<p className="text-[length:calc(12px*var(--text,1))] text-mute">{new Date(`${day}T12:00`).toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" })}</p>
 				<ul className="mt-1 flex flex-col">
 					{dayEvents.map((ev) => (
-						<li key={ev.id} className="group flex items-center gap-2 py-0.5 text-[12.5px]">
-							<span className="w-11 shrink-0 font-mono text-[11.5px] text-mute">{ev.time || "All day"}</span>
+						<li key={ev.id} className="group flex items-center gap-2 py-0.5 text-[length:calc(12.5px*var(--text,1))]">
+							<span className="w-11 shrink-0 font-mono text-[length:calc(11.5px*var(--text,1))] text-mute">{ev.time || "All day"}</span>
 							<span className="min-w-0 flex-1 truncate text-corona">{ev.text}</span>
 							<button onClick={() => remove(ev)} aria-label={`Delete ${ev.text}`} className={`${iconBtn} opacity-0 group-hover:opacity-100 focus:opacity-100`}>
 								<Trash2 size={12} />
@@ -456,7 +457,7 @@ function MusicWidget() {
 	return (
 		<div className="flex flex-col gap-3">
 			<section>
-				<h4 className="text-[12px] text-mute">Playing in your tabs</h4>
+				<h4 className="text-[length:calc(12px*var(--text,1))] text-mute">Playing in your tabs</h4>
 				{media.length ? (
 					<ul className="mt-1.5 flex flex-col gap-1">
 						{media.map(({ tab, media: m }) => (
@@ -467,18 +468,18 @@ function MusicWidget() {
 								<button onClick={() => (m.muted = !m.muted, rerender((n) => n + 1))} aria-label={m.muted ? `Unmute ${tab.title}` : `Mute ${tab.title}`} className={iconBtn}>
 									{m.muted ? <VolumeX size={13} /> : <Volume2 size={13} />}
 								</button>
-								<button onClick={() => activate(tab.id)} className="min-w-0 flex-1 truncate text-left text-[12.5px] text-corona hover:underline" title="Go to this tab">
+								<button onClick={() => activate(tab.id)} className="min-w-0 flex-1 truncate text-left text-[length:calc(12.5px*var(--text,1))] text-corona hover:underline" title="Go to this tab">
 									{tab.title || hostOf(tab.url)}
 								</button>
 							</li>
 						))}
 					</ul>
 				) : (
-					<p className="mt-1 text-[12px] leading-relaxed text-mute">Nothing is playing in your tabs. Start music on a site and it shows here. Some players ignore outside controls; open their tab if so.</p>
+					<p className="mt-1 text-[length:calc(12px*var(--text,1))] leading-relaxed text-mute">Nothing is playing in your tabs. Start music on a site and it shows here. Some players ignore outside controls; open their tab if so.</p>
 				)}
 			</section>
 			<section className="border-t border-line pt-3">
-				<h4 className="text-[12px] text-mute">Your files</h4>
+				<h4 className="text-[length:calc(12px*var(--text,1))] text-mute">Your files</h4>
 				{player && playlist.length > 0 && (
 					<div className="mt-1.5 flex items-center gap-2">
 						<button onClick={() => (player.paused ? void player.play() : player.pause())} aria-label={player.paused ? "Play" : "Pause"} className={iconBtn}>
@@ -487,8 +488,8 @@ function MusicWidget() {
 						<button onClick={() => playIndex((current + 1) % playlist.length)} aria-label="Next file" className={iconBtn}>
 							<SkipForward size={13} />
 						</button>
-						<span className="min-w-0 flex-1 truncate text-[12.5px] text-corona">{playlist[current]?.name ?? "Ready"}</span>
-						<span className="text-[11px] text-mute">
+						<span className="min-w-0 flex-1 truncate text-[length:calc(12.5px*var(--text,1))] text-corona">{playlist[current]?.name ?? "Ready"}</span>
+						<span className="text-[length:calc(11px*var(--text,1))] text-mute">
 							{current + 1}/{playlist.length}
 						</span>
 					</div>
@@ -512,7 +513,7 @@ function MusicWidget() {
 						rerender((n) => n + 1);
 					}}
 				/>
-				<p className="mt-1.5 text-[11px] text-mute">Files play from your device and aren't uploaded. The list clears when you close Shirasaya.</p>
+				<p className="mt-1.5 text-[length:calc(11px*var(--text,1))] text-mute">Files play from your device and aren't uploaded. The list clears when you close Shirasaya.</p>
 			</section>
 		</div>
 	);
@@ -534,7 +535,7 @@ function Card({ kind, first, last }: { kind: WidgetKind; first: boolean; last: b
 					<button onPointerDown={(e) => controls.start(e)} aria-label={`Drag to move ${name}`} title="Drag to move" className={`${iconBtn} cursor-grab touch-none active:cursor-grabbing`}>
 						<GripVertical size={13} />
 					</button>
-					<h3 className="mr-auto text-[12px] font-medium text-silver">{name}</h3>
+					<h3 className="mr-auto text-[length:calc(12px*var(--text,1))] font-medium text-silver">{name}</h3>
 					<div className="flex opacity-0 transition-opacity focus-within:opacity-100 group-hover/card:opacity-100 [@media(hover:none)]:opacity-100">
 						<button onClick={() => move(kind, -1)} disabled={first} aria-label={`Move ${name} up`} className={iconBtn}>
 							<ChevronUp size={13} />
@@ -596,11 +597,11 @@ export function WidgetBoard({ visible }: { visible: boolean }) {
 								</button>
 							</div>
 						) : (
-							<button onClick={() => setAdding(true)} className="lg lg-dense flex h-10 w-full items-center justify-center gap-1.5 rounded-[var(--radius-lg)] border border-dashed border-line text-[12.5px] text-silver hover:text-corona">
+							<button onClick={() => setAdding(true)} className="lg lg-dense flex h-10 w-full items-center justify-center gap-1.5 rounded-[var(--radius-lg)] border border-dashed border-line text-[length:calc(12.5px*var(--text,1))] text-silver hover:text-corona">
 								<Plus size={13} /> Add a widget
 							</button>
 						))}
-					{!order.length && <p className="lg lg-dense mt-3 rounded-[var(--radius-lg)] p-3 text-[12.5px] text-mute">No widgets. Add one above, or close this column with the Widgets button.</p>}
+					{!order.length && <p className="lg lg-dense mt-3 rounded-[var(--radius-lg)] p-3 text-[length:calc(12.5px*var(--text,1))] text-mute">No widgets. Add one above, or close this column with the Widgets button.</p>}
 				</motion.aside>
 			)}
 		</AnimatePresence>

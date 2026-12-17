@@ -23,11 +23,11 @@ function Health({ r, active }: { r: Relay; active: boolean }) {
 		<div className="flex min-w-0 items-center gap-3">
 			<span className={`size-2 shrink-0 rounded-full ${dot}`} aria-hidden />
 			<div className="min-w-0">
-				<p className="flex items-center gap-2 truncate text-[12.5px] text-corona">
+				<p className="flex items-center gap-2 truncate text-[length:calc(12.5px*var(--text,1))] text-corona">
 					<span className="truncate font-mono">{r.url}</span>
-					{active && <span className="shrink-0 rounded-full bg-corona px-1.5 text-[10.5px] font-medium text-void">In use</span>}
+					{active && <span className="shrink-0 rounded-full bg-corona px-1.5 text-[length:calc(10.5px*var(--text,1))] font-medium text-void">In use</span>}
 				</p>
-				<p className="mt-0.5 text-[11.5px] text-mute">
+				<p className="mt-0.5 text-[length:calc(11.5px*var(--text,1))] text-mute">
 					{r.source}. {line}
 					{r.checkedAt ? `. Checked ${ago(r.checkedAt)}` : ""}
 				</p>
@@ -51,9 +51,9 @@ export function RelaysSection() {
 	return (
 		<section aria-label="Relays">
 			<div className="flex items-baseline gap-3">
-				<h3 className="text-[13px] font-medium text-corona">Relays</h3>
-				<p className="mr-auto text-[11.5px] text-mute">Pages travel through one relay. If it stops answering, Shirasaya moves open tabs to the fastest healthy one.</p>
-				<button onClick={() => checkRelays(true)} disabled={checking} className="flex h-7 shrink-0 items-center gap-1.5 rounded-[var(--radius-sm)] px-2 text-[12px] text-silver hover:bg-umbra-2 disabled:opacity-50">
+				<h3 className="text-[length:calc(13px*var(--text,1))] font-medium text-corona">Relays</h3>
+				<p className="mr-auto text-[length:calc(11.5px*var(--text,1))] text-mute">Pages travel through one relay. If it stops answering, Shirasaya moves open tabs to the fastest healthy one.</p>
+				<button onClick={() => checkRelays(true)} disabled={checking} className="flex h-7 shrink-0 items-center gap-1.5 rounded-[var(--radius-sm)] px-2 text-[length:calc(12px*var(--text,1))] text-silver hover:bg-umbra-2 disabled:opacity-50">
 					<RefreshCw size={12} className={checking ? "animate-spin" : ""} /> Check now
 				</button>
 			</div>
@@ -68,7 +68,7 @@ export function RelaysSection() {
 						)}
 					</li>
 				))}
-				{!relays.length && <li className="px-3.5 py-3 text-[12px] text-mute">Checking relays...</li>}
+				{!relays.length && <li className="px-3.5 py-3 text-[length:calc(12px*var(--text,1))] text-mute">Checking relays...</li>}
 			</ul>
 			<form
 				className="mt-3 flex gap-2"
@@ -77,16 +77,16 @@ export function RelaysSection() {
 					add();
 				}}
 			>
-				<input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="wss://another-equinox.example/wisp/" aria-label="Backup relay address" className="h-8 flex-1 rounded-[var(--radius-sm)] bg-umbra-2 px-3 font-mono text-[12px] outline-none hairline focus:bg-penumbra" />
-				<button disabled={!draft.trim()} className="h-8 rounded-[var(--radius-sm)] px-3 text-[12.5px] text-corona hairline hover:bg-umbra-2 disabled:opacity-40">
+				<input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="wss://another-equinox.example/wisp/" aria-label="Backup relay address" className="h-8 flex-1 rounded-[var(--radius-sm)] bg-umbra-2 px-3 font-mono text-[length:calc(12px*var(--text,1))] outline-none hairline focus:bg-penumbra" />
+				<button disabled={!draft.trim()} className="h-8 rounded-[var(--radius-sm)] px-3 text-[length:calc(12.5px*var(--text,1))] text-corona hairline hover:bg-umbra-2 disabled:opacity-40">
 					Add backup relay
 				</button>
 			</form>
-			<p className="mt-1.5 text-[11.5px] leading-relaxed text-mute">
+			<p className="mt-1.5 text-[length:calc(11.5px*var(--text,1))] leading-relaxed text-mute">
 				Only add Shirasaya servers you run or are allowed to use. That server must list {location.origin} in its SHIRASAYA_ALLOWED_ORIGINS, or it will refuse the connection. A relay sees the sites you visit through it.
 			</p>
 			{switches.length > 0 && (
-				<details className="mt-3 text-[12px] text-silver">
+				<details className="mt-3 text-[length:calc(12px*var(--text,1))] text-silver">
 					<summary className="cursor-pointer text-mute">Relay changes ({switches.length})</summary>
 					<ul className="mt-1.5 space-y-1">
 						{switches.map((s) => (

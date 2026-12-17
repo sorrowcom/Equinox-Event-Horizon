@@ -39,7 +39,7 @@ function SimpleTile({ it, onAdd }: { it: Item; onAdd?: () => void }) {
 					</motion.span>
 					{dot && <span className={`absolute right-1.5 top-1.5 size-1.5 rounded-full ${dot}`} />}
 				</motion.span>
-				<span className="max-w-full truncate px-0.5 text-[12px] font-medium text-silver group-hover:text-corona">{it.title}</span>
+				<span className="max-w-full truncate px-0.5 text-[length:calc(12px*var(--text,1))] font-medium text-silver group-hover:text-corona">{it.title}</span>
 			</motion.a>
 			{onAdd && (
 				<button
@@ -91,14 +91,14 @@ export function Collections({ children, showRecent }: { children: ReactNode; sho
 							))}
 						</motion.ul>
 					) : (
-						<p className="py-6 text-[12.5px] text-mute">Sites you visit more than once show up here.</p>
+						<p className="py-6 text-[length:calc(12.5px*var(--text,1))] text-mute">Sites you visit more than once show up here.</p>
 					)}
 				</motion.div>
 			</AnimatePresence>
 			{tabs.length > 1 && (
 				<div role="tablist" aria-label="Shortcut collections" className="mt-4 flex items-center gap-0.5 rounded-full p-0.5 opacity-85 transition-opacity duration-300 hover:opacity-100 focus-within:opacity-100">
 					{tabs.map((t) => (
-						<button key={t.id} role="tab" aria-selected={coll === t.id} onClick={() => setColl(t.id)} className={`relative rounded-full px-3 py-1 text-[11.5px] transition-colors ${coll === t.id ? "text-corona" : "text-mute hover:text-silver"}`}>
+						<button key={t.id} role="tab" aria-selected={coll === t.id} onClick={() => setColl(t.id)} className={`relative rounded-full px-3 py-1 text-[length:calc(11.5px*var(--text,1))] transition-colors ${coll === t.id ? "text-corona" : "text-mute hover:text-silver"}`}>
 							{coll === t.id && <motion.span layoutId="coll-pill" transition={spring.snappy} className="absolute inset-0 rounded-full bg-umbra-2 shadow-[inset_0_0_0_1px_var(--color-line)]" />}
 							<span className="relative">{t.label}</span>
 						</button>

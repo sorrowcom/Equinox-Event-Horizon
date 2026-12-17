@@ -34,8 +34,8 @@ function Spark({ data, label, format }: { data: number[]; label: string; format:
 	return (
 		<motion.figure variants={rise} className="rounded-[var(--radius-md)] bg-umbra-2/60 p-3 hairline">
 			<figcaption className="flex items-baseline justify-between">
-				<span className="text-[12px] text-mute">{label}</span>
-				<span className="text-[16px] font-medium tabular-nums text-corona">{format(last)}</span>
+				<span className="text-[length:calc(12px*var(--text,1))] text-mute">{label}</span>
+				<span className="text-[length:calc(16px*var(--text,1))] font-medium tabular-nums text-corona">{format(last)}</span>
 			</figcaption>
 			<svg viewBox={`0 0 ${w} ${h}`} className="mt-2 h-[54px] w-full" preserveAspectRatio="none" role="img" aria-label={`${label}, last 10 minutes. Now ${format(last)}, peak ${format(max)}.`}>
 				{data.length > 1 && (
@@ -84,7 +84,7 @@ export default function ServerDashboard({ open, onClose }: { open: boolean; onCl
 		<Sheet open={open} onClose={onClose} title="Connection Center" icon={Server} width={760}>
 			<div className="p-5">
 				<RelaysSection />
-				<h3 className="mb-1 mt-6 text-[13px] font-medium text-corona">This server</h3>
+				<h3 className="mb-1 mt-6 text-[length:calc(13px*var(--text,1))] font-medium text-corona">This server</h3>
 				{!stats ? (
 					<form
 						onSubmit={(e) => {
@@ -95,23 +95,23 @@ export default function ServerDashboard({ open, onClose }: { open: boolean; onCl
 						className="mx-auto max-w-[420px] py-5 text-center"
 					>
 						<KeyRound size={22} strokeWidth={1.5} className="mx-auto text-silver" />
-						<h3 className="mt-3 text-[15px] font-medium text-corona">Enter the admin token</h3>
-						<p className="mt-1.5 text-[12.5px] leading-relaxed text-mute">The launcher shows it under Server. Shirasaya keeps it only while this panel is open.</p>
+						<h3 className="mt-3 text-[length:calc(15px*var(--text,1))] font-medium text-corona">Enter the admin token</h3>
+						<p className="mt-1.5 text-[length:calc(12.5px*var(--text,1))] leading-relaxed text-mute">The launcher shows it under Server. Shirasaya keeps it only while this panel is open.</p>
 						<div className="mt-4 flex gap-2">
-							<input type="password" autoComplete="off" value={draft} onChange={(e) => setDraft(e.target.value)} aria-label="Admin token" className="h-9 flex-1 rounded-[var(--radius-sm)] bg-umbra-2 px-3 font-mono text-[12.5px] outline-none hairline focus:bg-penumbra" />
-							<button disabled={!draft.trim()} className="h-9 rounded-[var(--radius-sm)] bg-corona px-3.5 text-[13px] font-medium text-void disabled:opacity-40">
+							<input type="password" autoComplete="off" value={draft} onChange={(e) => setDraft(e.target.value)} aria-label="Admin token" className="h-9 flex-1 rounded-[var(--radius-sm)] bg-umbra-2 px-3 font-mono text-[length:calc(12.5px*var(--text,1))] outline-none hairline focus:bg-penumbra" />
+							<button disabled={!draft.trim()} className="h-9 rounded-[var(--radius-sm)] bg-corona px-3.5 text-[length:calc(13px*var(--text,1))] font-medium text-void disabled:opacity-40">
 								Open dashboard
 							</button>
 						</div>
 						{error && (
-							<p role="alert" className="mt-3 text-[12.5px] text-danger">
+							<p role="alert" className="mt-3 text-[length:calc(12.5px*var(--text,1))] text-danger">
 								{error}
 							</p>
 						)}
 					</form>
 				) : (
 					<motion.div variants={stagger(0.04)} initial="hidden" animate="show">
-						<motion.div variants={rise} className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-[12.5px] text-silver">
+						<motion.div variants={rise} className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-[length:calc(12.5px*var(--text,1))] text-silver">
 							<span className="flex items-center gap-1.5">
 								<span className="size-1.5 rounded-full bg-ok" /> Running for {dur(stats.uptime)}
 							</span>
@@ -128,8 +128,8 @@ export default function ServerDashboard({ open, onClose }: { open: boolean; onCl
 							<Spark label="CPU (one core)" data={h.map((s) => s.cpu)} format={(v) => `${Math.round(v)}%`} />
 							<Spark label="Memory" data={h.map((s) => s.rss)} format={mb} />
 						</div>
-						{error && <p className="mt-3 text-[12.5px] text-warn">{error}</p>}
-						<motion.dl variants={rise} className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2 rounded-[var(--radius-md)] bg-umbra-2/60 p-4 text-[12.5px] hairline sm:grid-cols-3">
+						{error && <p className="mt-3 text-[length:calc(12.5px*var(--text,1))] text-warn">{error}</p>}
+						<motion.dl variants={rise} className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2 rounded-[var(--radius-md)] bg-umbra-2/60 p-4 text-[length:calc(12.5px*var(--text,1))] hairline sm:grid-cols-3">
 							{[
 								["Visitors connected", stats.connections.uniqueClients],
 								["Connections since start", stats.connections.totalOpened],

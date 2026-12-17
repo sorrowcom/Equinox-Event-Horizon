@@ -28,8 +28,8 @@ export default function WhatsNew({ open, onClose }: { open: boolean; onClose: ()
 								<n.icon size={14} strokeWidth={1.75} />
 							</span>
 							<div className="pt-1">
-								<h3 className="text-[14px] font-medium text-corona">{n.title}</h3>
-								<ul className="mt-1.5 flex flex-col gap-1 text-[12.5px] leading-relaxed text-silver">
+								<h3 className="text-[length:calc(14px*var(--text,1))] font-medium text-corona">{n.title}</h3>
+								<ul className="mt-1.5 flex flex-col gap-1 text-[length:calc(12.5px*var(--text,1))] leading-relaxed text-silver">
 									{n.items.map((it) => (
 										<li key={it}>{it}</li>
 									))}

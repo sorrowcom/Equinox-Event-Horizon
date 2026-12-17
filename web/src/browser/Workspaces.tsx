@@ -1,6 +1,7 @@
 // Workspaces: separate sets of tabs, each with a name, icon and colour, and optionally its own
 // session-only cookie jar. The switcher is a small pill in the tab bar; managing lives in a panel.
 import { AnimatePresence, motion } from "motion/react";
+import { withUndo } from "../lib/undo";
 import { useState } from "react";
 import { Briefcase, BookOpen, Gamepad2, Music, Orbit, Layers, Code2, Film, Plus, Trash2, Download, Upload, Check, Cookie, Rows3, Camera, type LucideIcon } from "lucide-react";
 import { useStore, tabsIn, type Workspace } from "../state/store";
@@ -44,7 +45,7 @@ export function WorkspaceSwitcher() {
 			}}
 			whileTap={{ scale: 0.94 }}
 			transition={spring.snappy}
-			className="mr-1.5 flex h-8 shrink-0 items-center gap-1.5 rounded-[calc(9px*var(--corner,1))] px-2 text-[12.5px] text-silver transition-colors hover:bg-umbra-2 hover:text-corona"
+			className="mr-1.5 flex h-8 shrink-0 items-center gap-1.5 rounded-[calc(9px*var(--corner,1))] px-2 text-[length:calc(12.5px*var(--text,1))] text-silver transition-colors hover:bg-umbra-2 hover:text-corona"
 			aria-label={`Workspace: ${active.name}. Switch workspace`}
 		>
 			<AnimatePresence mode="popLayout" initial={false}>
@@ -98,13 +99,13 @@ function WorkspaceRow({ ws, count, active }: { ws: Workspace; count: number; act
 					maxLength={40}
 					onChange={(e) => s.updateWorkspace(ws.id, { name: e.target.value })}
 					aria-label="Workspace name"
-					className="min-w-0 flex-1 rounded-[calc(6px*var(--corner,1))] bg-transparent px-1.5 py-1 text-[14px] font-medium outline-none hover:bg-penumbra/60 focus:bg-penumbra"
+					className="min-w-0 flex-1 rounded-[calc(6px*var(--corner,1))] bg-transparent px-1.5 py-1 text-[length:calc(14px*var(--text,1))] font-medium outline-none hover:bg-penumbra/60 focus:bg-penumbra"
 				/>
-				<span className="text-[12px] tabular-nums text-mute">{count} {count === 1 ? "tab" : "tabs"}</span>
+				<span className="text-[length:calc(12px*var(--text,1))] tabular-nums text-mute">{count} {count === 1 ? "tab" : "tabs"}</span>
 				{active ? (
-					<span className="rounded-full bg-penumbra px-2 py-0.5 text-[11.5px] text-silver">Current</span>
+					<span className="rounded-full bg-penumbra px-2 py-0.5 text-[length:calc(11.5px*var(--text,1))] text-silver">Current</span>
 				) : (
-					<button onClick={() => s.switchWorkspace(ws.id)} className="rounded-[calc(6px*var(--corner,1))] px-2 py-1 text-[12.5px] text-corona hover:bg-penumbra">
+					<button onClick={() => s.switchWorkspace(ws.id)} className="rounded-[calc(6px*var(--corner,1))] px-2 py-1 text-[length:calc(12.5px*var(--text,1))] text-corona hover:bg-penumbra">
 						Switch
 					</button>
 				)}
@@ -126,7 +127,7 @@ function WorkspaceRow({ ws, count, active }: { ws: Workspace; count: number; act
 				))}
 			</div>
 			<div className="mt-3 flex flex-wrap items-center gap-3 border-t border-line/70 pt-3">
-				<label className="flex flex-1 items-start gap-2.5 text-[12.5px] text-silver">
+				<label className="flex flex-1 items-start gap-2.5 text-[length:calc(12.5px*var(--text,1))] text-silver">
 					<Switch checked={ws.isolated} onChange={(v) => s.updateWorkspace(ws.id, { isolated: v })} label="Separate cookies" />
 					<span>
 						<span className="flex items-center gap-1.5 text-corona">
@@ -135,16 +136,15 @@ function WorkspaceRow({ ws, count, active }: { ws: Workspace; count: number; act
 						<span className="block text-mute">Sign-ins here don't carry over to other workspaces. These cookies last until Shirasaya reloads. Site storage is still shared. Applies to tabs opened after you switch it.</span>
 					</span>
 				</label>
-				<button onClick={exportWs} className="flex items-center gap-1.5 rounded-[calc(6px*var(--corner,1))] px-2 py-1 text-[12.5px] text-silver hover:bg-penumbra hover:text-corona">
+				<button onClick={exportWs} className="flex items-center gap-1.5 rounded-[calc(6px*var(--corner,1))] px-2 py-1 text-[length:calc(12.5px*var(--text,1))] text-silver hover:bg-penumbra hover:text-corona">
 					<Download size={13} /> Export
 				</button>
 				{many && (
 					<button
 						onClick={() => {
-							if (count > 1 && !confirm(`Delete "${ws.name}" and close its ${count} tabs?`)) return;
-							s.removeWorkspace(ws.id);
+							withUndo(["workspaces", "tabs", "activeWorkspace", "activeId", "split"], () => s.removeWorkspace(ws.id), `Deleted ${ws.name}${count ? ` and closed its ${count} tab${count === 1 ? "" : "s"}` : ""}`);
 						}}
-						className="flex items-center gap-1.5 rounded-[calc(6px*var(--corner,1))] px-2 py-1 text-[12.5px] text-danger hover:bg-danger/10"
+						className="flex items-center gap-1.5 rounded-[calc(6px*var(--corner,1))] px-2 py-1 text-[length:calc(12.5px*var(--text,1))] text-danger hover:bg-danger/10"
 					>
 						<Trash2 size={13} /> Delete
 					</button>
@@ -190,13 +190,13 @@ export function WorkspacesPanel({ open, onClose }: { open: boolean; onClose: () 
 			icon={Rows3}
 			width={620}
 			actions={
-				<button disabled={busy} onClick={importWs} className="mr-1 flex items-center gap-1.5 rounded-[calc(6px*var(--corner,1))] px-2 py-1 text-[12.5px] text-silver hover:bg-penumbra hover:text-corona">
+				<button disabled={busy} onClick={importWs} className="mr-1 flex items-center gap-1.5 rounded-[calc(6px*var(--corner,1))] px-2 py-1 text-[length:calc(12.5px*var(--text,1))] text-silver hover:bg-penumbra hover:text-corona">
 					<Upload size={13} /> Import
 				</button>
 			}
 		>
 			<div className="p-4">
-				<p className="mb-3 text-[12.5px] leading-relaxed text-mute">Each workspace keeps its own tabs. Switch with Alt+Shift+Left and Right, or from the pill in the tab bar.</p>
+				<p className="mb-3 text-[length:calc(12.5px*var(--text,1))] leading-relaxed text-mute">Each workspace keeps its own tabs. Switch with Alt+Shift+Left and Right, or from the pill in the tab bar.</p>
 				<ul className="flex flex-col gap-2.5">
 					<AnimatePresence initial={false}>
 						{workspaces.map((w) => (
@@ -204,7 +204,7 @@ export function WorkspacesPanel({ open, onClose }: { open: boolean; onClose: () 
 						))}
 					</AnimatePresence>
 				</ul>
-				<motion.button whileTap={{ scale: 0.97 }} onClick={() => useStore.getState().createWorkspace()} className="mt-3 flex w-full items-center justify-center gap-2 rounded-[var(--radius-md)] border border-dashed border-line py-3 text-[13px] text-silver transition-colors hover:border-mute hover:text-corona">
+				<motion.button whileTap={{ scale: 0.97 }} onClick={() => useStore.getState().createWorkspace()} className="mt-3 flex w-full items-center justify-center gap-2 rounded-[var(--radius-md)] border border-dashed border-line py-3 text-[length:calc(13px*var(--text,1))] text-silver transition-colors hover:border-mute hover:text-corona">
 					<Plus size={14} /> New workspace
 				</motion.button>
 				<Snapshots />
@@ -218,23 +218,23 @@ function Snapshots() {
 	return (
 		<section className="mt-6">
 			<div className="mb-2 flex items-center justify-between">
-				<h3 className="text-[12.5px] font-medium text-silver">Snapshots</h3>
-				<button onClick={() => (useStore.getState().saveSnapshot(new Date().toLocaleString()), toast("Saved this workspace's tabs as a snapshot", { kind: "success" }))} className="flex items-center gap-1.5 rounded-[calc(6px*var(--corner,1))] px-2 py-1 text-[12.5px] text-silver hover:bg-penumbra hover:text-corona">
+				<h3 className="text-[length:calc(12.5px*var(--text,1))] font-medium text-silver">Snapshots</h3>
+				<button onClick={() => (useStore.getState().saveSnapshot(new Date().toLocaleString()), toast("Saved this workspace's tabs as a snapshot", { kind: "success" }))} className="flex items-center gap-1.5 rounded-[calc(6px*var(--corner,1))] px-2 py-1 text-[length:calc(12.5px*var(--text,1))] text-silver hover:bg-penumbra hover:text-corona">
 					<Camera size={13} /> Save current tabs
 				</button>
 			</div>
 			{snaps.length === 0 ? (
-				<p className="text-[12.5px] text-mute">A snapshot saves the open tabs of a workspace so you can bring them back later. Private tabs are never included.</p>
+				<p className="text-[length:calc(12.5px*var(--text,1))] text-mute">A snapshot saves the open tabs of a workspace so you can bring them back later. Private tabs are never included.</p>
 			) : (
 				<ul className="flex flex-col gap-1">
 					{snaps.map((sn) => (
-						<li key={sn.id} className="flex items-center gap-2 rounded-[calc(8px*var(--corner,1))] px-2 py-1.5 text-[12.5px] hover:bg-umbra-2">
+						<li key={sn.id} className="flex items-center gap-2 rounded-[calc(8px*var(--corner,1))] px-2 py-1.5 text-[length:calc(12.5px*var(--text,1))] hover:bg-umbra-2">
 							<span className="min-w-0 flex-1 truncate text-corona">{sn.name}</span>
 							<span className="text-mute">{sn.tabs.length} tabs</span>
 							<button onClick={() => (useStore.getState().restoreSnapshot(sn.id), toast(`Opened ${sn.tabs.length} tabs from ${sn.name}`))} className="rounded-[calc(6px*var(--corner,1))] px-2 py-0.5 text-corona hover:bg-penumbra">
 								Open
 							</button>
-							<button aria-label={`Delete snapshot ${sn.name}`} onClick={() => useStore.getState().removeSnapshot(sn.id)} className="grid size-6 place-items-center rounded-[calc(6px*var(--corner,1))] text-mute hover:bg-danger/10 hover:text-danger">
+							<button aria-label={`Delete snapshot ${sn.name}`} onClick={() => withUndo(["snapshots"], () => useStore.getState().removeSnapshot(sn.id), `Deleted ${sn.name}`)} className="grid size-6 place-items-center rounded-[calc(6px*var(--corner,1))] text-mute hover:bg-danger/10 hover:text-danger">
 								<Trash2 size={12} />
 							</button>
 						</li>

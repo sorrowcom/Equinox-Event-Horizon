@@ -1,6 +1,7 @@
 // Privacy and Security Center: what Shirasaya keeps, who can see what, and the controls for each.
 // Copy here must stay accurate: Shirasaya is a proxy browser, not an anonymity tool.
 import { motion } from "motion/react";
+import { withUndo } from "../lib/undo";
 import { useEffect, useState, type ReactNode } from "react";
 import { Shield, Trash2, Eye, Server, HardDrive, Lock, Cookie, Ban } from "lucide-react";
 import { useStore } from "../state/store";
@@ -12,10 +13,10 @@ import { rise, stagger } from "../lib/motion";
 function Card({ icon: I, title, children }: { icon: typeof Shield; title: string; children: ReactNode }) {
 	return (
 		<motion.section variants={rise} className="rounded-[var(--radius-md)] bg-umbra-2/60 p-4 hairline">
-			<h3 className="flex items-center gap-2 text-[13.5px] font-medium text-corona">
+			<h3 className="flex items-center gap-2 text-[length:calc(13.5px*var(--text,1))] font-medium text-corona">
 				<I size={15} strokeWidth={1.75} className="text-silver" /> {title}
 			</h3>
-			<div className="mt-2 text-[12.5px] leading-relaxed text-silver">{children}</div>
+			<div className="mt-2 text-[length:calc(12.5px*var(--text,1))] leading-relaxed text-silver">{children}</div>
 		</motion.section>
 	);
 }
@@ -35,7 +36,7 @@ export default function PrivacyCenter({ open, onClose }: { open: boolean; onClos
 			.then((d) => setPorts(Array.isArray(d.allowedPorts) ? d.allowedPorts : null))
 			.catch(() => setPorts(null));
 	}, [open]);
-	const btn = "inline-flex h-8 items-center gap-1.5 rounded-[var(--radius-sm)] px-2.5 text-[12.5px] text-silver hairline transition-colors hover:bg-umbra hover:text-corona";
+	const btn = "inline-flex h-8 items-center gap-1.5 rounded-[var(--radius-sm)] px-2.5 text-[length:calc(12.5px*var(--text,1))] text-silver hairline transition-colors hover:bg-umbra hover:text-corona";
 	return (
 		<Sheet open={open} onClose={onClose} title="Privacy and security" icon={Shield} width={760}>
 			<motion.div variants={stagger(0.05)} initial="hidden" animate="show" className="grid gap-3 p-5 sm:grid-cols-2">
@@ -52,7 +53,7 @@ export default function PrivacyCenter({ open, onClose }: { open: boolean; onClos
 						{history} history entries, {searches} searches, {bookmarks} bookmarks. All of it stays on this device; the server never receives it.
 					</p>
 					<div className="mt-3 flex flex-wrap gap-2">
-						<button className={btn} onClick={() => confirm("Clear all browsing history?") && (useStore.getState().clearHistory(), toast("History cleared"))}>
+						<button className={btn} onClick={() => withUndo(["history"], () => useStore.getState().clearHistory(), "History cleared")}>
 							<Trash2 size={13} /> History
 						</button>
 						<button className={btn} onClick={() => (useStore.getState().clearSearchHistory(), toast("Search history cleared"))}>

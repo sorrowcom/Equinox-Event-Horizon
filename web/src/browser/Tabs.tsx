@@ -68,11 +68,11 @@ function TabPreview({ t, anchor }: { t: Tab; anchor: DOMRect }) {
 				<span className="grid size-5 place-items-center">
 					<TabIcon t={t} size={15} />
 				</span>
-				<span className="line-clamp-2 flex-1 text-[12.5px] font-medium text-corona">{t.title || "New tab"}</span>
+				<span className="line-clamp-2 flex-1 text-[length:calc(12.5px*var(--text,1))] font-medium text-corona">{t.title || "New tab"}</span>
 			</div>
-			{t.url !== HOME && <p className="mt-1.5 truncate font-mono text-[11px] text-mute">{displayUrl(t.url)}</p>}
+			{t.url !== HOME && <p className="mt-1.5 truncate font-mono text-[length:calc(11px*var(--text,1))] text-mute">{displayUrl(t.url)}</p>}
 			{(t.private || t.suspended || t.muted) && (
-				<div className="mt-2 flex flex-wrap gap-1.5 text-[11px]">
+				<div className="mt-2 flex flex-wrap gap-1.5 text-[length:calc(11px*var(--text,1))]">
 					{t.private && <span className="flex items-center gap-1 rounded-full bg-private/12 px-2 py-0.5 text-private"><EyeOff size={10} /> Private</span>}
 					{t.suspended && <span className="flex items-center gap-1 rounded-full bg-penumbra px-2 py-0.5 text-silver"><Moon size={10} /> Sleeping</span>}
 					{t.muted && <span className="flex items-center gap-1 rounded-full bg-penumbra px-2 py-0.5 text-silver"><VolumeX size={10} /> Muted</span>}
@@ -127,7 +127,7 @@ function TabItem({ t, active, vertical, width }: { t: Tab; active: boolean; vert
 				if (e.key === "Delete") close(t.id);
 			}}
 			title={vertical ? t.title : undefined}
-			className={`group relative flex shrink-0 cursor-default select-none items-center gap-2 text-[12.5px] transition-[background-color,color,box-shadow] duration-200 ${
+			className={`group relative flex shrink-0 cursor-default select-none items-center gap-2 text-[length:calc(12.5px*var(--text,1))] transition-[background-color,color,box-shadow] duration-200 ${
 				vertical ? "h-8 w-full rounded-[var(--radius-sm)] px-2.5" : compactPin ? "h-[34px] w-10 justify-center rounded-[calc(10px*var(--corner,1))]" : `h-[34px] rounded-[calc(10px*var(--corner,1))] px-3`
 			} ${
 				active
@@ -217,7 +217,7 @@ function GroupChips({ vertical }: { vertical: boolean }) {
 								{ label: "Ungroup", icon: FolderMinus, onSelect: () => remove(g.id) },
 							])
 						}
-						className="flex h-6 items-center gap-1.5 rounded-[calc(5px*var(--corner,1))] px-2 text-[11.5px] text-silver hover:bg-umbra-2"
+						className="flex h-6 items-center gap-1.5 rounded-[calc(5px*var(--corner,1))] px-2 text-[length:calc(11.5px*var(--text,1))] text-silver hover:bg-umbra-2"
 						aria-label={`${g.name}, ${n} tabs, ${g.collapsed ? "collapsed" : "expanded"}`}
 					>
 						<span className="size-2 rounded-full" style={{ background: g.color }} />
@@ -289,7 +289,7 @@ export function TabSidebar() {
 		>
 			<div className="flex h-10 items-center gap-1 px-2">
 				<Logo size={18} className="ml-1" />
-				<span className="ml-1.5 flex-1 text-[12.5px] font-medium tracking-[0.18em] text-silver">SHIRASAYA</span>
+				<span className="ml-1.5 flex-1 text-[length:calc(12.5px*var(--text,1))] font-medium tracking-[0.18em] text-silver">SHIRASAYA</span>
 				<IconButton icon={PanelLeftClose} label="Horizontal tabs" onClick={() => setSettings({ verticalTabs: false })} />
 			</div>
 			{pinned.length > 0 && (
@@ -316,7 +316,7 @@ export function TabSidebar() {
 						))}
 					</AnimatePresence>
 				</Reorder.Group>
-				<button onClick={() => newTab()} className="mt-1 flex h-8 w-full items-center gap-2 rounded-[var(--radius-sm)] px-2.5 text-[12.5px] text-mute hover:bg-umbra-2 hover:text-corona">
+				<button onClick={() => newTab()} className="mt-1 flex h-8 w-full items-center gap-2 rounded-[var(--radius-sm)] px-2.5 text-[length:calc(12.5px*var(--text,1))] text-mute hover:bg-umbra-2 hover:text-corona">
 					<Plus size={14} /> New tab
 				</button>
 			</div>

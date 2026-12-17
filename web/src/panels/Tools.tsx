@@ -13,8 +13,8 @@ import { spring } from "../lib/motion";
 
 type Tool = "calc" | "units" | "translate";
 
-const field = "w-full rounded-[var(--radius-sm)] bg-umbra-2 px-3 text-[13px] text-corona outline-none hairline focus:bg-penumbra";
-const btn = "flex h-8 items-center gap-1.5 rounded-[var(--radius-sm)] px-2.5 text-[12.5px] text-silver hairline transition-colors hover:bg-umbra-2 hover:text-corona disabled:opacity-40";
+const field = "w-full rounded-[var(--radius-sm)] bg-umbra-2 px-3 text-[length:calc(13px*var(--text,1))] text-corona outline-none hairline focus:bg-penumbra";
+const btn = "flex h-8 items-center gap-1.5 rounded-[var(--radius-sm)] px-2.5 text-[length:calc(12.5px*var(--text,1))] text-silver hairline transition-colors hover:bg-umbra-2 hover:text-corona disabled:opacity-40";
 
 const copy = (text: string) =>
 	navigator.clipboard.writeText(text).then(
@@ -55,30 +55,30 @@ function CalculatorTool() {
 				autoFocus
 				placeholder="12 × (3 + 4)"
 				aria-label="Calculation"
-				className={`${field} h-11 font-mono text-[16px]`}
+				className={`${field} h-11 font-mono text-[length:calc(16px*var(--text,1))]`}
 			/>
-			<output aria-live="polite" aria-label="Result" className={`min-h-[34px] text-right font-mono ${live.ok ? "text-[22px] text-corona" : "text-[12px] text-mute"}`}>
+			<output aria-live="polite" aria-label="Result" className={`min-h-[34px] text-right font-mono ${live.ok ? "text-[length:calc(22px*var(--text,1))] text-corona" : "text-[length:calc(12px*var(--text,1))] text-mute"}`}>
 				{live.ok ? `= ${live.text}` : live.text}
 			</output>
 			<div className="grid grid-cols-4 gap-1.5">
 				{KEYS.map((k) => (
-					<button key={k} onClick={() => press(k)} aria-label={k === "=" ? "Equals" : undefined} className={`h-10 rounded-[var(--radius-sm)] font-mono text-[15px] transition-colors ${k === "=" ? "bg-corona text-void hover:opacity-90" : "bg-umbra-2 text-silver hairline hover:bg-penumbra hover:text-corona"}`}>
+					<button key={k} onClick={() => press(k)} aria-label={k === "=" ? "Equals" : undefined} className={`h-10 rounded-[var(--radius-sm)] font-mono text-[length:calc(15px*var(--text,1))] transition-colors ${k === "=" ? "bg-corona text-void hover:opacity-90" : "bg-umbra-2 text-silver hairline hover:bg-penumbra hover:text-corona"}`}>
 						{k}
 					</button>
 				))}
-				<button onClick={() => setSrc((s) => s.slice(0, -1))} className="col-span-2 h-9 rounded-[var(--radius-sm)] text-[12.5px] text-silver hairline hover:bg-umbra-2">
+				<button onClick={() => setSrc((s) => s.slice(0, -1))} className="col-span-2 h-9 rounded-[var(--radius-sm)] text-[length:calc(12.5px*var(--text,1))] text-silver hairline hover:bg-umbra-2">
 					Delete last
 				</button>
-				<button onClick={() => setSrc("")} className="col-span-2 h-9 rounded-[var(--radius-sm)] text-[12.5px] text-silver hairline hover:bg-umbra-2">
+				<button onClick={() => setSrc("")} className="col-span-2 h-9 rounded-[var(--radius-sm)] text-[length:calc(12.5px*var(--text,1))] text-silver hairline hover:bg-umbra-2">
 					Clear
 				</button>
 			</div>
-			<p className="text-[11.5px] leading-relaxed text-mute">Also: sqrt, abs, sin, cos, tan, ln, log, round, pi, e and mod. Angles are in radians.</p>
+			<p className="text-[length:calc(11.5px*var(--text,1))] leading-relaxed text-mute">Also: sqrt, abs, sin, cos, tan, ln, log, round, pi, e and mod. Angles are in radians.</p>
 			{tape.length > 0 && (
 				<ul className="flex flex-col gap-1 border-t border-line pt-3" aria-label="Earlier results">
 					{tape.map((t, i) => (
 						<li key={i}>
-							<button onClick={() => setSrc(t.a)} className="flex w-full justify-between gap-3 rounded-[var(--radius-sm)] px-2 py-1 text-left font-mono text-[12px] text-mute hover:bg-umbra-2 hover:text-silver">
+							<button onClick={() => setSrc(t.a)} className="flex w-full justify-between gap-3 rounded-[var(--radius-sm)] px-2 py-1 text-left font-mono text-[length:calc(12px*var(--text,1))] text-mute hover:bg-umbra-2 hover:text-silver">
 								<span className="truncate">{t.q}</span>
 								<span className="text-silver">{t.a}</span>
 							</button>
@@ -115,7 +115,7 @@ function UnitsTool() {
 	return (
 		<div className="flex flex-col gap-3">
 			<Select label="What to convert" value={catId} onChange={pick} options={UNIT_CATEGORIES.map((c) => ({ value: c.id, label: c.name }))} />
-			<input value={value} onChange={(e) => setValue(e.target.value)} inputMode="decimal" aria-label="Amount" className={`${field} h-11 font-mono text-[16px]`} />
+			<input value={value} onChange={(e) => setValue(e.target.value)} inputMode="decimal" aria-label="Amount" className={`${field} h-11 font-mono text-[length:calc(16px*var(--text,1))]`} />
 			<Select label="From" value={from} onChange={setFrom} options={opts} />
 			<button
 				onClick={() => {
@@ -129,8 +129,8 @@ function UnitsTool() {
 			</button>
 			<Select label="To" value={to} onChange={setTo} options={opts} />
 			<div className="flex items-center gap-2 rounded-[var(--radius-md)] bg-void p-3 hairline">
-				<output aria-live="polite" aria-label="Converted amount" className="min-w-0 flex-1 truncate font-mono text-[20px] text-corona">
-					{result || <span className="text-[12px] text-mute">Type an amount, like 12 or 3 × 4</span>}
+				<output aria-live="polite" aria-label="Converted amount" className="min-w-0 flex-1 truncate font-mono text-[length:calc(20px*var(--text,1))] text-corona">
+					{result || <span className="text-[length:calc(12px*var(--text,1))] text-mute">Type an amount, like 12 or 3 × 4</span>}
 				</output>
 				{result && (
 					<button onClick={() => copy(result)} aria-label="Copy result" className="grid size-8 place-items-center rounded-[var(--radius-sm)] text-mute hover:text-corona">
@@ -238,16 +238,16 @@ function TranslateTool() {
 		<div className="flex flex-col gap-3">
 			<textarea value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === "Enter" && (e.ctrlKey || e.metaKey) && void run()} maxLength={5000} rows={5} placeholder="Type or paste text" aria-label="Text to translate" className={`${field} resize-y py-2.5 leading-relaxed`} />
 			<div className="flex items-center gap-2">
-				<span className="text-[12px] text-mute">Into</span>
+				<span className="text-[length:calc(12px*var(--text,1))] text-mute">Into</span>
 				<Select label="Translate into" value={target} onChange={setTarget} options={LANGS.map(([c, n]) => ({ value: c, label: n }))} />
 				<button onClick={run} disabled={!text.trim() || busy} className={`${btn} ml-auto`}>
 					{engine === "site" ? <ExternalLink size={13} /> : <Languages size={13} />} {busy ? "Translating…" : engine === "site" ? "Open translation" : "Translate"}
 				</button>
 			</div>
-			<p className="text-[11.5px] leading-relaxed text-mute">{where}</p>
+			<p className="text-[length:calc(11.5px*var(--text,1))] leading-relaxed text-mute">{where}</p>
 			{out && (
 				<div className="rounded-[var(--radius-md)] bg-void p-3 hairline">
-					<p className="whitespace-pre-wrap text-[13px] leading-relaxed text-corona" aria-live="polite">
+					<p className="whitespace-pre-wrap text-[length:calc(13px*var(--text,1))] leading-relaxed text-corona" aria-live="polite">
 						{out}
 					</p>
 					<button onClick={() => copy(out)} className={`${btn} mt-2`}>
@@ -281,7 +281,7 @@ export default function Tools({ open, onClose }: { open: boolean; onClose: () =>
 					className="lg lg-dense fixed bottom-3 right-3 top-[62px] z-[60] flex w-[min(360px,calc(100vw-24px))] flex-col overflow-hidden rounded-[var(--radius-lg)] border border-line bg-umbra/80 shadow-2xl"
 				>
 					<header className="flex items-center gap-2 border-b border-line px-4 py-3">
-						<h2 className="mr-auto text-[14px] font-medium text-corona">Tools</h2>
+						<h2 className="mr-auto text-[length:calc(14px*var(--text,1))] font-medium text-corona">Tools</h2>
 						<button onClick={onClose} aria-label="Close tools" className="grid size-8 place-items-center rounded-[var(--radius-sm)] text-silver hover:bg-umbra-2">
 							<X size={16} />
 						</button>
