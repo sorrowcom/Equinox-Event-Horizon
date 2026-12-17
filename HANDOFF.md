@@ -6,11 +6,11 @@ Where Equinox 1.0.0 stands, and what to know before changing it.
 
 ```
 server/          Fastify server, Wisp relay, security (config.js, security.js, index.js),
-                 access.js (access code lock), ai.js (Equinox AI provider proxy)
+                 ai.js (Equinox AI provider proxy)
 web/             React app (Vite root). src/proxy/engine.ts is the only code that talks to Scramjet
   public/sw.js   Combined Scramjet + PWA service worker
 scripts/         dev runner, postbuild (runtime copy + precompression), icon generators, compat merge
-tests/unit/      Server security, access code and AI proxy tests (node --test)
+tests/unit/      Server security and AI proxy tests (node --test)
 tests/e2e/       Playwright: app.spec, mobile.spec, compat.spec (all sites), compat-deep.spec
 launcher/        Electron launcher (src/main.js supervisor, ui/ plain HTML, scripts/, test/smoke.mjs)
 deploy/          Caddyfile for docker-compose
@@ -69,9 +69,6 @@ node launcher/test/smoke.mjs "<path to Equinox Launcher.exe>"
 - The black hole shader (`web/src/scenes/BlackHole.tsx`) works in linear colour and gamma-encodes
   at the end. Colour uniforms set with `THREE.Color.set()` are already linear; don't add another
   conversion, and don't remove the final `pow(col, 1/2.2)`.
-- The access code gate runs in the raw HTTP handler, before Fastify, and also on WebSocket
-  upgrades. New routes are locked automatically; only `/api/health`, `/api/admin/*` (own token),
-  `/unlock` and `/favicon.svg` are open.
 
 See [PROGRESS.md](PROGRESS.md) for what is and isn't verified, and [ROADMAP.md](ROADMAP.md) for
 next steps. The biggest unknowns are behaviour in real browsers and on datacenter IPs (see

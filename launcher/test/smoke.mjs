@@ -67,20 +67,6 @@ try {
 	assert.notEqual(await boot(), bootCrashed);
 	console.log("crash recovery ok");
 
-	// Sharing with other devices locks the server behind an access code.
-	assert.equal(await win.locator("#accessRow").isHidden(), true, "no code while only this computer can connect");
-	await win.check("#lan");
-	await win.click("#restart");
-	await win.waitForTimeout(500);
-	await until("running");
-	const code = await win.locator("#accessCode").innerText();
-	assert.match(code, /^[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/);
-	const at = `http://127.0.0.1:${await portNow()}`;
-	assert.equal((await fetch(`${at}/api/status`)).status, 401, "locked without the code");
-	const unlock = await fetch(`${at}/unlock`, { method: "POST", redirect: "manual", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ code }) });
-	assert.equal(unlock.status, 303);
-	assert.equal((await fetch(`${at}/api/status`, { headers: { Cookie: unlock.headers.get("set-cookie").split(";")[0] } })).status, 200, "the code unlocks it");
-	console.log("access code ok", code.replace(/[A-Z2-9]/g, "*"));
 	await win.screenshot({ path: "launcher/test/launcher-after.png" });
 	console.log("LAUNCHER SMOKE: PASS");
 } catch (e) {

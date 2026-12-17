@@ -54,13 +54,6 @@
 		<section class="urls card">
 			<h2>Addresses</h2>
 			<ul id="urls"><li class="empty">Available once the server is running.</li></ul>
-			<div class="token" id="accessRow" hidden>
-				<span class="lbl">Access code</span>
-				<code id="accessCode"></code>
-				<span class="hint">Other devices ask for it once. A new code signs every device out.</span>
-				<button id="copyCode" class="ghost">Copy</button>
-				<button id="newCode" class="ghost">New code</button>
-			</div>
 			<div class="token">
 				<span class="lbl">Dashboard token</span>
 				<span class="hint">Paste it in Equinox under Menu, Server dashboard. It changes every time the server starts.</span>
@@ -89,7 +82,7 @@
 				<label>Port <input type="number" id="port" min="1024" max="65535" /></label>
 				<label class="inline"><input type="checkbox" id="lan" /> Listen on the local network</label>
 				<label>HTTPS address <input type="url" id="httpsUrl" placeholder="https://my-pc.example.ts.net" spellcheck="false" /></label>
-				<p class="hint">Phones and other computers run Equinox's proxy only over HTTPS. Tailscale gives this PC an HTTPS address that only your own devices can reach: install it on this PC and your devices, run <code>tailscale serve --bg 8080</code> here (use the port above), and paste the https address it prints. All browsing then goes through this PC. Either option turns on the access code.</p>
+				<p class="hint">Phones and other computers run Equinox's proxy only over HTTPS. Tailscale gives this PC an HTTPS address that only your own devices can reach: install it on this PC and your devices, run <code>tailscale serve --bg 8080</code> here (use the port above), and paste the https address it prints. All browsing then goes through this PC. Anyone who can reach these addresses can use Equinox through this PC, so only share them with people you trust.</p>
 				<label class="inline"><input type="checkbox" id="autoStart" /> Start the server when the launcher opens</label>
 				<label class="inline"><input type="checkbox" id="autoRestart" /> Restart the server if it crashes</label>
 				<label class="inline"><input type="checkbox" id="openOnStart" /> Open Equinox in my browser after starting</label>

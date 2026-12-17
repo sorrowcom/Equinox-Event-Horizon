@@ -19,8 +19,12 @@ of their browsing through Equinox goes through your PC.
 2. On the PC, run `tailscale serve --bg 8080` (use the port the launcher shows). It prints an
    address like `https://my-pc.example.ts.net`.
 3. Paste that address into the launcher's Settings under HTTPS address. The launcher restarts the
-   server and turns on an access code.
-4. On each device, open the HTTPS address and enter the access code once.
+   server.
+4. On each device, open the HTTPS address.
+
+There is no password: anyone who can reach the address can use Equinox through your PC. A
+Tailscale address is only reachable by devices signed in to your Tailscale account; a local
+network address is reachable by everyone on that network.
 
 "Listen on the local network" also works, but over plain `http://192.168...` addresses other
 devices only see the page; the proxy needs HTTPS. Either way, sites see your PC's internet
@@ -111,7 +115,6 @@ most:
 | --- | --- | --- |
 | `EQUINOX_TRUST_PROXY` | `false` | Turn on only when **exactly one** proxy is in front. Equinox uses the last `X-Forwarded-For` entry. |
 | `EQUINOX_PUBLIC_URL` | empty | WebSocket upgrades must come from this origin or the request's own host. |
-| `EQUINOX_ACCESS_CODE` | empty | When set (8+ letters or digits), nothing works until a browser enters this code. Use it for any server only you should use. |
 | `EQUINOX_ALLOWED_ORIGINS` | empty | Other Equinox sites (exact origins, comma-separated) whose visitors may use this relay as a backup. `*` is ignored. |
 | `EQUINOX_RELAYS` | empty | Backup relays (`wss://.../wisp/`, up to 8) offered to visitors. Each must list this site in its own `EQUINOX_ALLOWED_ORIGINS`. |
 | `EQUINOX_ADMIN_TOKEN` | empty | Enables `/api/admin/stats` (Bearer auth). Needs at least 24 characters. |
@@ -137,7 +140,7 @@ browser only ever sees model names.
 | `EQUINOX_AI_EFFORT` | `low` | Claude effort level (`low`, `medium`, `high`). |
 
 Every message a visitor sends is billed to the key you configure, so on a shared server keep
-the access code on and the rate limit low. Claude Opus 5.5 and Sonnet 5.5 requests turn on the
+it on a private address and the rate limit low. Claude Opus 5.5 and Sonnet 5.5 requests turn on the
 API's server-side refusal fallback, so a request one model declines can be answered by another.
 
 ## Health and monitoring

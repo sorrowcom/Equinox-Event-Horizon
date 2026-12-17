@@ -1,6 +1,5 @@
 // Runtime configuration, read once from environment variables. No machine-specific defaults.
 import { randomBytes } from "node:crypto";
-import { normalizeCode } from "./access.js";
 
 const int = (v, d) => {
 	const n = Number.parseInt(v ?? "", 10);
@@ -35,7 +34,6 @@ export function parseRelays(v) {
 export function loadConfig(env = process.env) {
 	const production = env.NODE_ENV === "production";
 	const adminToken = env.EQUINOX_ADMIN_TOKEN || "";
-	const accessCode = normalizeCode(env.EQUINOX_ACCESS_CODE);
 	return {
 		version: "3.0.0",
 		production,
@@ -53,9 +51,6 @@ export function loadConfig(env = process.env) {
 		// Admin endpoints are disabled entirely unless a token of 24+ chars is configured.
 		adminToken: adminToken.length >= 24 ? adminToken : "",
 		adminTokenTooShort: adminToken.length > 0 && adminToken.length < 24,
-		// When set, every page, API and relay connection needs the code first. Too short refuses to start.
-		accessCode: accessCode.length >= 8 ? accessCode : "",
-		accessCodeTooShort: accessCode.length > 0 && accessCode.length < 8,
 		// Per-IP limits.
 		maxSocketsPerIp: int(env.EQUINOX_MAX_SOCKETS_PER_IP, 12),
 		maxSocketsTotal: int(env.EQUINOX_MAX_SOCKETS_TOTAL, 2000),
