@@ -1,6 +1,6 @@
 # Progress
 
-The status of each part of the 3.0 and 2.0 briefs. **Verified** means it was exercised by an automated
+The status of each part of the 3.0 (Prima Lux) and 2.0 briefs. **Verified** means it was exercised by an automated
 test or an observed run on 2026-12-16. **Built, not verified** means the code exists but nobody
 has run it end to end.
 
@@ -12,13 +12,20 @@ has run it end to end.
 | Singularity Studio | Verified (Chromium) | Opened and used in the browser; import validation unit-checked by `parseStudioFile` |
 | Event Horizon intro and mark | Verified (Chromium) | Frame sequence reviewed; `app.spec.ts` intro tests |
 | Equinox AI server | Verified against stand-ins | `tests/unit/ai.test.js`: streaming, refusals, keys kept server-side, origin and rate limits, against local servers speaking each provider's format |
-| Equinox AI sidebar | Verified against a stand-in | Streaming, code highlighting, page summary of example.com and the not-set-up state, in Chromium |
+| Equinox AI sidebar | Verified against a stand-in | Streaming, code highlighting, page summary of example.com and the not-set-up state, in Chromium. Prima Lux: the page-sharing prompt (nothing is sent before Send page text; Don't ask again holds), regenerate, edit and resend, search past chats and Markdown export, driven in Chromium against a local OpenAI-format stand-in |
 | Equinox AI with a real provider | Not verified | No API key or local model server on the build machine |
-| Access code lock | Verified | `tests/unit/server.test.js` and `launcher/test/smoke.mjs`; unlock and a proxied page load in Chromium |
+| Access code removed | Verified | Unit, e2e and launcher smoke tests pass with the lock gone; Equinox opens straight to the home page |
 | Phones through Tailscale | Not verified | Documented; Tailscale isn't installed on the build machine |
 | Multi-server failover | Verified | `tests/e2e/failover.spec.ts`: the main relay's sockets are cut and the page loads through a backup |
 | Download manager | Verified | Real downloads from python.org and codeload.github.com in Chromium |
-| Quick Access 3.0, video wallpapers, interface overhaul | Not built | Left for a later release |
+| Video wallpapers | Verified (Chromium) | Listing and range requests in `server.test.js`; Gargantua and Blue Singularity played, the loop crossfade observed by seeking to the end, switching between them. Pausing while browsing is a prop condition and wasn't observed separately. Custom uploads weren't run |
+| Home: wordmark, Orbital Dock, constellations, clock, immersive view | Verified (Chromium) | Screenshots at 1440×900 and 375×812; dock magnification; immersive view hides and restores on click and key |
+| New mark and first-light intro | Verified (Chromium) | Frames captured at 0.5 to 3.4 s |
+| Sites outside the directory | Verified (headless Chromium) | 12 sites, 10 loaded and rendered; see COMPATIBILITY.md |
+| Launcher: welcome, update channels, reset, what's new | Verified | `launcher/test/smoke.mjs`. The experimental channel's GitHub query returned an empty list (the repository had no releases yet) |
+| Launcher portable data folder | See release notes | Checked against the packaged portable exe at release time |
+| Ultraviolet fallback | Not built, on purpose | Same rewriting approach as Scramjet; see COMPATIBILITY.md |
+| Orbit, Spaces, Gravity, Time Capsule and the other secondary features in the brief | Not built | Split view, picture-in-picture, reader mode and workspaces from earlier releases remain |
 | about:blank presentation | Not built, on purpose | Equinox never disguises itself |
 | Sync accounts, Firefox and Safari | Not built / not tested | As in 2.0 |
 

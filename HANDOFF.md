@@ -64,6 +64,15 @@ node launcher/test/smoke.mjs "<path to Equinox Launcher.exe>"
 - **The portable launcher can't be driven by `smoke.mjs`.** It unpacks itself and starts a child
   process. Check it by launching it and polling `/api/health` for the new version.
 
+- **Wallpaper videos are not in git.** `wallpapers/` is ignored because the supplied videos'
+  redistribution rights weren't verified. The server lists whatever is in that folder (or
+  `EQUINOX_WALLPAPERS`); the launcher points it at its own data folder.
+- **The in-app browser pane of the Claude desktop app can't register the service worker**, so it
+  shows "Proxy failed to start". Use Playwright's Chromium to check proxied pages.
+- **Python on Windows writes CRLF** unless you pass `newline=""`. The repository uses LF.
+- **Testing any address:** `COMPAT_URLS=https://a,https://b npx playwright test compat.spec --project=compat`
+  writes to `compat-results/adhoc/`, which never feeds `compat.json`.
+
 ## Open issues
 
 - The black hole shader (`web/src/scenes/BlackHole.tsx`) works in linear colour and gamma-encodes

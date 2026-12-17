@@ -38,6 +38,9 @@ token, and can download updates, keeping a file only if its SHA-256 matches the 
 | macOS (Apple silicon) | `…-macos-arm64.dmg` | Built and smoke-tested on GitHub's macOS runner; not yet run on a real Mac |
 | Linux x64 | `…-linux-x86_64.AppImage` | Built and smoke-tested on GitHub's Ubuntu runner; not yet run on a desktop |
 
+Portable mode: create a folder named `Equinox Data` next to the portable exe and the launcher keeps
+its settings, logs and wallpapers there instead of in AppData.
+
 None of the builds are code-signed. On Windows, SmartScreen warns on first run (More info → Run
 anyway). On macOS, right-click the app and choose Open the first time. On Linux, run
 `chmod +x` on the AppImage first.

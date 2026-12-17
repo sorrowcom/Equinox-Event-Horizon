@@ -18,6 +18,13 @@
 - A new mark (first light over a horizon), favicon and app icons, and a new opening.
 - The access code is gone: Equinox opens directly. Relay protections and the admin token are
   unchanged; anyone who can reach the server can use it.
+- A clock beside the connection status, and Immersive view: everything but the wallpaper hides
+  until the next click or key.
+- Any address works: there is no site allow-list. 10 of 12 sites outside the directory loaded in
+  a test run (see COMPATIBILITY.md). Ultraviolet was evaluated as a fallback and not added.
+- Launcher: the new mark and opening, a first-launch welcome, stable and experimental update
+  channels, Reset settings to defaults (with a backup), What's new, and a portable mode (create
+  an `Equinox Data` folder next to the portable exe).
 
 ### Rendered black hole
 - A ray-traced Schwarzschild black hole replaces the Singularity scene. Each ray is solved as a
@@ -33,6 +40,9 @@
 - A sidebar (Alt+I) that streams replies from Claude (Anthropic SDK) or any OpenAI-compatible
   server such as Ollama. Off unless the server sets a provider; keys stay on the server.
   Same-origin only, rate limited per visitor, validated requests, refusals reported.
+- Summarize this page asks before sending a page's text (with a "Don't ask again" option).
+  Replies can be regenerated, questions edited and resent, past chats searched, and a chat
+  exported as Markdown.
 - Tested against local stand-in providers only: no real model was called while building it.
 
 ### Your devices, through your PC
