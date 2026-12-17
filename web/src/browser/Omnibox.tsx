@@ -147,7 +147,7 @@ export const Omnibox = forwardRef<OmniboxHandle, { value: string; variant: "tool
 			<div
 				className={`group relative flex items-center gap-2.5 transition-[background-color,box-shadow] duration-200 ${
 					hero
-						? "ring-sweep h-[62px] rounded-[16px] bg-umbra/75 pl-5 pr-2.5 shadow-[inset_0_0_0_1px_var(--color-line),0_30px_80px_-40px_rgba(0,0,0,1)] backdrop-blur-xl focus-within:bg-umbra/90 focus-within:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--color-mute)_70%,transparent),0_30px_90px_-40px_rgba(0,0,0,1)]"
+						? "lg ring-sweep h-[62px] rounded-[16px] bg-umbra/75 pl-5 pr-2.5 shadow-[inset_0_0_0_1px_var(--color-line),0_30px_80px_-40px_rgba(0,0,0,1)] backdrop-blur-xl focus-within:bg-umbra/90 focus-within:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--color-mute)_70%,transparent),0_30px_90px_-40px_rgba(0,0,0,1)]"
 						: "h-8 rounded-[var(--radius-sm)] bg-umbra-2 px-2.5 hairline focus-within:bg-penumbra"
 				}`}
 			>
@@ -239,7 +239,7 @@ export const Omnibox = forwardRef<OmniboxHandle, { value: string; variant: "tool
 						initial={{ opacity: 0, y: -6, scale: 0.99 }}
 						animate={{ opacity: 1, y: 0, scale: 1, transition: { duration: 0.18, ease: ease.out, staggerChildren: 0.018 } }}
 						exit={{ opacity: 0, y: -4, transition: { duration: 0.1 } }}
-						className={`absolute left-0 right-0 z-50 mt-2 max-h-[60vh] overflow-y-auto rounded-[14px] border border-line bg-umbra-2/95 p-1.5 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.95)] backdrop-blur-xl ${hero ? "text-[14px]" : "text-[13px]"}`}
+						className={`lg lg-dense absolute left-0 right-0 z-50 mt-2 max-h-[60vh] overflow-y-auto rounded-[14px] border border-line bg-umbra-2/95 p-1.5 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.95)] backdrop-blur-xl ${hero ? "text-[14px]" : "text-[13px]"}`}
 					>
 						{suggestions.map((s, i) => [
 							GROUP[s.kind] && GROUP[s.kind] !== GROUP[suggestions[i - 1]?.kind] ? (

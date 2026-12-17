@@ -68,7 +68,7 @@ export function ShortcutEditor({ value, onClose, folder }: { value: Shortcut | "
 						initial={{ opacity: 0, y: 14, scale: 0.98 }}
 						animate={{ opacity: 1, y: 0, scale: 1, transition: spring.soft }}
 						exit={{ opacity: 0, y: 8, scale: 0.98 }}
-						className="relative w-full max-w-sm rounded-[var(--radius-lg)] border border-line bg-umbra p-5 shadow-2xl"
+						className="lg relative w-full max-w-sm rounded-[var(--radius-lg)] border border-line bg-umbra p-5 shadow-2xl"
 					>
 						<h2 className="text-[15px] font-medium">{value === "new" ? "Add shortcut" : "Edit shortcut"}</h2>
 						<div className="mt-4 flex items-center gap-3">

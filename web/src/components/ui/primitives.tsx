@@ -177,7 +177,7 @@ export function MenuHost() {
 						animate="show"
 						exit="exit"
 						style={{ left: pos.x, top: pos.y, transformOrigin: "top left" }}
-						className="fixed z-[111] min-w-[210px] rounded-[var(--radius-md)] border border-line bg-umbra-2/98 p-1 text-[13px] shadow-[0_18px_50px_-16px_rgba(0,0,0,0.9)] backdrop-blur-md outline-none"
+						className="lg lg-dense fixed z-[111] min-w-[210px] rounded-[var(--radius-md)] border border-line bg-umbra-2/98 p-1 text-[13px] shadow-[0_18px_50px_-16px_rgba(0,0,0,0.9)] backdrop-blur-md outline-none"
 					>
 						{items.map((it, i) =>
 							"divider" in it ? (
@@ -314,7 +314,7 @@ export function Sheet({ open, onClose, title, icon: I, children, width = 760, ac
 						initial={{ opacity: 0, y: 18, scale: 0.985 }}
 						animate={{ opacity: 1, y: 0, scale: 1, transition: spring.soft }}
 						exit={{ opacity: 0, y: 10, scale: 0.99, transition: { duration: 0.14, ease: ease.in } }}
-						className="relative flex h-full max-h-full w-full flex-col overflow-hidden border-line bg-umbra shadow-[0_30px_90px_-30px_rgba(0,0,0,0.95)] sm:h-[min(82vh,720px)] sm:rounded-[var(--radius-lg)] sm:border"
+						className="lg relative flex h-full max-h-full w-full flex-col overflow-hidden border-line bg-umbra shadow-[0_30px_90px_-30px_rgba(0,0,0,0.95)] sm:h-[min(82vh,720px)] sm:rounded-[var(--radius-lg)] sm:border"
 						style={{ maxWidth: width }}
 					>
 						<header className="flex h-12 shrink-0 items-center gap-2.5 border-b border-line px-4">

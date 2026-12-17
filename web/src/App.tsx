@@ -20,7 +20,7 @@ import { startStatusPolling, useStatus } from "./lib/status";
 import { startRelayMonitor } from "./lib/relays";
 import { endPrivateSession, startEngine } from "./proxy/engine";
 import type { Tab } from "./state/store";
-import { prefersReducedMotion } from "./lib/perf";
+import { lowEndDevice, prefersReducedMotion } from "./lib/perf";
 import { Onboarding } from "./components/Onboarding";
 
 const Intro = lazy(() => import("./intro/Intro").then((m) => ({ default: m.Intro })));
@@ -45,7 +45,11 @@ function useApplySettings() {
 		html.style.setProperty("--ui-scale", String(st.uiScale));
 		html.style.setProperty("--accent-a", st.accentA);
 		html.style.setProperty("--accent-b", st.accentB);
-		const reduce = st.reducedMotion === "on" || (st.reducedMotion === "system" && prefersReducedMotion());
+		const lite = st.lite === "on" || (st.lite === "auto" && lowEndDevice());
+		html.dataset.lite = String(lite);
+		html.dataset.surface = lite ? "solid" : st.surface;
+		// Lite mode also means minimal motion: animation is a large share of the work on weak devices.
+		const reduce = lite || st.reducedMotion === "on" || (st.reducedMotion === "system" && prefersReducedMotion());
 		html.dataset.reducedMotion = String(reduce);
 		document.querySelector('meta[name="theme-color"]')?.setAttribute("content", st.palette.void);
 	}, [st]);
@@ -291,7 +295,7 @@ export default function App() {
 								transition={{ type: "spring", stiffness: 400, damping: 40 }}
 								onPointerLeave={() => setPeek(false)}
 								className={`relative z-30 shrink-0 transition-[background-color,border-color] duration-500 ${
-									onHome ? "border-b border-transparent bg-transparent" : `border-b border-line ${st.toolbarStyle === "glass" ? "bg-umbra/80 backdrop-blur-xl" : "bg-umbra"}`
+									onHome ? "border-b border-transparent bg-transparent" : `lg border-b border-line ${st.toolbarStyle === "glass" ? "bg-umbra/80 backdrop-blur-xl" : "bg-umbra"}`
 								} ${toolbarHidden ? "absolute inset-x-0 top-0 shadow-2xl" : ""} ${active.private && !onHome ? "shadow-[inset_0_-1px_0_0_var(--color-private)]" : ""}`}
 							>
 								<TabBar />

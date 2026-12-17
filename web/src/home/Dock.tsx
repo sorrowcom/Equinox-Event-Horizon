@@ -42,7 +42,7 @@ function DockIcon({ it, mouseX, menu }: { it: Item; mouseX: MotionValue<number>;
 				onContextMenu={menu ? (e) => (e.preventDefault(), openMenu(e, menu)) : undefined}
 				style={{ width: size, height: size }}
 				whileTap={{ scale: 0.88 }}
-				className="relative grid place-items-center rounded-[28%] bg-[#0d0d10] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.07),0_10px_30px_-12px_rgba(0,0,0,0.9)] outline-none transition-colors hover:bg-[#141418] focus-visible:shadow-[inset_0_0_0_1.5px_var(--color-corona)]"
+				className="lg relative grid place-items-center rounded-[28%] bg-[#0d0d10] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.07),0_10px_30px_-12px_rgba(0,0,0,0.9)] outline-none transition-colors hover:bg-[#141418] focus-visible:shadow-[inset_0_0_0_1.5px_var(--color-corona)]"
 			>
 				<motion.span style={{ width: iconSize, height: iconSize }} className="grid place-items-center">
 					<SiteIcon icon={it.icon} favicon={it.favicon} size={34} className="size-full" />

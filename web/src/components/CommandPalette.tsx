@@ -76,7 +76,7 @@ export function CommandPalette() {
 						initial={{ opacity: 0, y: -12, scale: 0.98 }}
 						animate={{ opacity: 1, y: 0, scale: 1, transition: spring.snappy }}
 						exit={{ opacity: 0, y: -6, scale: 0.99, transition: { duration: 0.12 } }}
-						className="relative flex h-fit max-h-[62vh] w-full max-w-[620px] flex-col overflow-hidden rounded-[var(--radius-lg)] border border-line bg-umbra shadow-[0_40px_120px_-30px_rgba(0,0,0,1)]"
+						className="lg relative flex h-fit max-h-[62vh] w-full max-w-[620px] flex-col overflow-hidden rounded-[var(--radius-lg)] border border-line bg-umbra shadow-[0_40px_120px_-30px_rgba(0,0,0,1)]"
 					>
 						<div className="flex h-12 items-center gap-3 border-b border-line px-4">
 							<Search size={16} className="text-mute" />

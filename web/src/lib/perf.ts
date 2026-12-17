@@ -45,4 +45,12 @@ export function deviceProfile() {
 	return { cores, memory, touch, saveData, webgl: webglSupported(), recommended };
 }
 
+/** Devices that struggle with blur, video and WebGL: no usable GPU, data saver, or very few cores or little memory. */
+export function lowEndDevice() {
+	const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
+	const cores = nav.hardwareConcurrency || 4;
+	const memory = nav.deviceMemory ?? 8;
+	return !!nav.connection?.saveData || !webglSupported() || softwareGL() || cores <= 2 || memory <= 2 || (cores <= 4 && memory <= 4);
+}
+
 export const prefersReducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;

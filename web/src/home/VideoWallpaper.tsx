@@ -51,10 +51,11 @@ export function VideoWallpaper({ wp, fx, paused, still }: { wp: Wallpaper; fx: W
 	const video = (i: number) => (
 		<video
 			ref={i === 0 ? a : b}
-			src={wp.url}
+			// Holding a still frame needs only one copy, and only enough of the file to show a frame.
+			src={still && i === 1 ? undefined : wp.url}
 			muted
 			playsInline
-			preload="auto"
+			preload={still ? "metadata" : "auto"}
 			disablePictureInPicture
 			disableRemotePlayback
 			onLoadedData={i === 0 ? () => setReady(true) : undefined}

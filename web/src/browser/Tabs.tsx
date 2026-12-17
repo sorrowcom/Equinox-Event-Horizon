@@ -61,7 +61,7 @@ function TabPreview({ t, anchor }: { t: Tab; anchor: DOMRect }) {
 			animate={{ opacity: 1, y: 0, scale: 1 }}
 			exit={{ opacity: 0, transition: { duration: 0.1 } }}
 			transition={spring.snappy}
-			className="pointer-events-none fixed z-[80] w-[260px] rounded-[12px] border border-line bg-umbra-2/97 p-3 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.95)] backdrop-blur-xl"
+			className="lg pointer-events-none fixed z-[80] w-[260px] rounded-[12px] border border-line bg-umbra-2/97 p-3 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.95)] backdrop-blur-xl"
 			style={{ left: Math.min(anchor.left, innerWidth - 270), top: anchor.bottom + 8 }}
 		>
 			<div className="flex items-center gap-2">

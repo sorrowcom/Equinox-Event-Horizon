@@ -58,6 +58,10 @@ export type Settings = {
 	font: "geist" | "mono" | "system" | "serif";
 	tabStyle: "pill" | "line" | "minimal";
 	toolbarStyle: "solid" | "glass";
+	/** Panels, menus and bars: clear liquid glass, or solid. */
+	surface: "liquid" | "solid";
+	/** Lite mode for weak devices: no blur, no video, no WebGL, minimal motion. "auto" turns it on when the device looks weak. */
+	lite: "auto" | "on" | "off";
 	hoverEffects: "full" | "subtle" | "off";
 	transitionSpeed: number;
 	introStyle: "cinematic" | "short";
@@ -146,6 +150,8 @@ export const DEFAULT_SETTINGS: Settings = {
 	font: "geist",
 	tabStyle: "pill",
 	toolbarStyle: "solid",
+	surface: "liquid",
+	lite: "auto",
 	hoverEffects: "full",
 	transitionSpeed: 1,
 	introStyle: "short",

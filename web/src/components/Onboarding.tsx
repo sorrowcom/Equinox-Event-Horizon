@@ -64,7 +64,7 @@ export function Onboarding() {
 	return (
 		<motion.div className="fixed inset-0 z-[95] grid place-items-center p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
 			<div className="absolute inset-0 bg-void/70 backdrop-blur-[3px]" />
-			<motion.div role="dialog" aria-label={s.title} initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1, transition: spring.soft }} className="relative w-full max-w-md rounded-[var(--radius-lg)] border border-line bg-umbra p-6 shadow-2xl">
+			<motion.div role="dialog" aria-label={s.title} initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1, transition: spring.soft }} className="lg relative w-full max-w-md rounded-[var(--radius-lg)] border border-line bg-umbra p-6 shadow-2xl">
 				<Logo size={34} glow />
 				<AnimatePresence mode="wait">
 					<motion.div key={step} initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }} transition={{ duration: 0.2 }}>

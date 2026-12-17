@@ -92,7 +92,8 @@ export function SceneHost({ visible }: { visible: boolean }) {
 	const p = sceneParams(st);
 	const reduce = document.documentElement.dataset.reducedMotion === "true";
 	const gl = webglSupported();
-	const useGl = gl && p.base !== "minimal" && st.graphics.preset !== "ultra-performance";
+	const lite = document.documentElement.dataset.lite === "true";
+	const useGl = gl && !lite && p.base !== "minimal" && st.graphics.preset !== "ultra-performance";
 	// If frames stay slow even at the lowest render scale, step the preset down one level.
 	const onFps = (fps: number) => {
 		if (!st.graphics.autoAdapt) return;
@@ -106,6 +107,10 @@ export function SceneHost({ visible }: { visible: boolean }) {
 			const next = PRESET_ORDER[i - 1];
 			setSettings({ graphics: { ...GRAPHICS_PRESETS[next] } });
 			toast(`Graphics lowered to ${next} because frames were slow. Change it in Settings, Performance.`);
+		} else if (st.lite === "auto") {
+			// Still slow at the lowest automatic preset: this device needs Lite mode.
+			setSettings({ lite: "on" });
+			toast("Lite mode turned on because frames stayed slow. Change it in Settings, Performance.");
 		}
 	};
 	// Compiling the scene's shader can block the main thread (badly on software GPUs), so start it once
@@ -363,7 +368,7 @@ export function Home({ visible, isPrivate, introDone }: { visible: boolean; isPr
 								<EyeOff size={13} className="mt-0.5 shrink-0" /> Private tab. History isn't saved and cookies are discarded when you close it. Websites, the server's host and your network can still see your activity.
 							</motion.p>
 						)}
-						<motion.div variants={rise} className="mt-10 w-full max-w-[600px]">
+						<motion.div variants={rise} className="relative z-20 mt-10 w-full max-w-[600px]">
 							<Omnibox value="" variant="hero" />
 						</motion.div>
 					</div>
@@ -383,7 +388,7 @@ export function Home({ visible, isPrivate, introDone }: { visible: boolean; isPr
 							onClick={() => setUI({ immersive: true })}
 							aria-label="Immersive view: hide everything but the wallpaper"
 							title="Immersive view. Click or press any key to come back."
-							className="grid size-[34px] place-items-center rounded-[10px] bg-umbra/70 text-silver shadow-[inset_0_0_0_1px_var(--color-line)] backdrop-blur-md transition-colors hover:text-corona"
+							className="grid size-[34px] place-items-center lg rounded-[10px] bg-umbra/70 text-silver shadow-[inset_0_0_0_1px_var(--color-line)] backdrop-blur-md transition-colors hover:text-corona"
 						>
 							<Scan size={14} />
 						</button>
@@ -392,7 +397,7 @@ export function Home({ visible, isPrivate, introDone }: { visible: boolean; isPr
 							whileHover="hover"
 							whileTap={{ scale: 0.95 }}
 							transition={spring.snappy}
-							className="spot ring-sweep pointer-events-auto flex items-center gap-2 rounded-[10px] bg-umbra/70 px-3 py-2 text-[12.5px] font-medium text-silver shadow-[inset_0_0_0_1px_var(--color-line)] backdrop-blur-md transition-colors hover:text-corona"
+							className="spot ring-sweep pointer-events-auto flex items-center gap-2 lg rounded-[10px] bg-umbra/70 px-3 py-2 text-[12.5px] font-medium text-silver shadow-[inset_0_0_0_1px_var(--color-line)] backdrop-blur-md transition-colors hover:text-corona"
 						>
 							<motion.span variants={{ hover: { rotate: 180 } }} transition={spring.soft} className="grid place-items-center">
 								<SlidersHorizontal size={13} />
