@@ -25,7 +25,7 @@ jobs:
             exe: launcher/out/mac-arm64/Shirasaya Launcher.app/Contents/MacOS/Shirasaya Launcher
           - os: ubuntu-latest
             script: dist:linux
-            exe: launcher/out/linux-unpacked/equinox-launcher
+            exe: launcher/out/linux-unpacked/shirasaya-launcher
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
