@@ -59,7 +59,7 @@ export function serviceWorkerSupported() {
 
 async function registerSw(): Promise<ServiceWorker> {
 	if (!("serviceWorker" in navigator)) throw new Error("This browser does not support service workers, which Equinox needs to proxy pages.");
-	if (!window.isSecureContext) throw new Error("Service workers need HTTPS (or localhost). Open Equinox over HTTPS.");
+	if (!window.isSecureContext) throw new Error("This address is plain HTTP, so the browser won't run the proxy here (it needs HTTPS, or localhost on the server's own computer). Open Equinox through its HTTPS address instead: Equinox Launcher shows it under Addresses.");
 	// A service worker left on this origin by another app (another proxy run on the same port, for
 	// example) would intercept Equinox's requests. Remove any registration that isn't ours.
 	const regs = await navigator.serviceWorker.getRegistrations().catch(() => [] as readonly ServiceWorkerRegistration[]);

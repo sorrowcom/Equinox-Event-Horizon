@@ -59,6 +59,13 @@ export function HelpContent() {
 	const binds = useStore((s) => s.settings.keybinds);
 	return (
 		<div>
+			{!window.isSecureContext && (
+				<Section title="This device needs an HTTPS address">
+					<p role="alert">
+						You opened Equinox over plain HTTP, and browsers only run its proxy over HTTPS (or on localhost, on the computer running the server). Pages won't load from this address. On the server's computer, Equinox Launcher shows an HTTPS address under Addresses once one is set up; open that one here instead.
+					</p>
+				</Section>
+			)}
 			<Section title="Getting started">
 				<p>Type an address or a search into the bar on the home page. Each tab loads its site through the Equinox server, which fetches the page and returns it to your browser. Your tabs, history, bookmarks and settings stay in this browser.</p>
 				<p className="mt-2">Search shortcuts: start a search with <code className="font-mono text-corona">!w</code> for Wikipedia, <code className="font-mono text-corona">!d</code> DuckDuckGo, <code className="font-mono text-corona">!b</code> Bing, <code className="font-mono text-corona">!br</code> Brave.</p>

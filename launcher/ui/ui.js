@@ -96,9 +96,20 @@ function renderState(s) {
 		ul.append(li);
 	}
 
+	$("accessRow").hidden = !s.accessCode;
+	$("accessCode").textContent = s.accessCode || "";
+
 	const st = s.settings;
 	if (document.activeElement !== $("port")) $("port").value = st.port;
-	for (const k of ["lan", "autoStart", "openOnStart", "closeToTray", "checkUpdates", "autoRestart"]) $(k).checked = st[k];
+	if (document.activeElement !== $("httpsUrl")) $("httpsUrl").value = st.httpsUrl || "";
+	$("httpsUrl").onchange = () => saveSetting({ httpsUrl: $("httpsUrl").value.trim() });
+$("copyCode").onclick = async () => {
+	await api.copy($("accessCode").textContent);
+	$("copyCode").textContent = "Copied";
+	setTimeout(() => ($("copyCode").textContent = "Copy"), 1200);
+};
+$("newCode").onclick = () => api.newAccessCode();
+for (const k of ["lan", "autoStart", "openOnStart", "closeToTray", "checkUpdates", "autoRestart"]) $(k).checked = st[k];
 	loadBackups();
 }
 

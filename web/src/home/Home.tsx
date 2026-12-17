@@ -143,7 +143,7 @@ function Status() {
 		return () => void off();
 	}, []);
 	const state = !server.checked ? "checking" : server.online ? (eng === "error" ? "engine" : "online") : "offline";
-	const label = { checking: "Connecting", online: "Connected", offline: "Disconnected", engine: "Proxy failed to start" }[state];
+	const label = { checking: "Connecting", online: "Connected", offline: "Disconnected", engine: window.isSecureContext ? "Proxy failed to start" : "Needs an HTTPS address" }[state];
 	const color = { checking: "bg-mute", online: "bg-ok", offline: "bg-danger", engine: "bg-warn" }[state];
 	return (
 		<button

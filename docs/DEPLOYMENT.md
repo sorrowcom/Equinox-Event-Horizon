@@ -8,6 +8,24 @@ can host it.
 > exists. The Docker image is built and smoke-tested in CI (`.github/workflows/ci.yml`). The
 > compose and Caddy setup below has not been run end to end by the maintainers.
 
+## Use it on your own devices, served from your PC
+
+Equinox Launcher can serve Equinox from your PC to your phone, tablet or other computers, so all
+of their browsing through Equinox goes through your PC.
+
+1. Browsers only run the proxy over HTTPS (or on localhost). The simplest way to give your PC an
+   HTTPS address that only your own devices can reach is [Tailscale](https://tailscale.com): install it
+   on the PC and each device, signed in to the same account.
+2. On the PC, run `tailscale serve --bg 8080` (use the port the launcher shows). It prints an
+   address like `https://my-pc.example.ts.net`.
+3. Paste that address into the launcher's Settings under HTTPS address. The launcher restarts the
+   server and turns on an access code.
+4. On each device, open the HTTPS address and enter the access code once.
+
+"Listen on the local network" also works, but over plain `http://192.168...` addresses other
+devices only see the page; the proxy needs HTTPS. Either way, sites see your PC's internet
+connection, and your network and internet provider can still see that traffic.
+
 ## Before you host it: check your provider's rules
 
 A web proxy relays traffic to third-party sites from your server's IP address. Abuse reports
@@ -93,6 +111,7 @@ most:
 | --- | --- | --- |
 | `EQUINOX_TRUST_PROXY` | `false` | Turn on only when **exactly one** proxy is in front. Equinox uses the last `X-Forwarded-For` entry. |
 | `EQUINOX_PUBLIC_URL` | empty | WebSocket upgrades must come from this origin or the request's own host. |
+| `EQUINOX_ACCESS_CODE` | empty | When set (8+ letters or digits), nothing works until a browser enters this code. Use it for any server only you should use. |
 | `EQUINOX_ALLOWED_ORIGINS` | empty | Other Equinox sites (exact origins, comma-separated) whose visitors may use this relay as a backup. `*` is ignored. |
 | `EQUINOX_RELAYS` | empty | Backup relays (`wss://.../wisp/`, up to 8) offered to visitors. Each must list this site in its own `EQUINOX_ALLOWED_ORIGINS`. |
 | `EQUINOX_ADMIN_TOKEN` | empty | Enables `/api/admin/stats` (Bearer auth). Needs at least 24 characters. |

@@ -2,7 +2,7 @@
 // ELECTRON_RUN_AS_NODE), restarts it after crashes, and feeds status, stats and logs to the UI.
 const { app, BrowserWindow, ipcMain, shell, Tray, Menu, nativeImage, clipboard } = require("electron");
 const { fork } = require("node:child_process");
-const { randomBytes, createHash } = require("node:crypto");
+const { randomBytes, randomInt, createHash } = require("node:crypto");
 const fs = require("node:fs");
 const net = require("node:net");
 const os = require("node:os");
@@ -16,7 +16,7 @@ if (!app.requestSingleInstanceLock()) app.quit();
 const userDir = app.getPath("userData");
 const settingsFile = path.join(userDir, "settings.json");
 const logDir = path.join(userDir, "logs");
-const DEFAULTS = { port: 8080, lan: false, autoStart: true, openOnStart: false, closeToTray: true, checkUpdates: true, autoRestart: true, profiles: [] };
+const DEFAULTS = { port: 8080, lan: false, httpsUrl: "", accessCode: "", autoStart: true, openOnStart: false, closeToTray: true, checkUpdates: true, autoRestart: true, profiles: [] };
 const backupDir = path.join(userDir, "config-backups");
 
 function loadSettings() {
@@ -54,6 +54,14 @@ function cleanSettings(patch) {
 	const clean = {};
 	if (Number.isInteger(patch.port) && patch.port >= 1024 && patch.port <= 65535) clean.port = patch.port;
 	for (const k of ["lan", "autoStart", "openOnStart", "closeToTray", "checkUpdates", "autoRestart"]) if (typeof patch[k] === "boolean") clean[k] = patch[k];
+	if (typeof patch.accessCode === "string" && /^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(patch.accessCode)) clean.accessCode = patch.accessCode;
+	if (patch.httpsUrl === "") clean.httpsUrl = "";
+	else if (typeof patch.httpsUrl === "string") {
+		try {
+			const u = new URL(patch.httpsUrl.trim());
+			if (u.protocol === "https:") clean.httpsUrl = u.origin;
+		} catch {}
+	}
 	if (Array.isArray(patch.profiles))
 		clean.profiles = patch.profiles
 			.filter((p) => p && typeof p.name === "string" && Number.isInteger(p.port) && p.port >= 1024 && p.port <= 65535)
@@ -104,19 +112,25 @@ function setState(s, err = "") {
 }
 
 function snapshot() {
-	return { state, port, pid: child?.pid ?? null, startedAt, lastError, settings, urls: urls(), version: VERSION, serverPresent: fs.existsSync(serverEntry) };
+	return { state, port, pid: child?.pid ?? null, startedAt, lastError, settings, urls: urls(), accessCode: shared() ? settings.accessCode : "", version: VERSION, serverPresent: fs.existsSync(serverEntry) };
 }
 
 function urls() {
 	if (!port) return [];
 	const list = [{ label: "This computer", url: `http://localhost:${port}`, works: true }];
+	if (settings.httpsUrl) list.push({ label: "Your devices (HTTPS)", url: settings.httpsUrl, works: true });
 	if (settings.lan) {
 		for (const n of Object.values(os.networkInterfaces()).flat()) {
-			if (n && n.family === "IPv4" && !n.internal) list.push({ label: "Other devices (needs HTTPS to proxy)", url: `http://${n.address}:${port}`, works: false });
+			if (n && n.family === "IPv4" && !n.internal) list.push({ label: "Local network (the proxy needs HTTPS)", url: `http://${n.address}:${port}`, works: false });
 		}
 	}
 	return list;
 }
+
+// Other devices can reach the server (network listening or an HTTPS address), so it gets locked.
+const shared = () => settings.lan || Boolean(settings.httpsUrl);
+const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // no 0/O, 1/I/L
+const newCode = () => Array.from({ length: 3 }, () => Array.from({ length: 4 }, () => CODE_ALPHABET[randomInt(CODE_ALPHABET.length)]).join("")).join("-");
 
 /** True if something already accepts connections on the port (a bind test alone misses servers on 0.0.0.0 on Windows). */
 function portAnswers(p) {
@@ -158,10 +172,15 @@ async function start() {
 	if (!p) return setState("crashed", `Ports ${settings.port}–${settings.port + 19} are all in use. Choose another port in Settings.`);
 	if (p !== settings.port) log(`Port ${settings.port} is in use; using ${p} instead.`, "warn");
 	adminToken = randomBytes(24).toString("base64url");
+	if (shared() && !settings.accessCode) {
+		settings.accessCode = newCode();
+		saveSettings();
+	}
+	const access = shared() ? { EQUINOX_ACCESS_CODE: settings.accessCode, ...(settings.httpsUrl ? { EQUINOX_PUBLIC_URL: settings.httpsUrl } : {}) } : {};
 	child = fork(serverEntry, [], {
 		cwd: serverRoot,
 		stdio: ["ignore", "pipe", "pipe", "ipc"],
-		env: { ...process.env, ELECTRON_RUN_AS_NODE: "1", NODE_ENV: "production", PORT: String(p), HOST: host, EQUINOX_ADMIN_TOKEN: adminToken, EQUINOX_LOG_LEVEL: "warn", EQUINOX_FORCE_HTTPS: "false" },
+		env: { ...process.env, ELECTRON_RUN_AS_NODE: "1", NODE_ENV: "production", PORT: String(p), HOST: host, EQUINOX_ADMIN_TOKEN: adminToken, EQUINOX_LOG_LEVEL: "warn", EQUINOX_FORCE_HTTPS: "false", ...access },
 	});
 	const proc = child;
 	proc.stdout.on("data", (d) => String(d).split("\n").forEach((l) => log(l)));
@@ -368,6 +387,13 @@ ipcMain.handle("downloadUpdate", async () => {
 		return { ok: false, error: String(e.message || e) };
 	}
 });
+ipcMain.handle("newAccessCode", async () => {
+	settings.accessCode = newCode();
+	saveSettings();
+	if (state === "running") await restart();
+	send("state", snapshot());
+	return true;
+});
 ipcMain.handle("copyToken", () => (clipboard.writeText(adminToken), true));
 ipcMain.handle("copyLogs", () => (clipboard.writeText(logs.map((l) => `${new Date(l.t).toISOString()} ${l.level.toUpperCase()} ${l.line}`).join("\n")), true));
 ipcMain.handle("listBackups", () => listBackups());
@@ -409,7 +435,8 @@ ipcMain.handle("applyProfile", async (_e, name) => {
 ipcMain.handle("setSettings", async (_e, patch) => {
 	const clean = cleanSettings(patch);
 	delete clean.profiles;
-	const needsRestart = ("port" in clean && clean.port !== settings.port) || ("lan" in clean && clean.lan !== settings.lan);
+	delete clean.accessCode;
+	const needsRestart = ("port" in clean && clean.port !== settings.port) || ("lan" in clean && clean.lan !== settings.lan) || ("httpsUrl" in clean && clean.httpsUrl !== settings.httpsUrl);
 	settings = { ...settings, ...clean };
 	saveSettings();
 	send("state", snapshot());

@@ -21,6 +21,7 @@ contextBridge.exposeInMainWorld("launcher", {
 	setSettings: (p) => ipcRenderer.invoke("setSettings", p),
 	downloadUpdate: () => ipcRenderer.invoke("downloadUpdate"),
 	copyToken: () => ipcRenderer.invoke("copyToken"),
+	newAccessCode: () => ipcRenderer.invoke("newAccessCode"),
 	copyLogs: () => ipcRenderer.invoke("copyLogs"),
 	listBackups: () => ipcRenderer.invoke("listBackups"),
 	restoreBackup: (f) => ipcRenderer.invoke("restoreBackup", f),

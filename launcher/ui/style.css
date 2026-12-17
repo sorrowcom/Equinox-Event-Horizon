@@ -151,3 +151,7 @@ input[type="checkbox"] { accent-color: var(--silver); width: 14px; height: 14px;
 	.split { grid-template-columns: 1fr; }
 	.metrics { grid-template-columns: repeat(3, 1fr); }
 }
+
+[hidden] {
+	display: none !important;
+}

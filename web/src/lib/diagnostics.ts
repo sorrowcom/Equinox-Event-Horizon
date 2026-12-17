@@ -11,7 +11,7 @@ async function timed<T>(fn: () => Promise<T>): Promise<[T, number]> {
 
 export async function runDiagnostics(): Promise<DiagResult[]> {
 	const out: DiagResult[] = [];
-	out.push({ name: "Secure context", ok: window.isSecureContext, detail: window.isSecureContext ? "HTTPS or localhost" : "Not secure: service workers are unavailable. Use HTTPS." });
+	out.push({ name: "Secure context", ok: window.isSecureContext, detail: window.isSecureContext ? "HTTPS or localhost" : "Plain HTTP: browsers only run the proxy over HTTPS or on localhost. Open Equinox through its HTTPS address (Equinox Launcher shows it under Addresses)." });
 	out.push({ name: "Service workers", ok: serviceWorkerSupported(), detail: serviceWorkerSupported() ? "Supported" : "Unavailable in this browser or mode (some private windows disable them)" });
 	try {
 		const [r, ms] = await timed(() => fetch("/api/health", { cache: "no-store", signal: AbortSignal.timeout(6000) }));

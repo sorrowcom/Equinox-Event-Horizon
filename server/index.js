@@ -9,6 +9,7 @@ import fastifyStatic from "@fastify/static";
 import { server as wisp, logging } from "@mercuryworkshop/wisp-js/server";
 import { loadConfig } from "./config.js";
 import { loadAiConfig, registerAi } from "./ai.js";
+import { accessGate } from "./access.js";
 import { RateLimiter, SocketTracker, tokenMatches, originAllowed, SECURITY_HEADERS } from "./security.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -52,6 +53,8 @@ export async function createEquinoxServer(overrides = {}) {
 		}
 		return req.socket.remoteAddress || "unknown";
 	};
+	if (cfg.accessCodeTooShort) throw new Error("EQUINOX_ACCESS_CODE must be at least 8 letters or digits. Choose a longer code, or remove it.");
+	const gate = cfg.accessCode ? accessGate(cfg.accessCode, clientIp) : null;
 	const isHttps = (req) => req.socket.encrypted || (cfg.trustProxy && req.headers["x-forwarded-proto"] === "https");
 
 	const fastify = Fastify({
@@ -78,6 +81,7 @@ export async function createEquinoxServer(overrides = {}) {
 				}
 				for (const [k, v] of Object.entries(SECURITY_HEADERS)) res.setHeader(k, v);
 				if (isHttps(req)) res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+				if (gate?.handle(req, res)) return;
 				handler(req, res);
 			});
 			server.on("upgrade", (req, socket, head) => {
@@ -90,6 +94,7 @@ export async function createEquinoxServer(overrides = {}) {
 				if (draining) return reject(503, "Service Unavailable");
 				if (path !== "/wisp/") return reject(404, "Not Found");
 				if (!originAllowed(req, cfg.publicUrl, cfg.allowedOrigins)) return reject(403, "Forbidden");
+				if (gate && !gate.granted(req)) return reject(401, "Unauthorized");
 				if (!sockets.canOpen(ip)) return reject(429, "Too Many Requests");
 				sockets.add(ip, socket);
 				socket.setTimeout(cfg.idleSocketTimeoutMs, () => socket.destroy());
@@ -238,6 +243,7 @@ export async function createEquinoxServer(overrides = {}) {
 		clearTimeout(timer);
 		sockets.destroyAll();
 		limiter.stop();
+		gate?.stop();
 	}
 
 	return { fastify, cfg, start, stop, stats, hasDist };
