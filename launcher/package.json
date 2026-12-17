@@ -1,7 +1,7 @@
 {
   "name": "equinox-launcher",
   "productName": "Equinox Launcher",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "description": "Runs the Equinox server on your computer, with health, logs and controls.",
   "main": "src/main.js",
   "license": "AGPL-3.0-only",

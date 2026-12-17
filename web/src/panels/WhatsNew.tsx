@@ -1,18 +1,15 @@
 // What's new: the release notes for this version, revealed one group at a time.
 import { motion } from "motion/react";
-import { Sparkles, Orbit, Rows3, Palette, Shield, Gauge, Server, Wifi } from "lucide-react";
+import { Sparkles, Orbit, Rows3, Server, Wifi } from "lucide-react";
 import { Sheet } from "../components/ui/primitives";
 import { ease } from "../lib/motion";
 
 const NOTES: { icon: typeof Sparkles; title: string; items: string[] }[] = [
-	{ icon: Wifi, title: "Fewer failed page loads", items: ["When a page can't load, Equinox now says whether the server, the relay connection or the site is the problem, and retries once by itself.", "The server prefers IPv4, which fixes connection errors on networks with broken IPv6."] },
-	{ icon: Orbit, title: "A new home", items: ["Seven animated scenes: Horizon, Eclipse, Orbit, Celestial, Singularity, Minimal and Custom.", "A new mark and wordmark that respond to your cursor.", "A redesigned search bar with an engine picker, and suggestions grouped by tabs, shortcuts, bookmarks and history.", "Shortcut collections: your shortcuts, popular sites, recent and most visited."] },
-	{ icon: Sparkles, title: "Motion", items: ["A cinematic opening with a short version for later launches. Click or press a key to skip.", "Eight cursor effects with length, density, size, speed, glow, opacity and fade controls.", "Magnetic buttons, cursor lighting and tilting tiles, all adjustable or off."] },
-	{ icon: Rows3, title: "Browsing", items: ["Workspaces, each with its own tabs and optionally separate cookies.", "Resizable split view, reading mode, picture-in-picture and per-site page zoom.", "Tab hover cards, three tab styles, compact layout and a glass toolbar.", "Session snapshots, a startup page and daily settings backups."] },
-	{ icon: Palette, title: "Theme Studio", items: ["Nine built-in themes. Edit any colour live, then save, duplicate, import or export. Theme files are checked and can't run code."] },
-	{ icon: Gauge, title: "Performance", items: ["Five graphics presets, from Ultra performance (no WebGL) to Ultra quality.", "Scenes lower their resolution, then their preset, when frames slow down, and pause while you browse."] },
-	{ icon: Shield, title: "Privacy and security", items: ["A Privacy and Security Center that explains who can see what, with the controls in one place."] },
-	{ icon: Server, title: "Server", items: ["A dashboard with live graphs for the server's connections, requests, CPU and memory, behind the admin token."] },
+	{ icon: Orbit, title: "Event Horizon", items: ["A ray-traced black hole on the home page: each pixel's light is bent by the hole's gravity, so the shadow, photon ring and lensed disk come from the physics.", "Four looks (Event Horizon, Singularity, Void, Accretion) and Singularity Studio to change the disk, camera, lensing, glow, dust and stars, with import and export.", "A new opening that falls toward the forming hole and draws the mark out of its ring, and a new mark."] },
+	{ icon: Sparkles, title: "Equinox AI", items: ["A sidebar (Alt+I) for chat, writing, code, translation and explanations, streamed from the models the server offers: Claude or a local model server.", "Summarize this page reads the current tab only when you click it. Chats stay in this browser.", "Off until the server's operator adds a provider; keys never reach the browser."] },
+	{ icon: Wifi, title: "Your devices, through your PC", items: ["Equinox Launcher can serve Equinox to your phone and other computers, with all their Equinox browsing going through your PC.", "Anything other devices can reach is locked with an access code. Phones need an HTTPS address, for example from Tailscale; the launcher explains how."] },
+	{ icon: Server, title: "Connection Center", items: ["Several relays at once: Equinox measures each one, avoids failing ones and moves open tabs to a healthy relay without reloading them."] },
+	{ icon: Rows3, title: "Downloads and search", items: ["A download manager: files save with their real names, with progress, cancel and retry.", "Bing is the default search. When an engine answers with a bot check, Equinox offers the same search elsewhere."] },
 ];
 
 export default function WhatsNew({ open, onClose }: { open: boolean; onClose: () => void }) {

@@ -1,8 +1,26 @@
 # Progress
 
-The status of each part of the 2.0 brief. **Verified** means it was exercised by an automated
+The status of each part of the 3.0 and 2.0 briefs. **Verified** means it was exercised by an automated
 test or an observed run on 2026-12-16. **Built, not verified** means the code exists but nobody
 has run it end to end.
+
+## 3.0
+
+| Area | Status | Evidence |
+| --- | --- | --- |
+| Ray-traced black hole and four looks | Verified (Chromium, RTX 4070 SUPER) | Screenshots of all four looks at 1440×900 and a phone viewport; 60 fps (vsync) at 1080p and 4K measured with requestAnimationFrame over 300 frames |
+| Singularity Studio | Verified (Chromium) | Opened and used in the browser; import validation unit-checked by `parseStudioFile` |
+| Event Horizon intro and mark | Verified (Chromium) | Frame sequence reviewed; `app.spec.ts` intro tests |
+| Equinox AI server | Verified against stand-ins | `tests/unit/ai.test.js`: streaming, refusals, keys kept server-side, origin and rate limits, against local servers speaking each provider's format |
+| Equinox AI sidebar | Verified against a stand-in | Streaming, code highlighting, page summary of example.com and the not-set-up state, in Chromium |
+| Equinox AI with a real provider | Not verified | No API key or local model server on the build machine |
+| Access code lock | Verified | `tests/unit/server.test.js` and `launcher/test/smoke.mjs`; unlock and a proxied page load in Chromium |
+| Phones through Tailscale | Not verified | Documented; Tailscale isn't installed on the build machine |
+| Multi-server failover | Verified | `tests/e2e/failover.spec.ts`: the main relay's sockets are cut and the page loads through a backup |
+| Download manager | Verified | Real downloads from python.org and codeload.github.com in Chromium |
+| Quick Access 3.0, video wallpapers, interface overhaul | Not built | Left for a later release |
+| about:blank presentation | Not built, on purpose | Equinox never disguises itself |
+| Sync accounts, Firefox and Safari | Not built / not tested | As in 2.0 |
 
 ## 2.0
 

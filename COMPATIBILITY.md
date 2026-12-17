@@ -142,3 +142,26 @@ Sorted by label. The notes are copied from `web/src/data/compat.json`.
 | Site | Result |
 | --- | --- |
 | Python (python.org) | Not tested yet. Labelled "Not tested" in the app until the suite runs it. |
+
+## Interaction checks for 3.0
+
+Run on 2026-12-16 with headless Chromium (Playwright) against a local server, from a home
+connection. These are one-off observations, not the labelled suite, so they don't change any
+label in the app.
+
+| Site | What was checked | Result |
+| --- | --- | --- |
+| httpbin.org | Cookie set on a redirect, then read back; request headers | Works |
+| echo.websocket.org | WebSocket from a proxied page, send and echo | Works |
+| react.dev | Client-side link to /learn | Works |
+| play2048.co | Arrow keys move tiles | Works |
+| test-videos.co.uk | Direct MP4 plays | Played to 10 s |
+| upload.wikimedia.org | Ogg audio (`application/ogg`) | Played 6 s |
+| theverge.com | Scroll and lazy images | Scrolled 4000 px, 60 images loaded |
+| slither.io | Page and canvases load | Loaded; the game itself wasn't played |
+| poki.com game page | Page and game frame load | Loaded; the game wasn't started |
+| example.com | localStorage and sessionStorage | Works |
+| python.org, codeload.github.com | Downloads with real file names | Saved (10.8 MB zip and a repo zip) |
+| Bing | Search results | Works |
+| Google, DuckDuckGo, Brave, Startpage, Mojeek, Ecosia | Search results | Bot check or block for this IP after heavy automated testing |
+| BBC article, Wikimedia Commons player | Article click; video player | Not verified (timed out; needs a click) |

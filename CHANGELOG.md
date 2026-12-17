@@ -1,5 +1,39 @@
 # Changelog
 
+## 3.0.0 (2026-12-16): Event Horizon
+
+### Event Horizon
+- A ray-traced Schwarzschild black hole replaces the Singularity scene. Each ray is solved as a
+  planar orbit (Binet equation, RK4), so the shadow edge is exact. The disk uses a thin-disk flux
+  profile with temperature colour, Keplerian shear, Doppler beaming and gravitational redshift;
+  the photon ring is analytic; output is ACES tone mapped. Measured at 60 fps (the display's
+  vsync limit) at 1080p and 4K, high and ultra quality, on an RTX 4070 SUPER in Chromium.
+  Weaker GPUs were not measured.
+- Four looks (Event Horizon, Singularity, Void, Accretion) and Singularity Studio, with import
+  and export. Eclipse is retired (saved settings move to Event Horizon); Celestial is a starfield.
+- A new opening and a new mark: a photon ring with the warm near side of the disk crossing it.
+
+### Equinox AI
+- A sidebar (Alt+I) that streams replies from Claude (Anthropic SDK) or any OpenAI-compatible
+  server such as Ollama. Off unless the server sets a provider; keys stay on the server.
+  Same-origin only, rate limited per visitor, validated requests, refusals reported.
+- Tested against local stand-in providers only: no real model was called while building it.
+
+### Your devices, through your PC
+- `EQUINOX_ACCESS_CODE` locks every page, API and relay connection until a browser enters it.
+- Equinox Launcher keeps a code whenever other devices can reach the server, and accepts an
+  HTTPS address (for example from `tailscale serve`). Devices on plain HTTP are told why the
+  proxy can't run there. The Tailscale route itself was not tested here.
+
+### Connections, downloads, search
+- Multi-server failover: relays from the server, `EQUINOX_RELAYS` and the user are measured;
+  failing ones back off; open tabs move to a healthy relay without reloading.
+- A download manager with real file names, progress, cancel and retry. Ogg audio plays in the tab.
+- Bing by default; a bot-check page offers the same search on another engine.
+
+### Project
+- New home: https://github.com/sorrowcom/Equinox-Event-Horizon. The launcher checks it for updates.
+
 ## 2.0.0 (2026-12-16): the Motion Update
 
 ### Connection reliability

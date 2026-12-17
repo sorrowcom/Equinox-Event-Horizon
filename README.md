@@ -68,8 +68,14 @@ For development, `npm run dev` runs Vite with hot reload on port 5173, plus the 
 
 ## Features
 
-- **Home:** seven animated scenes (Horizon, Eclipse, Orbit, Celestial, Singularity, Minimal,
-  Custom) or your own image. Also a search bar with an engine picker and grouped suggestions,
+- **Event Horizon:** a ray-traced black hole on the home page (four looks, Singularity Studio)
+  and a new opening.
+- **Equinox AI:** a sidebar for chat, writing, code, translation, explanations and page
+  summaries, using Claude or a local model server the server's operator sets up.
+- **Your devices, through your PC:** Equinox Launcher serves Equinox to your other devices behind
+  an access code. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#use-it-on-your-own-devices-served-from-your-pc).
+
+- **Home:** animated scenes (Event Horizon, Horizon, Orbit, Celestial, Minimal, Custom) or your own image. Also a search bar with an engine picker and grouped suggestions,
   quick access with folders and drag to rearrange, Popular, Recent and Most visited collections,
   and live connection status.
 - **Motion:** a cinematic opening with a short version for later launches, a cursor-reactive
